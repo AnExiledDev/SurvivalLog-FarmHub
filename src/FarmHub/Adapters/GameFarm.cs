@@ -738,7 +738,7 @@ internal sealed class GameFarm : IFarmGame
         if (count <= 0) return;
         if (!catalog.Seeds.ContainsKey(itemId) && !catalog.Fertilizers.ContainsKey(itemId)) return;
 
-        var ownerId = item._OwnerId_k__BackingField;
+        var ownerId = item.OwnerId;
 
         if (ownerId != roleId && ItemManager.IsExcludedFromCostPool(ownerId)) return;
 

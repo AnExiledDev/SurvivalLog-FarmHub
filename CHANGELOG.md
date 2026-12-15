@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.12
+
+- Fixed: on Survival Log 1.1.22650, Farm Hub could not count the seeds and fertilizer in your bag and home storage.
+- Made for Survival Log 1.1.22650.
+
 ## 0.5.11
 
 - If `farm-hub.json` can't be read, the Farm Hub window now says so. Before, it showed one "My farm" preset, as if your presets were gone.

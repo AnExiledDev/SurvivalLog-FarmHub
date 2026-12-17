@@ -172,7 +172,7 @@
     fertilizeOn: 'Fertilize when planting',
     fertilizeNote: 'Uses the fertilizer order above.',
     autoReplant: 'Auto replant',
-    autoNote: 'After you harvest or clear a pot, plants it again from this preset, as if you pressed Plant. Pots you haven\'t planted since the save loaded are left for you.',
+    autoNote: 'After you harvest or clear a pot, plants it again from this preset, as if you pressed Plant. Pots you haven\'t planted since the save loaded or you came home are left for you.',
     usedFor: 'Used for',
     useAll: 'Everywhere',
     usedNote: 'A pot uses the preset chosen under "This pot" first, then its room\'s, then its floor\'s, then the one used everywhere.',

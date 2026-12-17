@@ -205,7 +205,7 @@ public static class Texts
         ("fertilizeOn", new("Fertilize when planting", "种植时追肥")),
         ("fertilizeNote", new("Uses the fertilizer order above.", "使用上面的肥料顺序。")),
         ("autoReplant", new("Auto replant", "自动补种")),
-        ("autoNote", new("After you harvest or clear a pot, plants it again from this preset, as if you pressed Plant. Pots you haven't planted since the save loaded are left for you.", "收获或清理种植盆后，会像按下「种植」一样，自动按此预设重新种植。读档后还没种过的盆留给你自己种。")),
+        ("autoNote", new("After you harvest or clear a pot, plants it again from this preset, as if you pressed Plant. Pots you haven't planted since the save loaded or you came home are left for you.", "收获或清理种植盆后，会像按下「种植」一样，自动按此预设重新种植。读档或外出回家后还没种过的盆留给你自己种。")),
         ("usedFor", new("Used for", "用于")),
         ("useAll", new("Everywhere", "所有地方")),
         ("usedNote", new("A pot uses the preset chosen under \"This pot\" first, then its room's, then its floor's, then the one used everywhere.", "种植盆先用「这个种植盆」中选的预设，其次是所在房间、所在楼层，最后是用于所有地方的预设。")),

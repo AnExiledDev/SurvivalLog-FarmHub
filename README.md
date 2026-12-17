@@ -15,7 +15,7 @@ Press the plant button in the tool column on the left of the screen to open it, 
 - **Fertilizer per crop**: a crop can have its own fertilizer order (watermelon always gets the best one). When its list runs out it either uses the preset's order or gets none, your choice per crop.
 - **Skip crops a pot cannot grow**: a crop the pot's light or temperature cannot grow is skipped and the next seed is used.
 - **Per pot, room or floor**: a preset can be used everywhere, on a floor, or in a room, and any pot can have its own. A pot uses its own preset first, then its room's, then its floor's, then the one used everywhere. A pot's own preset is kept per save.
-- **Auto replant**: a preset can replant its pots by itself after you harvest or clear them, as if you pressed Plant. A pot that hasn't had a crop since you loaded the save is left for you to plant.
+- **Auto replant**: a preset can replant its pots by itself after you harvest or clear them, as if you pressed Plant. A pot that hasn't had a crop since you loaded the save or came home from a trip is left for you to plant.
 - **Rotting soon**: a ripe crop that is close to rotting is marked and moves to the top. You set how close in the Settings tab, 12 hours by default.
 - **Planter robots**: see each robot's three pot sizes and change the seed and fertilizer for each. When a pot size has no seed set, the robot plants the seeds listed for that size in its floor's preset, and the Robots tab shows which ones. With Keep robots stocked on, a seed you picked switches to the next one in that preset when it runs out.
 - **Stock**: the Planting presets tab shows the seeds and fertilizer you own and how many pots of each size they would fill.
@@ -27,7 +27,7 @@ Farm Hub does what Greenline does, so install one or the other.
 
 ## Requirements
 
-- Survival Log 1.2.24330. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24402. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Farm Hub does not load without it. It stops Farm Hub's key from firing while you type, shows Farm Hub's messages as toasts while the window is closed, applies settings changed on the Mod Manager's Mods screen without a restart, lays the HUD's tool buttons out four high, in columns, when there are more than four, and its UI size setting sizes the window.
 - Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73). With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.

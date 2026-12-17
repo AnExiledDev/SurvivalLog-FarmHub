@@ -314,6 +314,7 @@ public static class FarmView
         TendAction.Pests => "pests",
         TendAction.Weeds => "weeds",
         TendAction.Water => "water",
+        TendAction.ChangeWater => "changeWater",
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "unknown chore"),
     };
 

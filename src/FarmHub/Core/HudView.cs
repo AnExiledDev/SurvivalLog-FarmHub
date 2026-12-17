@@ -95,6 +95,7 @@ public static class HudView
         TendAction.Pests => "pests",
         TendAction.Weeds => "weeds",
         TendAction.Water => "water",
+        TendAction.ChangeWater => "changeWater",
         _ => pot.Problems.HasFlag(Problems.NeedsFeed) ? "feed" : "",
     };
 
@@ -142,7 +143,7 @@ public static class HudView
         json.WriteNumber("water", chores.Count(chore => chore == TendAction.Water));
         json.WriteNumber("pests", chores.Count(chore => chore == TendAction.Pests));
         json.WriteNumber("weeds", chores.Count(chore => chore == TendAction.Weeds));
-        json.WriteNumber("clean", chores.Count(chore => chore is TendAction.Clear or TendAction.Uproot));
+        json.WriteNumber("clean", chores.Count(chore => chore is TendAction.Clear or TendAction.Uproot or TendAction.ChangeWater));
         json.WriteEndObject();
     }
 
@@ -161,7 +162,7 @@ public static class HudView
         json.WriteNumber("water", CropFor(TendAction.Water));
         json.WriteNumber("pests", CropFor(TendAction.Pests));
         json.WriteNumber("weeds", CropFor(TendAction.Weeds));
-        json.WriteNumber("clean", walked.FirstOrDefault(pot => FarmRun.NeededChore(pot) is TendAction.Clear or TendAction.Uproot)?.KindId ?? 0);
+        json.WriteNumber("clean", walked.FirstOrDefault(pot => FarmRun.NeededChore(pot) is TendAction.Clear or TendAction.Uproot or TendAction.ChangeWater)?.KindId ?? 0);
         json.WriteNumber("replant", replants.Values.FirstOrDefault());
         json.WriteNumber("plant", plan.Plant.Values.FirstOrDefault(choice => choice != null)?.SeedItemId ?? 0);
         json.WriteNumber("fert", plan.Fertilize.Values.FirstOrDefault(fertId => fertId != 0));

@@ -25,7 +25,7 @@
   var TAB_WORD = { pots: 'tabPots', presets: 'tabPresets', robots: 'tabRobots', settings: 'tabSettings' };
   var STATE_WORD = { empty: 'stEmpty', growing: 'stGrowing', ripe: 'stRipe', withered: 'stWithered', poor: 'stPoor' };
   var PROBLEM_WORD = { pests: 'pPests', weeds: 'pWeeds', dry: 'pDry', dark: 'pDark', bright: 'pBright', cold: 'pCold', feed: 'pFeed' };
-  var CHORE_WORD = { harvest: 'tHarvest', clear: 'tClear', uproot: 'tUproot', pests: 'tPests', weeds: 'tWeeds', water: 'tWater' };
+  var CHORE_WORD = { harvest: 'tHarvest', clear: 'tClear', uproot: 'tUproot', pests: 'tPests', weeds: 'tWeeds', water: 'tWater', changeWater: 'tChangeWater' };
   var FROM_WORD = { pot: 'fromPot', room: 'fromRoom', floor: 'fromFloor', all: 'fromAll' };
   var SIZE_WORD = { 1: 'szSmall', 2: 'szMedium', 4: 'szLarge' };
   var SIZE_SHORT = { 1: 'szS', 2: 'szM', 4: 'szL' };
@@ -69,6 +69,7 @@
     tPests: 'Remove Pests',
     tWeeds: 'Remove Weeds',
     tWater: 'Water',
+    tChangeWater: 'Change Water',
     fAll: 'All',
     fEmpty: 'Empty',
     noMatch: 'No pot matches these filters.',

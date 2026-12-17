@@ -55,6 +55,7 @@ public static class Texts
     public static readonly Phrase Pests = new("Remove Pests", "除虫");
     public static readonly Phrase Weeds = new("Remove Weeds", "除草");
     public static readonly Phrase Water = new("Water", "浇水");
+    public static readonly Phrase ChangeWater = new("Change Water", "换水");
 
     public static readonly Phrase PresetSaved = new("Preset {0} saved.", "预设「{0}」已保存。");
     public static readonly Phrase PresetDeleted = new("Preset {0} deleted.", "预设「{0}」已删除。");
@@ -79,6 +80,7 @@ public static class Texts
         TendAction.Pests => Pests,
         TendAction.Weeds => Weeds,
         TendAction.Water => Water,
+        TendAction.ChangeWater => ChangeWater,
         _ => throw new System.ArgumentOutOfRangeException(nameof(action), action, "unknown chore"),
     };
 
@@ -100,6 +102,7 @@ public static class Texts
         ("tPests", Pests),
         ("tWeeds", Weeds),
         ("tWater", Water),
+        ("tChangeWater", ChangeWater),
         ("fAll", new("All", "全部")),
         ("fEmpty", new("Empty", "空盆")),
         ("noMatch", new("No pot matches these filters.", "没有符合筛选条件的种植盆。")),

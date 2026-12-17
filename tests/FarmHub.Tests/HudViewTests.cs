@@ -102,4 +102,17 @@ public class HudViewTests
         Assert.Equal("feed", HudView.Need(P(2, state: PotState.Growing, plant: Tomato, problems: Problems.NeedsFeed)));
         Assert.Equal("", HudView.Need(P(3, state: PotState.Growing, plant: Wheat)));
     }
+
+    [Fact]
+    public void A_poor_hydroponic_pot_needs_its_water_changed_and_counts_as_a_cleanup()
+    {
+        var game = new FakeGame();
+
+        game.Pots.Add(P(1, state: PotState.Poor, plant: Wheat, hydro: true));
+
+        Assert.Equal("changeWater", HudView.Need(game.Pots[0]));
+        Assert.Equal("uproot", HudView.Need(P(2, state: PotState.Poor, plant: Wheat)));
+        Assert.Equal(1, Read(game.World).GetProperty("chores").GetProperty("clean").GetInt32());
+        Assert.Equal(Small, Read(game.World).GetProperty("icons").GetProperty("clean").GetInt32());
+    }
 }

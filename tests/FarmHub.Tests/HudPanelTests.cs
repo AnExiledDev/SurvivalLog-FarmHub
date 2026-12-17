@@ -45,6 +45,16 @@ public class HudPanelTests
     }
 
     [Fact]
+    public void A_poor_hydroponic_row_says_its_water_needs_changing()
+    {
+        var game = Home();
+
+        game.Pots[2] = P(4, area: Cellar, state: PotState.Poor, plant: Wheat, hydro: true);
+
+        Assert.Contains("Change Water", Panel(game).Text("rowSub(1)"));
+    }
+
+    [Fact]
     public void A_ripe_row_promises_its_replant_only_when_the_games_Replant_box_and_ours_are_on()
     {
         Assert.Contains("Wheat", Panel(Home()).Text("rowSub(0)"));

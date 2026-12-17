@@ -206,6 +206,25 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void A_poor_crop_offers_change_water_in_a_hydroponic_pot_and_uproot_in_soil()
+    {
+        var game = Home();
+
+        game.Pots.Add(P(5, state: PotState.Poor, plant: Wheat, hydro: true));
+        game.Pots.Add(P(6, state: PotState.Poor, plant: Wheat));
+
+        var page = Opened(game);
+
+        page.Click("panelButton('pick','5')");
+
+        Assert.Equal("Change Water", page.Text("panelButton('tend','5').textContent"));
+
+        page.Click("panelButton('pick','6')");
+
+        Assert.Equal("Uproot poor crop", page.Text("panelButton('tend','6').textContent"));
+    }
+
+    [Fact]
     public void A_pot_takes_a_preset_of_its_own_from_its_detail()
     {
         var page = Opened();

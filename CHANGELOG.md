@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.13
+
+- Hydroponic pots with a poor crop now show Change Water, like the game does. Soil pots still show Uproot poor crop.
+- Made for Survival Log 1.2.24330.
+
 ## 0.5.12
 
 - Fixed: on Survival Log 1.1.22650, Farm Hub could not count the seeds and fertilizer in your bag and home storage.

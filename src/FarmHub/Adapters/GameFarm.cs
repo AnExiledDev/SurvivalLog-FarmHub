@@ -560,7 +560,10 @@ internal sealed class GameFarm : IFarmGame
                 isPending,
                 robotId,
                 !kind.NeedsPower || IsPowered(plant),
-                unsuitable);
+                unsuitable)
+            {
+                IsHydro = kind.IsHydro,
+            };
         }
         catch (Exception ex)
         {
@@ -831,7 +834,10 @@ internal sealed class GameFarm : IFarmGame
             {
                 var name = GameNames.Translate(config, row.Name) ?? $"Pot {row.ID}";
 
-                kinds[row.ID] = new PotKind(row.ID, name, Icons().Resolve(GameNames.NonEmpty(row.ICON)), plant.Capacity, plant.AddLight, plant.AddHeat, plant.NeedPower, plant.GrowthFaster);
+                kinds[row.ID] = new PotKind(row.ID, name, Icons().Resolve(GameNames.NonEmpty(row.ICON)), plant.Capacity, plant.AddLight, plant.AddHeat, plant.NeedPower, plant.GrowthFaster)
+                {
+                    IsHydro = IsHydroPot(row.PlantFurnitureID),
+                };
             }
 
             yield return true;
@@ -928,6 +934,21 @@ internal sealed class GameFarm : IFarmGame
     private static string Queued(Game game, int actionId, long potId) =>
         game.World._ActionManager?.HasActionInQueue(game.Role._InstanceId_k__BackingField, actionId, potId) == true ? " (queued)" : " (not seen in the queue yet)";
 
+    /// <summary>Whether a planter kind is hydroponic, as the game decides when it names the poor crop reset Change Water.</summary>
+    private bool IsHydroPot(int plantKindId)
+    {
+        try
+        {
+            return HydroPotNaming.IsHydroPot(plantKindId);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("hydroponic pot check", ex);
+
+            return false;
+        }
+    }
+
     private static int ChoreAction(TendAction action) => action switch
     {
         TendAction.Pests => 1613,
@@ -935,7 +956,7 @@ internal sealed class GameFarm : IFarmGame
         TendAction.Water => 1615,
         TendAction.Clear => 1616,
         TendAction.Harvest => 1617,
-        TendAction.Uproot => 1618,
+        TendAction.Uproot or TendAction.ChangeWater => 1618,
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "unknown chore"),
     };
 

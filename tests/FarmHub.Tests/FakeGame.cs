@@ -79,8 +79,11 @@ internal sealed class FakeGame : IFarmGame
 
     public static Pot P(long id, int kind = Small, int floor = 1, int area = Greenhouse, PotState state = PotState.Empty, int plant = 0,
         Problems problems = Problems.None, float? ripeIn = null, float? rotIn = null, int fert = 0, bool pending = false, long robot = 0,
-        params int[] unsuitable) =>
-        new(id, kind, floor, area, state, plant, problems, state == PotState.Growing ? 0.5f : 0f, ripeIn, rotIn, fert, pending, robot, IsPowered: true, unsuitable.ToHashSet());
+        bool hydro = false, params int[] unsuitable) =>
+        new(id, kind, floor, area, state, plant, problems, state == PotState.Growing ? 0.5f : 0f, ripeIn, rotIn, fert, pending, robot, IsPowered: true, unsuitable.ToHashSet())
+        {
+            IsHydro = hydro,
+        };
 
     public static SeedStep Step(int seed, int keep = 0) => new(seed, keep);
 

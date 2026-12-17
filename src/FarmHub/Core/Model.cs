@@ -26,7 +26,11 @@ public enum PotState
     Poor,
 }
 
-/// <summary>What the player can ask a worker to do at a pot, each one of the game's plant chores. Clear removes a withered crop, Uproot a poor one.</summary>
+/// <summary>
+/// What the player can ask a worker to do at a pot, each one of the game's plant chores. Clear removes a withered crop,
+/// Uproot a poor one. ChangeWater is the same game chore as Uproot, done at a hydroponic pot, where the game calls it
+/// Change Water.
+/// </summary>
 public enum TendAction
 {
     Harvest,
@@ -35,10 +39,15 @@ public enum TendAction
     Pests,
     Weeds,
     Water,
+    ChangeWater,
 }
 
 /// <summary>A kind of planter, from Config_FurniturePlant and Config_Furniture: how many seed slots it has and what it adds.</summary>
-public sealed record PotKind(int Id, string Name, string? Icon, int Capacity, float Light, float Heat, bool NeedsPower, float Faster);
+public sealed record PotKind(int Id, string Name, string? Icon, int Capacity, float Light, float Heat, bool NeedsPower, float Faster)
+{
+    /// <summary>A hydroponic pot (GlobalSetting Plant_HydroPots), where the game calls the poor crop reset Change Water.</summary>
+    public bool IsHydro { get; init; }
+}
 
 /// <summary>A crop, from Config_Plant. Size is the slots one seed takes; GrowHours is the base time before fertilizer and talents.</summary>
 public sealed record Crop(int PlantId, string Name, string? Icon, int Size, float GrowHours, float HarvestHours, bool NeedsDailyFeed);
@@ -87,7 +96,11 @@ public sealed record Pot(
     bool IsPending,
     long RobotId,
     bool IsPowered,
-    IReadOnlySet<int> Unsuitable);
+    IReadOnlySet<int> Unsuitable)
+{
+    /// <summary>The pot's kind is hydroponic, so its poor crop reset is Change Water.</summary>
+    public bool IsHydro { get; init; }
+}
 
 /// <summary>One of a planter robot's three sow settings: the pot size it covers, its seed and its fertilizer (0 for none).</summary>
 public sealed record RobotTier(int Capacity, int SeedId, int FertId);

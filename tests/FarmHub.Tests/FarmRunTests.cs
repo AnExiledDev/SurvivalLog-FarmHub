@@ -101,6 +101,20 @@ public class FarmRunTests
         Assert.Equal(new[] { (1L, expected) }, game.Tended);
     }
 
+    // The game names the reset of a poor crop Change Water on a hydroponic pot, and Till and Reset Soil on the rest.
+    [Fact]
+    public void A_poor_crop_in_a_hydroponic_pot_gets_its_water_changed()
+    {
+        var game = new FakeGame();
+
+        game.Pots.Add(P(1, state: PotState.Poor, plant: Wheat, hydro: true));
+        game.Pots.Add(P(2, state: PotState.Poor, plant: Wheat));
+
+        Assert.Equal("Small Planter: Change Water.", Say(FarmRun.Tend(game, 1)));
+        Assert.Equal("Small Planter: Uproot poor crop.", Say(FarmRun.Tend(game, 2)));
+        Assert.Equal(new[] { (1L, TendAction.ChangeWater), (2L, TendAction.Uproot) }, game.Tended);
+    }
+
     [Fact]
     public void A_healthy_pot_needs_no_tending()
     {

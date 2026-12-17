@@ -218,6 +218,7 @@ public static class FarmRun
     {
         { State: PotState.Ripe } => TendAction.Harvest,
         { State: PotState.Withered } => TendAction.Clear,
+        { State: PotState.Poor, IsHydro: true } => TendAction.ChangeWater,
         { State: PotState.Poor } => TendAction.Uproot,
         _ when pot.Problems.HasFlag(Problems.Pests) => TendAction.Pests,
         _ when pot.Problems.HasFlag(Problems.Weeds) => TendAction.Weeds,

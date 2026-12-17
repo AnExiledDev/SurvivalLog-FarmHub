@@ -148,12 +148,13 @@ public static class FarmRun
         });
 
     /// <summary>
-    /// The auto pass: empty pots whose preset replants on its own, robot tiers that follow the pot-size seeds, and, when
+    /// The auto pass: empty pots that had a crop since the save loaded and whose preset replants on its own, robot tiers that follow the pot-size seeds, and, when
     /// the player turned it on, robot tiers whose own seed ran out. A pot that had no seed or that the game refused
     /// waits a minute before it is tried again.
     /// </summary>
     /// <param name="filled">Per robot and tier, the seed Farm Hub put there this session (see Picks.IsFollowing); each fill is written in.</param>
-    public static FarmOutcome Auto(IFarmGame game, PresetBook book, double now, IDictionary<long, double> retryAt, bool isKeepingRobotsStocked,
+    /// <param name="crops">The pots that had a crop since the save loaded; only those are replanted.</param>
+    public static FarmOutcome Auto(IFarmGame game, PresetBook book, double now, IDictionary<long, double> retryAt, CropMemory crops, bool isKeepingRobotsStocked,
         Dictionary<(long Robot, int Tier), int>? filled = null) => WithWorld(game, world =>
     {
         filled ??= new Dictionary<(long Robot, int Tier), int>();
@@ -162,7 +163,7 @@ public static class FarmRun
         // Both lists come from the same read, before either is written, so a tier is never both filled and switched.
         var fills = Picks.RobotFills(world, book, filled);
         var switches = isKeepingRobotsStocked ? Picks.RobotSwitches(world, book, filled) : Array.Empty<TierSwitch>();
-        var planted = PlantWhere(game, book, world, pot => IsAutoReplanted(world, book, pot, now, retryAt), failed => retryAt[failed] = now + RetrySeconds);
+        var planted = PlantWhere(game, book, world, pot => IsAutoReplanted(world, book, pot, now, retryAt, crops), failed => retryAt[failed] = now + RetrySeconds);
         var setFills = fills.Where(fill => SetFilledTier(game, fill, filled)).ToList();
         var emptied = setFills.Count(fill => fill.SeedId == 0);
         var robotTiers = setFills.Count - emptied + switches.Count(change => game.SetRobotTier(change.RobotId, change.Tier, change.SeedId, change.FertId));
@@ -196,12 +197,12 @@ public static class FarmRun
     /// a robot tier it would fill or switch. The caller skips Auto while this is false.
     /// </summary>
     /// <param name="filled">As for Auto; null when Farm Hub has filled nothing this session.</param>
-    public static bool HasAutoWork(FarmWorld world, PresetBook book, double now, IDictionary<long, double> retryAt, bool isKeepingRobotsStocked,
+    public static bool HasAutoWork(FarmWorld world, PresetBook book, double now, IDictionary<long, double> retryAt, CropMemory crops, bool isKeepingRobotsStocked,
         Dictionary<(long Robot, int Tier), int>? filled = null)
     {
         foreach (var pot in world.Pots)
         {
-            if (CanPlant(pot) && world.Catalog.Kinds.ContainsKey(pot.KindId) && IsAutoReplanted(world, book, pot, now, retryAt)) return true;
+            if (CanPlant(pot) && world.Catalog.Kinds.ContainsKey(pot.KindId) && IsAutoReplanted(world, book, pot, now, retryAt, crops)) return true;
         }
 
         filled ??= new Dictionary<(long Robot, int Tier), int>();
@@ -209,9 +210,12 @@ public static class FarmRun
         return Picks.RobotFills(world, book, filled).Count > 0 || (isKeepingRobotsStocked && Picks.RobotSwitches(world, book, filled).Count > 0);
     }
 
-    /// <summary>The auto pass's own test of a pot, before the pot's seed is picked: its preset replants and it is not waiting out a retry.</summary>
-    private static bool IsAutoReplanted(FarmWorld world, PresetBook book, Pot pot, double now, IDictionary<long, double> retryAt) =>
-        book.PresetFor(world.SaveKey, pot)?.AutoReplant == true && !(retryAt.TryGetValue(pot.Id, out var at) && now < at);
+    /// <summary>
+    /// The auto pass's own test of a pot, before the pot's seed is picked: it had a crop since the save loaded, its
+    /// preset replants, and it is not waiting out a retry. A pot that was never planted is the player's to plant first.
+    /// </summary>
+    private static bool IsAutoReplanted(FarmWorld world, PresetBook book, Pot pot, double now, IDictionary<long, double> retryAt, CropMemory crops) =>
+        crops.HadCrop(pot.Id) && book.PresetFor(world.SaveKey, pot)?.AutoReplant == true && !(retryAt.TryGetValue(pot.Id, out var at) && now < at);
 
     /// <summary>The chore a pot needs first, or null when it needs none.</summary>
     public static TendAction? NeededChore(Pot pot) => pot switch

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.14
+
+- Fixed: auto replant planted every empty pot as soon as a new home loaded, such as right after the disaster. It now only replants a pot after you harvest or clear it. A pot that hasn't had a crop since you loaded the save is left for you to plant.
+- Made for Survival Log 1.2.24330.
+
 ## 0.5.13
 
 - Hydroponic pots with a poor crop now show Change Water, like the game does. Soil pots still show Uproot poor crop.

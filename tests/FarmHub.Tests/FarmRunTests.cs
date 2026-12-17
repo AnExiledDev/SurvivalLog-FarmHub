@@ -149,20 +149,20 @@ public class FarmRunTests
 
         game.Robots.Add(new Robot(7, "Robot 1", 1, new[] { new RobotTier(2, 0, 0), new RobotTier(4, 0, 0), new RobotTier(6, 0, 0) }, 50f, 100f, IsOn: true));
 
-        Assert.True(FarmRun.HasAutoWork(game.World, book, 0, new Dictionary<long, double>(), isKeepingRobotsStocked: false, filled));
-        Assert.Equal("Robots: set a new seed for 1 pot size.", Say(FarmRun.Auto(game, book, 0, new Dictionary<long, double>(), isKeepingRobotsStocked: false, filled)));
+        Assert.True(FarmRun.HasAutoWork(game.World, book, 0, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: false, filled));
+        Assert.Equal("Robots: set a new seed for 1 pot size.", Say(FarmRun.Auto(game, book, 0, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: false, filled)));
         Assert.Equal(new RobotTier(2, TomatoSeed, Basic), game.Robots[0].Tiers[0]);
         Assert.Equal(new RobotTier(4, 0, 0), game.Robots[0].Tiers[1]);
 
         game.Stock[TomatoSeed] = 0;
-        FarmRun.Auto(game, book, 1, new Dictionary<long, double>(), isKeepingRobotsStocked: false, filled);
+        FarmRun.Auto(game, book, 1, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: false, filled);
 
         Assert.Equal(new RobotTier(2, WheatSeed, Basic), game.Robots[0].Tiers[0]);
 
         // With every listed seed gone the tier is emptied, and the toast says so instead of claiming a new seed.
         game.Stock[WheatSeed] = 0;
 
-        var emptied = FarmRun.Auto(game, book, 2, new Dictionary<long, double>(), isKeepingRobotsStocked: false, filled);
+        var emptied = FarmRun.Auto(game, book, 2, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: false, filled);
 
         Assert.True(FarmMessages.IsWorthShowing(emptied));
         Assert.Equal("Robots: out of seeds for 1 pot size.", Say(emptied));
@@ -181,14 +181,26 @@ public class FarmRunTests
         game.Robots.Add(new Robot(7, "Robot 1", 1, new[] { new RobotTier(2, 0, 0), new RobotTier(4, 0, 0), new RobotTier(6, 0, 0) }, 50f, 100f, IsOn: true));
 
         FarmRun.SetRobotTier(game, 7, 0, WheatSeed, 0, filled);
-        FarmRun.Auto(game, book, 0, new Dictionary<long, double>(), isKeepingRobotsStocked: false, filled);
+        FarmRun.Auto(game, book, 0, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: false, filled);
 
         Assert.Equal(new RobotTier(2, WheatSeed, 0), game.Robots[0].Tiers[0]);
 
         FarmRun.SetRobotTier(game, 7, 0, 0, 0, filled);
-        FarmRun.Auto(game, book, 1, new Dictionary<long, double>(), isKeepingRobotsStocked: false, filled);
+        FarmRun.Auto(game, book, 1, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: false, filled);
 
         Assert.Equal(new RobotTier(2, TomatoSeed, 0), game.Robots[0].Tiers[0]);
+    }
+
+    /// <summary>Remembers the pots as if each had a crop once, so auto replant treats them as harvested.</summary>
+    private static CropMemory Grown(FakeGame game)
+    {
+        var crops = new CropMemory();
+        var grown = new FakeGame();
+
+        grown.Pots.AddRange(game.Pots.Select(pot => pot with { State = PotState.Growing, PlantId = Wheat }));
+        crops.Note(grown.World);
+
+        return crops;
     }
 
     [Fact]
@@ -200,17 +212,62 @@ public class FarmRunTests
 
         game.Pots.AddRange(new[] { P(1), P(2, Big) });
 
-        var first = FarmRun.Auto(game, book, now: 0, retryAt, isKeepingRobotsStocked: false);
+        var crops = Grown(game);
+        var first = FarmRun.Auto(game, book, now: 0, retryAt, crops, isKeepingRobotsStocked: false);
 
         game.Stock[MelonSeed] = 1;
 
-        var soon = FarmRun.Auto(game, book, now: 30, retryAt, isKeepingRobotsStocked: false);
-        var later = FarmRun.Auto(game, book, now: 61, retryAt, isKeepingRobotsStocked: false);
+        var soon = FarmRun.Auto(game, book, now: 30, retryAt, crops, isKeepingRobotsStocked: false);
+        var later = FarmRun.Auto(game, book, now: 61, retryAt, crops, isKeepingRobotsStocked: false);
 
         Assert.Equal("Auto replant: planting 1 pot.", Say(first));
         Assert.False(FarmMessages.IsWorthShowing(soon));
         Assert.Equal(new long[] { 1, 2 }, game.Planted.Select(p => p.PotId));
         Assert.True(FarmMessages.IsWorthShowing(later));
+    }
+
+    // The bug report: right after the disaster the new home loaded with every pot empty, and auto replant queued a
+    // walk to plant all of them though the player had planted nothing there. Replant means after a harvest.
+    [Fact]
+    public void Auto_replant_leaves_a_freshly_loaded_home_of_empty_pots_alone_and_replants_once_a_pot_is_harvested()
+    {
+        var game = new FakeGame { Stock = { [WheatSeed] = 5 } };
+        var book = WheatEverywhere(autoReplant: true);
+        var retryAt = new Dictionary<long, double>();
+        var crops = new CropMemory();
+
+        game.Pots.AddRange(new[] { P(1), P(2), P(3, state: PotState.Ripe, plant: Wheat) });
+        crops.Note(game.World);
+
+        Assert.False(FarmRun.HasAutoWork(game.World, book, 0, retryAt, crops, isKeepingRobotsStocked: false));
+        Assert.False(FarmMessages.IsWorthShowing(FarmRun.Auto(game, book, 0, retryAt, crops, isKeepingRobotsStocked: false)));
+        Assert.Empty(game.Planted);
+
+        // The player harvests pot 3; the next read sees it empty, and it is the only one replanted.
+        game.Pots[2] = P(3);
+        crops.Note(game.World);
+
+        Assert.True(FarmRun.HasAutoWork(game.World, book, 1, retryAt, crops, isKeepingRobotsStocked: false));
+        Assert.Equal("Auto replant: planting 1 pot.", Say(FarmRun.Auto(game, book, 1, retryAt, crops, isKeepingRobotsStocked: false)));
+        Assert.Equal(new long[] { 3 }, game.Planted.Select(p => p.PotId));
+    }
+
+    [Fact]
+    public void A_new_save_forgets_which_pots_had_a_crop()
+    {
+        var crops = new CropMemory();
+        var game = new FakeGame { SaveKey = "run 1" };
+
+        game.Pots.Add(P(1, state: PotState.Growing, plant: Wheat));
+        crops.Note(game.World);
+        Assert.True(crops.HadCrop(1));
+
+        var next = new FakeGame { SaveKey = "run 2" };
+
+        next.Pots.Add(P(1));
+        crops.Note(next.World);
+
+        Assert.False(crops.HadCrop(1));
     }
 
     [Fact]
@@ -220,7 +277,7 @@ public class FarmRunTests
 
         game.Pots.Add(P(1));
 
-        Assert.False(FarmMessages.IsWorthShowing(FarmRun.Auto(game, WheatEverywhere(), 0, new Dictionary<long, double>(), false)));
+        Assert.False(FarmMessages.IsWorthShowing(FarmRun.Auto(game, WheatEverywhere(), 0, new Dictionary<long, double>(), Grown(game), false)));
         Assert.Empty(game.Planted);
     }
 

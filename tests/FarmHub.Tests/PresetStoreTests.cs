@@ -30,7 +30,7 @@ public class PresetStoreTests
 
         game.Pots.AddRange(new[] { P(1), P(2, state: PotState.Growing, plant: Wheat) });
         game.Robots.Add(new Robot(7, "Robot 1", 1, new[] { new RobotTier(2, TomatoSeed, 0) }, 50f, 100f, IsOn: true));
-        FarmRun.Auto(game, book, 0, new Dictionary<long, double>(), isKeepingRobotsStocked: true);
+        FarmRun.Auto(game, book, 0, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: true);
         FarmRun.FromPresets(game, book);
         FarmRun.Plant(game, book, null);
         FarmRun.Fertilize(game, book, null);

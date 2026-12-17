@@ -179,18 +179,24 @@ public class RefreshCostTests
         var game = new FakeGame { Stock = { [WheatSeed] = 2 } };
         var retryAt = new Dictionary<long, double>();
 
+        var crops = new CropMemory();
+        var before = new FakeGame();
+
+        // Pot 1 had a crop earlier in this save, so it counts as harvested.
+        before.Pots.Add(P(1, state: PotState.Growing, plant: Wheat));
+        crops.Note(before.World);
         game.Pots.AddRange(new[] { P(1), P(2, state: PotState.Growing, plant: Wheat) });
 
         Assert.False(FarmRun.HasAutoReplant(WheatEverywhere()));
         Assert.True(FarmRun.HasAutoReplant(WheatEverywhere(autoReplant: true)));
-        Assert.False(FarmRun.HasAutoWork(game.World, WheatEverywhere(), 0, retryAt, isKeepingRobotsStocked: false));
-        Assert.True(FarmRun.HasAutoWork(game.World, WheatEverywhere(autoReplant: true), 0, retryAt, isKeepingRobotsStocked: false));
+        Assert.False(FarmRun.HasAutoWork(game.World, WheatEverywhere(), 0, retryAt, crops, isKeepingRobotsStocked: false));
+        Assert.True(FarmRun.HasAutoWork(game.World, WheatEverywhere(autoReplant: true), 0, retryAt, crops, isKeepingRobotsStocked: false));
 
         // A pot that just failed waits out its minute, and is worth a try again after it.
         retryAt[1] = 60;
 
-        Assert.False(FarmRun.HasAutoWork(game.World, WheatEverywhere(autoReplant: true), 30, retryAt, isKeepingRobotsStocked: false));
-        Assert.True(FarmRun.HasAutoWork(game.World, WheatEverywhere(autoReplant: true), 61, retryAt, isKeepingRobotsStocked: false));
+        Assert.False(FarmRun.HasAutoWork(game.World, WheatEverywhere(autoReplant: true), 30, retryAt, crops, isKeepingRobotsStocked: false));
+        Assert.True(FarmRun.HasAutoWork(game.World, WheatEverywhere(autoReplant: true), 61, retryAt, crops, isKeepingRobotsStocked: false));
     }
 
     [Fact]
@@ -201,8 +207,8 @@ public class RefreshCostTests
 
         game.Robots.Add(new Robot(7, "Robot 1", 1, new[] { new RobotTier(2, WheatSeed, 0), new RobotTier(4, 0, 0), new RobotTier(6, 0, 0) }, 50f, 100f, IsOn: true));
 
-        Assert.True(FarmRun.HasAutoWork(game.World, book, 0, new Dictionary<long, double>(), isKeepingRobotsStocked: true));
-        Assert.False(FarmRun.HasAutoWork(game.World, book, 0, new Dictionary<long, double>(), isKeepingRobotsStocked: false));
+        Assert.True(FarmRun.HasAutoWork(game.World, book, 0, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: true));
+        Assert.False(FarmRun.HasAutoWork(game.World, book, 0, new Dictionary<long, double>(), new CropMemory(), isKeepingRobotsStocked: false));
     }
 
     [Fact]

@@ -36,6 +36,7 @@ internal sealed class FarmSession
     private readonly Action<bool> _saveFromPresets;
     private readonly Action<string> _log;
     private readonly Dictionary<long, double> _retryAt = new();
+    private readonly CropMemory _crops = new();
     private readonly Dictionary<long, int> _sowTries = new();
 
     /// <summary>Per robot and tier, the seed Farm Hub filled in from the pot-size seeds this session, or Picks.PlayerPicked.</summary>
@@ -168,6 +169,7 @@ internal sealed class FarmSession
                 _lastRead = read;
                 _lastWorld = (read as FarmRead.Ready)?.World;
                 ForgetFillsOfOtherSaves(_lastWorld);
+                if (_lastWorld != null) _crops.Note(_lastWorld);
                 SendLive(_lastWorld != null);
                 _phase = Phase.Hud;
                 return;
@@ -562,7 +564,7 @@ internal sealed class FarmSession
 
         Picks.NoteFollowing(world, book, _filled);
 
-        if (!FarmRun.HasAutoWork(world, book, now, _retryAt, _isKeepingRobotsStocked, _filled)) return;
+        if (!FarmRun.HasAutoWork(world, book, now, _retryAt, _crops, _isKeepingRobotsStocked, _filled)) return;
 
         FarmOutcome outcome;
 
@@ -570,7 +572,7 @@ internal sealed class FarmSession
 
         try
         {
-            outcome = FarmRun.Auto(_readDone, book, now, _retryAt, _isKeepingRobotsStocked, _filled);
+            outcome = FarmRun.Auto(_readDone, book, now, _retryAt, _crops, _isKeepingRobotsStocked, _filled);
         }
         finally
         {

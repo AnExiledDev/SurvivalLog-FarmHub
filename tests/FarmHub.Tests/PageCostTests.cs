@@ -186,7 +186,7 @@ public class PageCostTests
         var page = Panel(Home());
 
         page.Run("var strip = hudPage().querySelector('.fh-strip'), first = rowSubNode(0), tip = hudButton().querySelector('.entry-tip-body').textContent");
-        page.Run(PageWords.Script(isChinese: true));
+        page.Run(Texts.Words.Script(isChinese: true));
         page.Poll();
 
         Assert.False(page.Is("strip === hudPage().querySelector('.fh-strip')"));
@@ -231,7 +231,7 @@ public class PageCostTests
         Assert.False(page.Is("one === panelButton('pick','1')"));
 
         page.Run("one = panelButton('pick','1')");
-        page.Run(PageWords.Script(isChinese: true));
+        page.Run(Texts.Words.Script(isChinese: true));
         page.Open(view);
 
         Assert.False(page.Is("one === panelButton('pick','1')"));

@@ -532,7 +532,7 @@ public class PageScriptTests
     {
         var page = new PageScript();
 
-        page.Run(PageWords.Script(isChinese: true));
+        page.Run(Texts.Words.Script(isChinese: true));
         page.Open(FarmView.Ready(Home().World, TwoPresets(), Settings));
 
         Assert.Equal(Texts.Page.Single(w => w.Key == "tabPots").Phrase.Zh, page.Text("panelButton('tab','pots').textContent"));

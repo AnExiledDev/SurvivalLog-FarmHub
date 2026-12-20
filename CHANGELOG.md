@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.15
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.34.0 or newer.
+- Cleaned up how the mod keeps its text, so it can be translated.
+- In the fertilizer list, the choice for when none are left now says "Don't fertilize" in place of "None". A few Chinese labels now use the same words everywhere.
+
 ## 0.5.14
 
 - Fixed: auto replant planted every empty pot as soon as a new home loaded, such as right after the disaster. It now only replants a pot after you harvest or clear it. A pot that hasn't had a crop since you loaded the save or came home from a trip is left for you to plant.

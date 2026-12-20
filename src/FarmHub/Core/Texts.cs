@@ -9,7 +9,7 @@ public static class Texts
     private const string Log = "BepInEx/LogOutput.log";
 
     public static readonly Phrase FirstPresetName = new("My farm", "我的农场");
-    public static readonly Phrase NewPresetName = new("New preset", "新预设");
+    public static readonly Phrase NewPresetName = new("New preset", "新建预设");
 
     public static readonly Phrase NoGame = new("Load a game first.", "请先载入游戏。");
     public static readonly Phrase NotReady = new("Can't manage the farm right now: {0}.", "现在无法管理农场：{0}。");
@@ -18,8 +18,8 @@ public static class Texts
     public static readonly Phrase ReadFailed = new("the pots could not be read, see " + Log, "无法读取种植盆，详见 " + Log);
     public static readonly Phrase PresetsNotRead = new("your presets in farm-hub.json could not be read. Close any program that has it open, and Farm Hub will try again within 10 seconds. See " + Log, "无法读取 farm-hub.json 中的预设。请关闭打开它的程序，Farm Hub 会在 10 秒内重试。详见 " + Log);
     public static readonly Phrase Gone = new("That pot is gone.", "这个种植盆已经不在了。");
-    public static readonly Counted Planted = new(new("Planting 1 pot.", "正在种植 {0} 个种植盆。"), new("Planting {0} pots.", "正在种植 {0} 个种植盆。"));
-    public static readonly Counted AutoPlanted = new(new("Auto replant: planting 1 pot.", "自动补种：正在种植 {0} 个种植盆。"), new("Auto replant: planting {0} pots.", "自动补种：正在种植 {0} 个种植盆。"));
+    public static readonly Counted Planted = new(new("Planting {0} pot.", "正在种植 {0} 个种植盆。"), new("Planting {0} pots.", "正在种植 {0} 个种植盆。"));
+    public static readonly Counted AutoPlanted = new(new("Auto replant: planting {0} pot.", "自动补种：正在种植 {0} 个种植盆。"), new("Auto replant: planting {0} pots.", "自动补种：正在种植 {0} 个种植盆。"));
     public static readonly Phrase NoSeedCount = new("Pots with no seed left in their preset: {0}.", "预设中没有可用种子的种植盆：{0} 个。");
     public static readonly Phrase GameRefused = new("Pots the game refused: {0}.", "游戏拒绝的种植盆：{0} 个。");
     public static readonly Phrase PlantedOne = new("Planting {1} in the {0}.", "正在{0}中种植{1}。");
@@ -27,7 +27,7 @@ public static class Texts
     public static readonly Phrase NotEmpty = new("The {0} is not empty.", "{0}不是空的。");
     public static readonly Phrase NoPreset = new("The {0} has no planting preset. Pick one in the Pots tab.", "{0}没有种植预设。请在「种植盆」页选择一个。");
     public static readonly Phrase NoSeedFor = new("No seed left for the {0} (preset {1}).", "{0}没有可用的种子（预设「{1}」）。");
-    public static readonly Counted Fertilizing = new(new("Fertilizing 1 pot.", "正在为 {0} 个种植盆追肥。"), new("Fertilizing {0} pots.", "正在为 {0} 个种植盆追肥。"));
+    public static readonly Counted Fertilizing = new(new("Fertilizing {0} pot.", "正在为 {0} 个种植盆追肥。"), new("Fertilizing {0} pots.", "正在为 {0} 个种植盆追肥。"));
     public static readonly Phrase NoFertCount = new("Pots with no fertilizer left in their preset: {0}.", "预设中没有可用肥料的种植盆：{0} 个。");
     public static readonly Phrase NothingToFertilize = new("No growing pot is waiting for fertilizer.", "没有等待追肥的生长中种植盆。");
     public static readonly Phrase Tending = new("{0}: {1}.", "{0}：{1}。");
@@ -36,10 +36,10 @@ public static class Texts
     public static readonly Phrase NothingToTend = new("The {0} needs nothing right now.", "{0}现在不需要照料。");
     public static readonly Phrase Refused = new("The game would not do that for the {0}.", "游戏拒绝了对{0}的操作。");
     public static readonly Counted RobotsSwitched = new(
-        new("Robots: set a new seed for 1 pot size.", "机器人：已为 {0} 种大小的种植盆换了种子。"),
+        new("Robots: set a new seed for {0} pot size.", "机器人：已为 {0} 种大小的种植盆换了种子。"),
         new("Robots: set a new seed for {0} pot sizes.", "机器人：已为 {0} 种大小的种植盆换了种子。"));
     public static readonly Counted RobotsOutOfSeeds = new(
-        new("Robots: out of seeds for 1 pot size.", "机器人：{0} 种大小的种植盆没有种子了。"),
+        new("Robots: out of seeds for {0} pot size.", "机器人：{0} 种大小的种植盆没有种子了。"),
         new("Robots: out of seeds for {0} pot sizes.", "机器人：{0} 种大小的种植盆没有种子了。"));
     public static readonly Phrase RobotGone = new("That robot is gone.", "这台机器人已经不在了。");
     public static readonly Phrase RobotNumber = new("Robot {0}", "机器人 {0}");
@@ -111,7 +111,7 @@ public static class Texts
         ("otherRoom", new("Elsewhere", "其他位置")),
         ("nPots", new("{0} pots", "{0} 个种植盆")),
         ("onePot", new("1 pot", "1 个种植盆")),
-        ("stEmpty", new("Empty", "空")),
+        ("stEmpty", new("Empty", "空盆")),
         ("stGrowing", new("Growing", "生长中")),
         ("stRipe", new("Ripe", "成熟")),
         ("stWithered", new("Withered", "枯萎")),
@@ -161,7 +161,7 @@ public static class Texts
         ("fertNext", new("Next fertilizer", "下次追肥")),
         ("nextPlanting", new("Next planting", "下次种植")),
         ("nextBadge", new("next", "下次")),
-        ("nSeeds", new("{0} seeds", "{0} 个种子")),
+        ("nSeeds", new("{0} seeds", "{0} 颗种子")),
         ("keepN", new("keep {0}", "保留 {0}")),
         ("plantNote", new("Plants the first seed on the list that you have more of than you keep.", "按顺序种植第一种数量超过保留数的种子。")),
         ("noSaveYet", new("Save the game once to pick presets per pot.", "保存一次游戏后即可为每个种植盆选择预设。")),
@@ -197,7 +197,7 @@ public static class Texts
         ("colOut", new("When none are left", "都用完时")),
         ("colTime", new("Grow time", "生长时间")),
         ("woPreset", new("Preset order", "预设顺序")),
-        ("woNone", new("None", "不追肥")),
+        ("woNone", new("Don't fertilize", "不追肥")),
         ("never", new("Never fertilize", "从不追肥")),
         ("addCrop", new("+ Add crop", "+ 添加作物")),
         ("skipUnsuitable", new("Skip crops the pot cannot grow", "跳过种植盆无法种植的作物")),
@@ -228,7 +228,7 @@ public static class Texts
         ("colSize", new("Size", "大小")),
         ("colSeed", new("Seed now", "当前种子")),
         ("noSeed", new("No seed", "无种子")),
-        ("sizeSeeds", new("Seeds by pot size", "按盆大小的种子")),
+        ("sizeSeeds", new("Seeds by pot size", "按盆大小设置种子")),
         ("sizeSeedsNote", new("The robot plants the seeds listed for this pot size in the preset for its floor, in that order, with the preset's fertilizer.", "机器人会按顺序种植所在楼层预设中为这种盆大小列出的种子，并使用该预设的肥料。")),
         ("followSeeds", new("Uses the seeds for this pot size from preset {0}: {1}", "使用预设「{0}」中这种盆大小的种子：{1}")),
         ("followNone", new("Preset {0} has no seeds for this pot size, so the robot plants nothing here. Add some on the Planting presets tab.", "预设「{0}」没有这种盆大小的种子，所以机器人在这里什么都不种。请在「种植预设」页添加。")),
@@ -301,4 +301,7 @@ public static class Texts
         ("hNoSeedMore", new("No seed left for {0} and {1} more", "{0}等 {1} 个种植盆没有可用的种子")),
         ("hIdle", new("Nothing to tend right now.", "现在没有需要照料的。")),
     };
+
+    /// <summary>The words page.js reads by name, sent in the game's language and again when the translation changes.</summary>
+    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__slfarmhubWords", Page);
 }

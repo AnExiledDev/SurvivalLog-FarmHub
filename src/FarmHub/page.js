@@ -164,7 +164,7 @@
     colOut: 'When none are left',
     colTime: 'Grow time',
     woPreset: 'Preset order',
-    woNone: 'None',
+    woNone: 'Don\'t fertilize',
     never: 'Never fertilize',
     addCrop: '+ Add crop',
     skipUnsuitable: 'Skip crops the pot cannot grow',

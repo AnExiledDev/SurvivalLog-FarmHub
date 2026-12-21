@@ -73,7 +73,8 @@ public class HudViewTests
         Assert.Equal(3, empty[0].GetProperty("count").GetInt32());
         Assert.Equal(0, empty[1].GetProperty("seed").GetInt32());
         Assert.Equal(1, hud.GetProperty("noSeed").GetInt32());
-        Assert.Equal("Small Planter, Greenhouse", hud.GetProperty("noSeedName").GetString());
+        Assert.Equal("Small Planter", hud.GetProperty("noSeedKind").GetString());
+        Assert.Equal("Greenhouse", hud.GetProperty("noSeedArea").GetString());
         Assert.Equal(1, hud.GetProperty("plant").GetInt32());
     }
 

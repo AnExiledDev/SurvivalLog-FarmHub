@@ -5,10 +5,10 @@ using Jint;
 namespace FarmHub.Tests;
 
 /// <summary>
-/// page.js exactly as the plugin embeds it, run in Jint with Exiled's Toolkit's page API (api.js, from the Toolkit's
-/// source) on top of FakePage.js (Root.html, the game's HUD page and the vuplex bridge). The calls into the script are
-/// the ones FarmPage makes, and what the script posts is parsed with the real PageCommand, so a test sees the commands
-/// the plugin would act on.
+/// page.js exactly as the plugin embeds it, behind the Toolkit's text.js as WebPage joins them, run in Jint with
+/// Exiled's Toolkit's page API (api.js, from the Toolkit's source) on top of FakePage.js (Root.html, the game's HUD page
+/// and the vuplex bridge). The calls into the script are the ones FarmPage makes, and what the script posts is parsed
+/// with the real PageCommand, so a test sees the commands the plugin would act on.
 /// </summary>
 internal sealed class PageScript
 {
@@ -24,7 +24,7 @@ internal sealed class PageScript
 
         if (isToolkitFirst) _engine.Execute(Resource("ExiledToolkit.api.js"));
 
-        _engine.Execute(Resource("FarmHub.page.js"));
+        _engine.Execute(Resource("ExiledToolkit.text.js") + "\n;" + Resource("FarmHub.page.js"));
         Hear();
     }
 

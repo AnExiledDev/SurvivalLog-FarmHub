@@ -91,7 +91,6 @@ public static class Texts
         ("tabPresets", new("Planting presets", "种植预设")),
         ("tabRobots", new("Robots", "机器人")),
         ("tabSettings", new("Settings", "设置")),
-        ("sumPots", new("{0} pots", "{0} 个种植盆")),
         ("cEmpty", new("{0} empty", "{0} 个空盆")),
         ("plantAll", new("Plant empty ({0})", "种植空盆（{0}）")),
         ("fertAll", new("Fertilize ({0})", "追肥（{0}）")),
@@ -107,10 +106,8 @@ public static class Texts
         ("fEmpty", new("Empty", "空盆")),
         ("noMatch", new("No pot matches these filters.", "没有符合筛选条件的种植盆。")),
         ("floor", new("Floor {0}", "{0} 楼")),
-        ("here", new("your floor", "你所在楼层")),
+        ("floorHere", new("Floor {0} (your floor)", "{0} 楼（你所在楼层）")),
         ("otherRoom", new("Elsewhere", "其他位置")),
-        ("nPots", new("{0} pots", "{0} 个种植盆")),
-        ("onePot", new("1 pot", "1 个种植盆")),
         ("stEmpty", new("Empty", "空盆")),
         ("stGrowing", new("Growing", "生长中")),
         ("stRipe", new("Ripe", "成熟")),
@@ -161,7 +158,6 @@ public static class Texts
         ("fertNext", new("Next fertilizer", "下次追肥")),
         ("nextPlanting", new("Next planting", "下次种植")),
         ("nextBadge", new("next", "下次")),
-        ("nSeeds", new("{0} seeds", "{0} 颗种子")),
         ("keepN", new("keep {0}", "保留 {0}")),
         ("plantNote", new("Plants the first seed on the list that you have more of than you keep.", "按顺序种植第一种数量超过保留数的种子。")),
         ("noSaveYet", new("Save the game once to pick presets per pot.", "保存一次游戏后即可为每个种植盆选择预设。")),
@@ -210,7 +206,6 @@ public static class Texts
         ("useAll", new("Everywhere", "所有地方")),
         ("usedNote", new("A pot uses the preset chosen under \"This pot\" first, then its room's, then its floor's, then the one used everywhere.", "种植盆先用「这个种植盆」中选的预设，其次是所在房间、所在楼层，最后是用于所有地方的预设。")),
         ("willDo", new("What this preset does", "此预设会怎样种植")),
-        ("plantingsLeft", new("{0} plantings left", "还能种 {0} 次")),
         ("ok", new("OK", "充足")),
         ("low", new("Low", "偏少")),
         ("out", new("Out", "用完")),
@@ -252,10 +247,8 @@ public static class Texts
         ("escClose", new("Esc to close", "Esc 关闭")),
         ("fNeeds", new("Needs you", "需要你处理")),
         ("fGrowing", new("Growing", "生长中")),
-        ("cNeed", new("{0} need you", "{0} 个需要你处理")),
         ("keyTend", new("Tend Garden (game)", "「巡园」（游戏）")),
         ("keyThis", new("this window", "此窗口")),
-        ("nJobs", new("{0} jobs", "{0} 项")),
         ("todoCare", new("Clear, weed or water", "清理、除草或浇水")),
         ("todoSpot", new("Bad spot", "位置不佳")),
         ("todoPlant", new("Plant empty pots", "种植空盆")),
@@ -276,7 +269,6 @@ public static class Texts
         ("tip", new("Your pots: ripe crops, problems and planting", "你的种植盆：成熟作物、问题和种植")),
         ("fromPresets", new("from presets", "按预设")),
         ("hNextTend", new("Next Tend:", "下次巡园：")),
-        ("hChores", new("{0} chores", "{0} 项")),
         ("hStamina", new("{0} of {1} stamina", "体力 {0}/{1}")),
         ("hThen", new("then plant {0}, fertilize {1}", "然后种植 {0}、追肥 {1}")),
         ("hShow", new("Show", "显示")),
@@ -288,7 +280,6 @@ public static class Texts
         ("hEmptyPot", new("Empty pot", "空盆")),
         ("hPlantSeed", new("plant {0}", "种植{0}")),
         ("hNoSeed", new("no seed", "没有种子")),
-        ("hSeeds", new("{0} seeds", "{0} 颗种子")),
         ("hRotsIn", new("rots in {0}", "{0}后腐烂")),
         ("hThenCrop", new("then", "然后")),
         ("hClean", new("Clean up", "清理")),
@@ -297,11 +288,23 @@ public static class Texts
         ("hReplant", new("Replant", "补种")),
         ("hPlantEmpty", new("Plant empty pots", "种植空盆")),
         ("hShort", new("Not enough stamina for every chore, so some will wait.", "体力不够做完所有事，剩下的之后再做。")),
+        ("potIn", new("{0}, {1}", "{1}的{0}")),
         ("hNoSeedFor", new("No seed left for {0}", "{0}没有可用的种子")),
         ("hNoSeedMore", new("No seed left for {0} and {1} more", "{0}等 {1} 个种植盆没有可用的种子")),
         ("hIdle", new("Nothing to tend right now.", "现在没有需要照料的。")),
     };
 
+    /// <summary>Lines page.js shows with a count, by name. The count is {0}.</summary>
+    public static readonly IReadOnlyList<(string Key, Counted Counted)> PageCounts = new (string, Counted)[]
+    {
+        ("nPots", new(new("{0} pot", "{0} 个种植盆"), new("{0} pots", "{0} 个种植盆"))),
+        ("nSeeds", new(new("{0} seed", "{0} 颗种子"), new("{0} seeds", "{0} 颗种子"))),
+        ("plantingsLeft", new(new("{0} planting left", "还能种 {0} 次"), new("{0} plantings left", "还能种 {0} 次"))),
+        ("cNeed", new(new("{0} needs you", "{0} 个需要你处理"), new("{0} need you", "{0} 个需要你处理"))),
+        ("nJobs", new(new("{0} job", "{0} 项"), new("{0} jobs", "{0} 项"))),
+        ("hChores", new(new("{0} chore", "{0} 项"), new("{0} chores", "{0} 项"))),
+    };
+
     /// <summary>The words page.js reads by name, sent in the game's language and again when the translation changes.</summary>
-    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__slfarmhubWords", Page);
+    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__slfarmhubWords", Page, PageCounts);
 }

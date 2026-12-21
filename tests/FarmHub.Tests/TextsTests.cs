@@ -26,7 +26,19 @@ public class TextsTests
         }
 
         foreach (var (_, phrase) in Texts.Page) yield return phrase;
+
+        foreach (var (_, counted) in Texts.PageCounts)
+        {
+            if (withSingulars) yield return counted.One;
+            yield return counted.Many;
+        }
     }
+
+    /// <summary>Every line page.js reads by name: each count's one form goes as "name.one" and its many form as "name".</summary>
+    private static Dictionary<string, string> PageEnglish() =>
+        Texts.Page.Select(w => (w.Key, w.Phrase.En))
+            .Concat(Texts.PageCounts.SelectMany(c => new[] { (c.Key + ".one", c.Counted.One.En), (c.Key, c.Counted.Many.En) }))
+            .ToDictionary(w => w.Item1, w => w.Item2);
 
     private static string PageScriptText()
     {
@@ -64,17 +76,20 @@ public class TextsTests
     public void Page_js_falls_back_to_exactly_the_english_words_the_plugin_sends()
     {
         var block = Regex.Match(PageScriptText(), @"var ENGLISH = \{(.*?)\n  \};", RegexOptions.Singleline).Groups[1].Value;
-        var english = Regex.Matches(block, @"'?([A-Za-z]+)'?: '((?:[^'\\]|\\.)*)'").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Replace("\\'", "'"));
+        var english = Regex.Matches(block, @"'?([A-Za-z.]+)'?: '((?:[^'\\]|\\.)*)'").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Replace("\\'", "'"));
+        var sent = PageEnglish();
 
-        Assert.Equal(Texts.Page.Select(w => w.Key).OrderBy(k => k), english.Keys.OrderBy(k => k));
+        Assert.Equal(sent.Keys.OrderBy(k => k), english.Keys.OrderBy(k => k));
 
-        foreach (var (key, phrase) in Texts.Page) Assert.True(phrase.En == english[key], $"{key}: \"{phrase.En}\" vs \"{english[key]}\"");
+        foreach (var (key, en) in sent) Assert.True(en == english[key], $"{key}: \"{en}\" vs \"{english[key]}\"");
     }
 
     [Fact]
     public void Page_keys_are_not_listed_twice()
     {
-        Assert.Equal(Texts.Page.Count, Texts.Page.Select(w => w.Key).Distinct().Count());
+        var keys = Texts.Page.Select(w => w.Key).Concat(Texts.PageCounts.Select(c => c.Key)).ToList();
+
+        Assert.Equal(keys.Count, keys.Distinct().Count());
     }
 
     [Fact]
@@ -82,9 +97,14 @@ public class TextsTests
     {
         var script = PageScriptText();
         var keys = Texts.Page.Select(w => w.Key).ToHashSet();
-        var used = Regex.Matches(script, @"say\('([A-Za-z]+)'").Select(m => m.Groups[1].Value)
-            .Concat(Regex.Matches(script, @"\b[a-z]+: '((?:tab|st|p|t|from|f)[A-Z][A-Za-z]*)'").Select(m => m.Groups[1].Value));
+        var counts = Texts.PageCounts.Select(c => c.Key).ToHashSet();
+        var used = Regex.Matches(script, @"(?:say\(|boldParts\(doc, )'([A-Za-z]+)'").Select(m => m.Groups[1].Value)
+            .Concat(Regex.Matches(script, @"\b[a-z]+: '((?:tab|st|p|t|from|f)[A-Z][A-Za-z]*)'").Select(m => m.Groups[1].Value))
+            .ToList();
+        var usedCounts = Regex.Matches(script, @"(?:sayN\(|sayCount\(|boldCount\(doc, )'([A-Za-z]+)'").Select(m => m.Groups[1].Value).ToList();
 
+        Assert.NotEmpty(usedCounts);
         foreach (var key in used) Assert.True(keys.Contains(key), key);
+        foreach (var key in usedCounts) Assert.True(counts.Contains(key), key);
     }
 }

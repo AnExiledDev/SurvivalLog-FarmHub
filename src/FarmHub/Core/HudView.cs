@@ -55,7 +55,8 @@ public static class HudView
             var noSeed = FarmRun.FloorFirst(world).Where(pot => plan.Plant.TryGetValue(pot.Id, out var choice) && choice == null).ToList();
 
             json.WriteNumber("noSeed", noSeed.Count);
-            json.WriteString("noSeedName", noSeed.Count == 0 ? "" : PotName(world, noSeed[0]));
+            json.WriteString("noSeedKind", noSeed.Count == 0 ? "" : world.Catalog.KindName(noSeed[0].KindId));
+            json.WriteString("noSeedArea", noSeed.Count == 0 ? "" : world.AreaName(noSeed[0].Area));
             json.WriteEndObject();
         }
 
@@ -167,13 +168,5 @@ public static class HudView
         json.WriteNumber("plant", plan.Plant.Values.FirstOrDefault(choice => choice != null)?.SeedItemId ?? 0);
         json.WriteNumber("fert", plan.Fertilize.Values.FirstOrDefault(fertId => fertId != 0));
         json.WriteEndObject();
-    }
-
-    private static string PotName(FarmWorld world, Pot pot)
-    {
-        var area = world.AreaName(pot.Area);
-        var kind = world.Catalog.KindName(pot.KindId);
-
-        return area.Length == 0 ? kind : kind + ", " + area;
     }
 }

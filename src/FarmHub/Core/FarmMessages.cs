@@ -46,7 +46,7 @@ public static class FarmMessages
         if (shortCount > 0) parts.Add(shortfall.Say(isChinese, shortCount));
         if (refusedCount > 0) parts.Add(Texts.GameRefused.Say(isChinese, refusedCount));
 
-        return string.Join(" ", parts);
+        return JoinTexts.Sentences(isChinese, parts);
     }
 
     private static string TendedAll(FarmOutcome.TendedAll all, bool isChinese)
@@ -56,7 +56,7 @@ public static class FarmMessages
         if (all.PlantedCount > 0) parts.Add(Texts.Planted.Say(isChinese, all.PlantedCount));
         if (all.FertilizedCount > 0) parts.Add(Texts.Fertilizing.Say(isChinese, all.FertilizedCount));
 
-        return string.Join(" ", parts);
+        return JoinTexts.Sentences(isChinese, parts);
     }
 
     private static string FromPresets(FarmOutcome.FromPresets presets, bool isChinese)
@@ -66,7 +66,7 @@ public static class FarmMessages
         if (presets.PlantedCount > 0) parts.Add(Texts.Planted.Say(isChinese, presets.PlantedCount));
         if (presets.FertilizedCount > 0) parts.Add(Texts.Fertilizing.Say(isChinese, presets.FertilizedCount));
 
-        return string.Join(" ", parts);
+        return JoinTexts.Sentences(isChinese, parts);
     }
 
     private static string Auto(FarmOutcome.AutoDone done, bool isChinese)
@@ -77,6 +77,6 @@ public static class FarmMessages
         if (done.RobotTiers > 0) parts.Add(Texts.RobotsSwitched.Say(isChinese, done.RobotTiers));
         if (done.RobotTiersEmptied > 0) parts.Add(Texts.RobotsOutOfSeeds.Say(isChinese, done.RobotTiersEmptied));
 
-        return string.Join(" ", parts);
+        return JoinTexts.Sentences(isChinese, parts);
     }
 }

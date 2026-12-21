@@ -58,7 +58,6 @@
     tabPresets: 'Planting presets',
     tabRobots: 'Robots',
     tabSettings: 'Settings',
-    sumPots: '{0} pots',
     cEmpty: '{0} empty',
     plantAll: 'Plant empty ({0})',
     fertAll: 'Fertilize ({0})',
@@ -74,10 +73,10 @@
     fEmpty: 'Empty',
     noMatch: 'No pot matches these filters.',
     floor: 'Floor {0}',
-    here: 'your floor',
+    floorHere: 'Floor {0} (your floor)',
     otherRoom: 'Elsewhere',
+    'nPots.one': '{0} pot',
     nPots: '{0} pots',
-    onePot: '1 pot',
     stEmpty: 'Empty',
     stGrowing: 'Growing',
     stRipe: 'Ripe',
@@ -128,6 +127,7 @@
     fertNext: 'Next fertilizer',
     nextPlanting: 'Next planting',
     nextBadge: 'next',
+    'nSeeds.one': '{0} seed',
     nSeeds: '{0} seeds',
     keepN: 'keep {0}',
     plantNote: 'Plants the first seed on the list that you have more of than you keep.',
@@ -177,6 +177,7 @@
     useAll: 'Everywhere',
     usedNote: 'A pot uses the preset chosen under "This pot" first, then its room\'s, then its floor\'s, then the one used everywhere.',
     willDo: 'What this preset does',
+    'plantingsLeft.one': '{0} planting left',
     plantingsLeft: '{0} plantings left',
     ok: 'OK',
     low: 'Low',
@@ -219,9 +220,11 @@
     escClose: 'Esc to close',
     fNeeds: 'Needs you',
     fGrowing: 'Growing',
+    'cNeed.one': '{0} needs you',
     cNeed: '{0} need you',
     keyTend: 'Tend Garden (game)',
     keyThis: 'this window',
+    'nJobs.one': '{0} job',
     nJobs: '{0} jobs',
     todoCare: 'Clear, weed or water',
     todoSpot: 'Bad spot',
@@ -243,6 +246,7 @@
     tip: 'Your pots: ripe crops, problems and planting',
     fromPresets: 'from presets',
     hNextTend: 'Next Tend:',
+    'hChores.one': '{0} chore',
     hChores: '{0} chores',
     hStamina: '{0} of {1} stamina',
     hThen: 'then plant {0}, fertilize {1}',
@@ -255,7 +259,6 @@
     hEmptyPot: 'Empty pot',
     hPlantSeed: 'plant {0}',
     hNoSeed: 'no seed',
-    hSeeds: '{0} seeds',
     hRotsIn: 'rots in {0}',
     hThenCrop: 'then',
     hClean: 'Clean up',
@@ -264,6 +267,7 @@
     hReplant: 'Replant',
     hPlantEmpty: 'Plant empty pots',
     hShort: 'Not enough stamina for every chore, so some will wait.',
+    potIn: '{0}, {1}',
     hNoSeedFor: 'No seed left for {0}',
     hNoSeedMore: 'No seed left for {0} and {1} more',
     hIdle: 'Nothing to tend right now.'
@@ -287,33 +291,41 @@
   // The window's pot rows by pot id, reused while the pot looks the same: { key, node, live }.
   var rowCache = {};
 
+  function words() {
+    return window.__slfarmhubWords || ENGLISH;
+  }
+
   function say(key) {
-    var words = window.__slfarmhubWords || ENGLISH;
-    var text = words[key] || ENGLISH[key] || key;
+    var text = words()[key] || ENGLISH[key] || key;
 
     for (var i = 1; i < arguments.length; i++) text = text.split('{' + (i - 1) + '}').join(String(arguments[i]));
 
     return text;
   }
 
+  // A count by name, worded for that number: "1 seed", "2 seeds", or a translation's form for it.
+  function sayN(key, count) {
+    return window.ExiledText.countNamed(words(), key, count);
+  }
+
   // The plugin swaps in a new words object when the game's language changes; this notices the swap.
   function wordsKey() {
-    var words = window.__slfarmhubWords || ENGLISH;
+    var now = words();
 
-    if (words !== seenWords) {
-      seenWords = words;
+    if (now !== seenWords) {
+      seenWords = now;
       wordsSeq++;
     }
 
     return wordsSeq;
   }
 
-  // A phrase with its number picked out, as in "5 ripe": the number is bold and coloured, the rest is plain.
+  // A count with its number picked out, as in "5 need you": the number is bold and coloured, the rest is plain.
   function sayCount(key, count, colorClass) {
-    var parts = say(key).split('{0}');
+    var parts = window.ExiledText.countNamedLine(words(), key, count).split('{0}');
     var node = el('span');
 
-    put(node, text(parts[0]), el('b', colorClass, String(count)), text(parts.slice(1).join('{0}')));
+    put(node, text(parts[0]), el('b', colorClass, window.ExiledText.number(count)), text(parts.slice(1).join('{0}')));
 
     return node;
   }
@@ -929,7 +941,7 @@
 
     var need = pots().filter(needsYou).length;
 
-    ui.sum.appendChild(text(say('sumPots', c.total)));
+    ui.sum.appendChild(text(sayN('nPots', c.total)));
 
     if (need) put(ui.sum, text(' \u00b7 '), sayCount('cNeed', need, ''));
     if (c.empty) put(ui.sum, text(' \u00b7 ' + say('cEmpty', c.empty)));
@@ -1058,7 +1070,7 @@
   function groupHead(group) {
     var pot = group.first;
     var preset = presetById(pot.preset);
-    var where = say('floor', pot.floor) + (pot.floor === state.data.floor ? ' (' + say('here') + ')' : '') + ' \u00b7 ' + (group.pots.length === 1 ? say('onePot') : say('nPots', group.pots.length));
+    var where = say(pot.floor === state.data.floor ? 'floorHere' : 'floor', pot.floor) + ' \u00b7 ' + sayN('nPots', group.pots.length);
     var presetChip = preset ? chip(preset.name, 'editpreset', preset.id, false) : null;
 
     if (presetChip) setClass(presetChip, 'fh-r', true);
@@ -1208,7 +1220,7 @@
     var scroll = scroller('side', 'fh-grow');
     var rotting = harvest.some(function (p) { return p.rotSoon; });
 
-    scroll.appendChild(section(say('needsYou'), el('span', 'fh-r', say('nJobs', jobs))));
+    scroll.appendChild(section(say('needsYou'), el('span', 'fh-r', sayN('nJobs', jobs))));
 
     if (harvest.length) scroll.appendChild(todo(harvest.length, say('tHarvest'), names(harvest.map(potName)), 'needs', rotting ? 'fh-red' : ''));
     if (care.length) scroll.appendChild(todo(care.length, say('todoCare'), names(care.map(function (p) { return say(CHORE_WORD[p.chore]); })), 'needs'));
@@ -1327,7 +1339,7 @@
 
       box.appendChild(put(el('div', 'fh-nrow' + (isNext ? ' fh-next' : isOut ? ' fh-out' : '')), el('span', 'fh-ordn', String(i + 1)), icon(seed, 'fh-i22'),
         put(el('span', 'fh-grow'), text(cropOfSeed(step.item).name + ' '), step.keep ? el('span', 'fh-dim', say('keepN', step.keep)) : null),
-        isNext ? badge(say('nextBadge'), 'fh-p-good') : null, el('span', isOut ? 'fh-red' : 'fh-dim', fits ? say('nSeeds', owned(step.item)) : say('tooBig'))));
+        isNext ? badge(say('nextBadge'), 'fh-p-good') : null, el('span', isOut ? 'fh-red' : 'fh-dim', fits ? sayN('nSeeds', owned(step.item)) : say('tooBig'))));
     });
     box.appendChild(el('div', 'fh-note', say('plantNote')));
 
@@ -1557,7 +1569,7 @@
     var each = perPot(step.item, cap);
     var have = owned(step.item);
     var row = el('div', 'fh-it' + (!each ? ' fh-out' : !plantings(step, cap) ? ' fh-short' : isNext ? ' fh-go' : ''));
-    var detail = each ? say('nSeeds', have) + ' \u00b7 ' + hours(crop.grow) : say('tooBig');
+    var detail = each ? sayN('nSeeds', have) + ' \u00b7 ' + hours(crop.grow) : say('tooBig');
     var args = cap + '|' + i;
     var info = put(el('div', 'fh-sinfo'), put(el('b'), el('span', 'fh-cut', crop.name)),
       el('small', !each || have - step.keep < each ? 'fh-red' : isNext ? 'fh-green' : '', detail));
@@ -1602,7 +1614,7 @@
     list.textContent = '';
     found.slice(0, MAX_ADD).forEach(function (s) {
       list.appendChild(put(act(el('div', 'fh-prow'), 'seedadd', cap + '|' + s.id), icon(s, 'fh-i22'), el('span', 'fh-grow', cropOfSeed(s.id).name),
-        el('span', 'fh-dim', say('nSeeds', owned(s.id)))));
+        el('span', 'fh-dim', sayN('nSeeds', owned(s.id)))));
     });
 
     if (!found.length) list.appendChild(el('div', 'fh-dim', say('nothingToAdd')));
@@ -1744,8 +1756,8 @@
 
       if (!steps.length && !count) return;
 
-      plan.appendChild(put(el('div', 'fh-prow2'), el('b', '', sizeName(cap)), el('span', 'fh-dim', (count === 1 ? say('onePot') : say('nPots', count))),
-        el('span', 'fh-grow fh-dim', say('plantingsLeft', left)), verdict));
+      plan.appendChild(put(el('div', 'fh-prow2'), el('b', '', sizeName(cap)), el('span', 'fh-dim', sayN('nPots', count)),
+        el('span', 'fh-grow fh-dim', sayN('plantingsLeft', left)), verdict));
     });
     plan.appendChild(el('div', 'fh-note', say('planNote')));
     plan.appendChild(section(say('nextBySize')));
@@ -1979,7 +1991,7 @@
 
     return put(el('div', 'fh-tier'), el('b', '', sizeName(tier.cap)),
       put(el('span', 'fh-tcell'), seed ? icon(seed, 'fh-i22') : null, el('span', seed ? '' : 'fh-dim', seed ? cropOfSeed(tier.seed).name : say('noSeed')),
-        seed ? el('span', isShort ? 'fh-red' : 'fh-dim', say('nSeeds', owned(tier.seed))) : null),
+        seed ? el('span', isShort ? 'fh-red' : 'fh-dim', sayN('nSeeds', owned(tier.seed))) : null),
       put(el('span', 'fh-tcell'), fert ? icon(fert, 'fh-i22') : null, el('span', fert ? '' : 'fh-dim', fert ? fert.name : say('noFert'))),
       verdict, button(say('change'), 'tieredit', robot.id + '|' + i, true, 'fh-sm'));
   }
@@ -2624,7 +2636,7 @@
 
     var foot = make(doc, 'div', 'fh-plan-foot', '');
 
-    foot.appendChild(boldParts(doc, 'hChores', [p.units]));
+    foot.appendChild(boldCount(doc, 'hChores', p.units));
 
     if (p.hasStamina) {
       foot.appendChild(make(doc, 'span', 'fh-sep', ' \u00b7 '));
@@ -2640,7 +2652,9 @@
   }
 
   function noSeedWords() {
-    return hudData.noSeed > 1 ? say('hNoSeedMore', hudData.noSeedName, hudData.noSeed - 1) : say('hNoSeedFor', hudData.noSeedName);
+    var name = hudData.noSeedArea ? say('potIn', hudData.noSeedKind, hudData.noSeedArea) : hudData.noSeedKind;
+
+    return hudData.noSeed > 1 ? say('hNoSeedMore', name, hudData.noSeed - 1) : say('hNoSeedFor', name);
   }
 
   function planList(doc, lines) {
@@ -2657,9 +2671,18 @@
 
   // A phrase with its numbers in bold, in whichever order the language puts them.
   function boldParts(doc, key, numbers) {
+    return boldLine(doc, say(key), numbers);
+  }
+
+  // A count with its number in bold, worded for that number.
+  function boldCount(doc, key, count) {
+    return boldLine(doc, window.ExiledText.countNamedLine(words(), key, count), [window.ExiledText.number(count)]);
+  }
+
+  function boldLine(doc, line, numbers) {
     var node = make(doc, 'span', '', '');
 
-    say(key).split(/(\{\d\})/).forEach(function (part) {
+    line.split(/(\{\d\})/).forEach(function (part) {
       var m = /^\{(\d)\}$/.exec(part);
 
       if (m) node.appendChild(make(doc, 'b', '', String(numbers[+m[1]])));
@@ -2682,7 +2705,7 @@
     var p = plan(vue);
     var line = make(doc, 'span', 'fh-plan-line', say('hNextTend') + ' ');
 
-    line.appendChild(boldParts(doc, 'hChores', [p.chores + p.replant * 2]));
+    line.appendChild(boldCount(doc, 'hChores', p.chores + p.replant * 2));
 
     if (p.hasStamina) {
       line.appendChild(make(doc, 'span', 'fh-sep', ' \u00b7 '));
@@ -2879,7 +2902,7 @@
       var right = make(doc, 'span', 'fh-right', '');
 
       right.appendChild(hudIcon(doc, seedOf(e.seed)));
-      right.appendChild(make(doc, 'span', '', say('hSeeds', e.count)));
+      right.appendChild(make(doc, 'span', '', sayN('nSeeds', e.count)));
       sub.appendChild(right);
     }
 

@@ -50,6 +50,16 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void A_group_counts_its_pots_with_one_pot_said_as_one()
+    {
+        var headers = Opened().Text("panel().querySelectorAll('.fh-grp-h').map(function (n) { return n.textContent; }).join('|')");
+
+        Assert.Contains("Floor 1 (your floor) \u00b7 2 pots", headers);
+        Assert.Contains("Floor 2 \u00b7 1 pot", headers);
+        Assert.DoesNotContain("1 pots", headers);
+    }
+
+    [Fact]
     public void A_room_header_names_its_preset_and_opens_it_for_editing()
     {
         var page = Opened();

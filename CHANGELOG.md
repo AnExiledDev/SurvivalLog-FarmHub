@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.16
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- Counts of one now read right, such as "1 seed" and "1 pot" in place of "1 seeds" and "1 pots".
+- In Chinese, status lines no longer put spaces between sentences.
+
 ## 0.5.15
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.34.0 or newer.

@@ -19,9 +19,11 @@ public class HudPanelTests
     private static FarmWorld Seen(FakeGame game) =>
         game.World with { ShowIds = game.Pots.ToDictionary(pot => pot.Id, pot => 900 + pot.Id), Stamina = 40f, ChoreCost = 3 };
 
-    private static PageScript Panel(FakeGame game, bool fromPresets = true, bool isReplantOn = true, string rows = "[[902,'is-mature'],[904,'is-growing']]", bool hasReplant = true)
+    private static PageScript Panel(FakeGame game, bool fromPresets = true, bool isReplantOn = true, string rows = "[[902,'is-mature'],[904,'is-growing']]", bool hasReplant = true, bool isChinese = false)
     {
         var page = new PageScript();
+
+        if (isChinese) page.Run(Texts.Words.Script(isChinese: true));
 
         page.Catalog(CatalogView.Write(game.World.Catalog));
         page.Live(true, "G");
@@ -99,6 +101,40 @@ public class HudPanelTests
         Assert.Contains("Plant empty pots1", plan);
         // Harvest and water, the replant's till and plant, and planting the empty pot: five chores at 3 stamina each.
         Assert.Contains("5 chores \u00b7 15 of 40 stamina", plan);
+    }
+
+    [Fact]
+    public void One_chore_is_said_as_one()
+    {
+        var game = new FakeGame { Pots = { P(2, state: PotState.Ripe, plant: Wheat) } };
+        var plan = Panel(game, isReplantOn: false, rows: "[[902,'is-mature']]").Text("hudPage().querySelector('.fh-plan').textContent");
+
+        Assert.Contains("1 chore \u00b7 3 of 40 stamina", plan);
+    }
+
+    [Fact]
+    public void An_empty_pot_counts_your_seeds_in_the_players_language()
+    {
+        string Seeds(bool isChinese) => Panel(Home(), isChinese: isChinese).Text("hudPage().querySelector('.fh-empty').querySelector('.fh-right').textContent");
+
+        Assert.Equal("6 seeds", Seeds(isChinese: false));
+        Assert.Equal("6 颗种子", Seeds(isChinese: true));
+    }
+
+    [Fact]
+    public void The_tip_names_the_pot_with_no_seed_left_by_its_kind_and_room_in_the_players_language()
+    {
+        string Plan(bool isChinese)
+        {
+            var game = Home();
+
+            game.Stock.Clear();
+
+            return Panel(game, isChinese: isChinese).Text("hudPage().querySelector('.fh-plan').textContent");
+        }
+
+        Assert.Contains("No seed left for Small Planter, Greenhouse", Plan(isChinese: false));
+        Assert.Contains("Greenhouse的Small Planter", Plan(isChinese: true));
     }
 
     [Fact]

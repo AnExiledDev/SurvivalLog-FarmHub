@@ -74,6 +74,16 @@ public class FarmRunTests
     }
 
     [Fact]
+    public void In_chinese_the_status_sentences_run_together_with_no_space()
+    {
+        var game = new FakeGame { Stock = { [WheatSeed] = 9, [Basic] = 9 } };
+
+        game.Pots.AddRange(new[] { P(1), P(2, state: PotState.Growing, plant: Wheat), P(3, state: PotState.Ripe, plant: Wheat) });
+
+        Assert.Equal("已开始「巡园」。正在种植 1 个种植盆。正在为 1 个种植盆追肥。", FarmMessages.Describe(FarmRun.TendAll(game, WheatEverywhere()), isChinese: true));
+    }
+
+    [Fact]
     public void Tend_all_still_plants_when_the_game_turns_tend_garden_down()
     {
         var game = new FakeGame { Stock = { [WheatSeed] = 9 }, IsRefusingTendAll = true };

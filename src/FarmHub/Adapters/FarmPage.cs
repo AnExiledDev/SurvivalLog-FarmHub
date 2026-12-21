@@ -26,6 +26,7 @@ internal sealed class FarmPage
         _page = new WebPage(typeof(FarmPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log)
         {
             Words = Texts.Words.Script,
+            ToolkitScripts = new[] { WebPage.Text },
         };
     }
 

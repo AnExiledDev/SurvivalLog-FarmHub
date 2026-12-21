@@ -87,6 +87,7 @@ public static class Texts
     /// <summary>The words page.js draws the window, the HUD button and its tip with, by the key it looks them up by.</summary>
     public static readonly IReadOnlyList<(string Key, Phrase Phrase)> Page = new (string, Phrase)[]
     {
+        ("listComma", JoinTexts.ListComma),
         ("tabPots", new("Pots", "种植盆")),
         ("tabPresets", new("Planting presets", "种植预设")),
         ("tabRobots", new("Robots", "机器人")),

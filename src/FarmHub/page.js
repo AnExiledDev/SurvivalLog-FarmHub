@@ -54,6 +54,7 @@
   var CONFIRMED = { deletepreset: true };
 
   var ENGLISH = {
+    listComma: ', ',
     tabPots: 'Pots',
     tabPresets: 'Planting presets',
     tabRobots: 'Robots',
@@ -1179,7 +1180,7 @@
   }
 
   function problemText(pot) {
-    return (pot.problems || []).map(function (p) { return say(PROBLEM_WORD[p] || p); }).join(', ');
+    return (pot.problems || []).map(function (p) { return say(PROBLEM_WORD[p] || p); }).join(say('listComma'));
   }
 
   function roomTitle(pot) {
@@ -1204,7 +1205,7 @@
       if (n && seen.indexOf(n) < 0) seen.push(n);
     });
 
-    return seen.slice(0, MAX_NAMES).join(', ') + (seen.length > MAX_NAMES ? ' +' + (seen.length - MAX_NAMES) : '');
+    return seen.slice(0, MAX_NAMES).join(say('listComma')) + (seen.length > MAX_NAMES ? ' +' + (seen.length - MAX_NAMES) : '');
   }
 
   function todo(count, title, sub, show, countClass) {
@@ -1310,7 +1311,7 @@
     if (kind.faster) bonus.push(say('faster', Math.round(kind.faster * 100)));
 
     kv(grid, say('size'), sizeName(kind.cap));
-    kv(grid, say('bonus'), bonus.length ? bonus.join(', ') : say('none'));
+    kv(grid, say('bonus'), bonus.length ? bonus.join(say('listComma')) : say('none'));
 
     if (kind.power) kv(grid, say('power'), pot.powered ? say('ok') : say('unpowered'));
     if (pot.robot) kv(grid, say('robot'), say('ok'));
@@ -1431,7 +1432,7 @@
     });
 
     return put(act(el('div', 'fh-pcard' + (p.id === state.presetId ? ' fh-on' : '')), 'preset', p.id),
-      el('div', 'fh-nm', p.name), el('div', 'fh-wh', (p.uses || []).length ? p.uses.map(useName).join(', ') : say('usedNowhere')), icons);
+      el('div', 'fh-nm', p.name), el('div', 'fh-wh', (p.uses || []).length ? p.uses.map(useName).join(say('listComma')) : say('usedNowhere')), icons);
   }
 
   function useName(use) {
@@ -2000,7 +2001,7 @@
   function followNote(robot, tier) {
     var preset = presetById(robot.preset);
     var steps = preset ? (preset.seeds || {})[tier.cap] || [] : [];
-    var names = steps.map(function (s) { return cropOfSeed(s.item).name; }).join(', ');
+    var names = steps.map(function (s) { return cropOfSeed(s.item).name; }).join(say('listComma'));
 
     if (!preset) return null;
 

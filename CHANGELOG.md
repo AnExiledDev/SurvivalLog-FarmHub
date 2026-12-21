@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.17
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- In Chinese, lists in the window (a pot's problems, names on the to-do list, a preset's bonuses and rooms, and a robot's seeds) use the Chinese list comma.
+
 ## 0.5.16
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.

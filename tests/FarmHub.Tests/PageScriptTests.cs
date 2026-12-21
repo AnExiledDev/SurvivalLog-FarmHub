@@ -19,11 +19,13 @@ public class PageScriptTests
     private static PresetBook TwoPresets() =>
         Book(Preset("p1", new() { [2] = new[] { Step(WheatSeed) } }, ferts: new[] { Basic }), Preset("p2", new() { [2] = new[] { Step(TomatoSeed) } }));
 
-    private static PageScript Opened(FakeGame? game = null, PresetBook? book = null)
+    private static PageScript Opened(FakeGame? game = null, PresetBook? book = null, bool isChinese = false)
     {
         game ??= Home();
 
         var page = new PageScript();
+
+        if (isChinese) page.Run(Texts.Words.Script(isChinese: true));
 
         page.Catalog(CatalogView.Write(game.World.Catalog));
         page.Open(FarmView.Ready(game.World, book ?? TwoPresets(), Settings));
@@ -388,6 +390,21 @@ public class PageScriptTests
         var notes = page.Text("panel().querySelectorAll('.fh-tnote').map(function (n) { return n.textContent; }).join('|')");
 
         Assert.StartsWith("Uses the seeds for this pot size from preset Preset p1: Tomato, Wheat|Preset Preset p1 has no seeds for this pot size", notes);
+    }
+
+    [Fact]
+    public void A_list_of_seeds_uses_the_chinese_list_comma_in_a_chinese_game()
+    {
+        var game = Home();
+        var book = Book(Preset("p1", new() { [2] = new[] { Step(TomatoSeed), Step(WheatSeed) } }));
+
+        game.Robots[0] = game.Robots[0] with { Tiers = new[] { new RobotTier(2, 0, 0), new RobotTier(4, 0, 0), new RobotTier(6, 0, 0) } };
+
+        var page = Opened(game, book, isChinese: true);
+
+        ShowTab(page, "robots");
+
+        Assert.EndsWith("Tomato\u3001Wheat", page.Text("panel().querySelectorAll('.fh-tnote')[0].textContent"));
     }
 
     // Small pots still follow the preset but every seed it lists for them is gone, so the note says they ran out

@@ -58,13 +58,19 @@ public sealed record SeedItem(int ItemId, string Name, string? Icon, int PlantId
 /// <summary>A fertilizer item (category 11). Speed is its Plant_Fast: 0.5 makes a full pot grow 1.5 times as fast.</summary>
 public sealed record Fertilizer(int ItemId, string Name, string? Icon, float Speed);
 
-/// <summary>Everything that does not change while a save is played.</summary>
+/// <summary>What the game's tables say. It stays the same while a save is played, unless a mod adds a planter.</summary>
 public sealed record FarmCatalog(
     IReadOnlyDictionary<int, PotKind> Kinds,
     IReadOnlyDictionary<int, Crop> Crops,
     IReadOnlyDictionary<int, SeedItem> Seeds,
     IReadOnlyDictionary<int, Fertilizer> Fertilizers)
 {
+    /// <summary>
+    /// A copy that also has this kind. A mod can add a planter's row while a save is played, such as an upgraded one. It
+    /// is a new catalog, so the page is sent the new kind too.
+    /// </summary>
+    public FarmCatalog With(PotKind kind) => this with { Kinds = new Dictionary<int, PotKind>(Kinds) { [kind.Id] = kind } };
+
     public string KindName(int kindId) => Kinds.TryGetValue(kindId, out var kind) ? kind.Name : $"Pot {kindId}";
 
     public string CropName(int plantId) => Crops.TryGetValue(plantId, out var crop) ? crop.Name : $"Crop {plantId}";

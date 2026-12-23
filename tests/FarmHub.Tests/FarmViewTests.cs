@@ -96,4 +96,18 @@ public class FarmViewTests
         Assert.Equal("p1", robot.GetProperty("preset").GetString());
         Assert.Equal(new[] { false, true, true }, follows);
     }
+
+    // A planter upgraded while the game runs gets a row the catalog has not seen. The page is sent a catalog only when
+    // it is a new one, so adding a kind has to make one.
+    [Fact]
+    public void A_planter_kind_that_comes_later_joins_a_new_catalog()
+    {
+        var none = new FarmCatalog(new Dictionary<int, PotKind>(), new Dictionary<int, Crop>(), new Dictionary<int, SeedItem>(), new Dictionary<int, Fertilizer>());
+        var rack = none.With(new PotKind(925001, "Grow Rack", null, 8, 0f, 0f, false, 0f));
+
+        Assert.Empty(none.Kinds);
+        Assert.NotSame(none, rack);
+        Assert.Contains("925001", CatalogView.Write(rack));
+        Assert.Equal(12, rack.With(rack.Kinds[925001] with { Capacity = 12 }).Kinds[925001].Capacity);
+    }
 }

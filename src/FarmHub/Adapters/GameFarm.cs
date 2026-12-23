@@ -65,6 +65,9 @@ internal sealed class GameFarm : IFarmGame
 
     // Names come from the tables and the language, so they hold until the catalog is built again or another game loads.
     private readonly Dictionary<int, string> _areaNames = new();
+
+    /// <summary>Furniture whose row was read and is not a planter, so it is read only once.</summary>
+    private readonly HashSet<int> _notPots = new();
     private readonly Dictionary<int, string?> _robotNames = new();
 
     /// <summary>A pot's light and heat change only when the player builds or moves something, so its check is kept a while.</summary>
@@ -337,7 +340,7 @@ internal sealed class GameFarm : IFarmGame
             var furniture = furnitures![i];
 
             // The pot kind check is one read; the shown checks are several, and most furniture is not a pot.
-            if (furniture == null || !catalog.Kinds.TryGetValue(furniture._AgentConfigId_k__BackingField, out var kind) || !IsShownPot(tags, agents, furniture)) continue;
+            if (furniture == null || KindOf(config, ref catalog, furniture._AgentConfigId_k__BackingField) is not { } kind || !IsShownPot(tags, agents, furniture)) continue;
 
             var plant = PlantOf(furniture);
 
@@ -789,6 +792,7 @@ internal sealed class GameFarm : IFarmGame
         foreach (var row in _cropRows) _cropRowsById[row.ID] = row;
 
         _builtCropRows = new List<Config_Plant>();
+        _notPots.Clear();
         _unsuitable.Clear();
         _areaNames.Clear();
         _robotNames.Clear();
@@ -800,7 +804,7 @@ internal sealed class GameFarm : IFarmGame
     /// <summary>
     /// The catalog's reads: the tables in batches, then one pot kind, crop, seed or fertilizer per step. The tables are
     /// read straight, not through ConfigManager.Get_Config_*, which write an error to the game's log for every id they
-    /// do not have. The config tables never change while a game runs, so a table is walked across frames. Waits first
+    /// do not have. The rows are there before a save loads, so a table is walked across frames. A row a mod adds later is read by KindOf. Waits first
     /// for the icon scan, since every name comes with its icon; a read for a press waits for it there and then.
     /// </summary>
     private IEnumerable<bool> CatalogSteps(ConfigManager config)
@@ -832,12 +836,7 @@ internal sealed class GameFarm : IFarmGame
 
             if (plant != null)
             {
-                var name = GameNames.Translate(config, row.Name) ?? $"Pot {row.ID}";
-
-                kinds[row.ID] = new PotKind(row.ID, name, Icons().Resolve(GameNames.NonEmpty(row.ICON)), plant.Capacity, plant.AddLight, plant.AddHeat, plant.NeedPower, plant.GrowthFaster)
-                {
-                    IsHydro = IsHydroPot(row.PlantFurnitureID),
-                };
+                kinds[row.ID] = ReadKind(config, row, plant);
             }
 
             yield return true;
@@ -901,6 +900,39 @@ internal sealed class GameFarm : IFarmGame
         _builtCropRows = cropRows;
         _built = new FarmCatalog(kinds, crops, seeds, fertilizers);
     }
+
+    /// <summary>
+    /// A planter's kind, or null when the furniture is not a planter. A row that came after the catalog was built, such
+    /// as a planter upgraded with materials, is read here and joins the catalog.
+    /// </summary>
+    private PotKind? KindOf(ConfigManager config, ref FarmCatalog catalog, int furnitureId)
+    {
+        if (catalog.Kinds.TryGetValue(furnitureId, out var known)) return known;
+        if (_notPots.Contains(furnitureId)) return null;
+
+        if (config._Config_Furniture_Dict is not { } rows || !rows.TryGetValue(furnitureId, out var row) || row == null || row.PlantFurnitureID <= 0
+            || config._Config_FurniturePlant_Dict is not { } plants || !plants.TryGetValue(row.PlantFurnitureID, out var plant) || plant == null)
+        {
+            _notPots.Add(furnitureId);
+
+            return null;
+        }
+
+        var kind = ReadKind(config, row, plant);
+        var isCurrent = ReferenceEquals(catalog, _catalog);
+
+        catalog = catalog.With(kind);
+
+        if (isCurrent) _catalog = catalog;
+
+        return kind;
+    }
+
+    private PotKind ReadKind(ConfigManager config, Config_Furniture row, Config_FurniturePlant plant) =>
+        new(row.ID, GameNames.Translate(config, row.Name) ?? $"Pot {row.ID}", Icons().Resolve(GameNames.NonEmpty(row.ICON)), plant.Capacity, plant.AddLight, plant.AddHeat, plant.NeedPower, plant.GrowthFaster)
+        {
+            IsHydro = IsHydroPot(row.PlantFurnitureID),
+        };
 
     private static Config_Item? ItemRow(ConfigManager config, int id) =>
         config._Config_Item_Dict is { } items && items.TryGetValue(id, out var item) ? item : null;

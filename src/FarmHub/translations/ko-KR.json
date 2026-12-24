@@ -968,7 +968,7 @@
     "FarmHub.Texts.Page.pickedNote": {
       "en": "You picked this seed, so the robot doesn't use the preset's seeds for this pot size. To go back to them, press Change and pick \"Seeds by pot size\".",
       "zh": "这是你选的种子，所以机器人在这种盆大小不用预设的种子。要改回来，请点「更改」并选择「按盆大小的种子」。",
-      "text": "직접 고른 씨앗이라서 로봇이 이 화분 크기에는 프리셋의 씨앗을 쓰지 않습니다. 되돌리려면 '바꾸기'를 누르고 '화분 크기별 씨앗'을 고르세요."
+      "text": "직접 고른 씨앗이라서 로봇이 이 화분 크기에는 프리셋의 씨앗을 쓰지 않습니다. 되돌리려면 '변경'을 누르고 '화분 크기별 씨앗'을 고르세요."
     },
     "FarmHub.Texts.Page.change": {
       "en": "Change",

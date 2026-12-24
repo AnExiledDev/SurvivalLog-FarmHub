@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="page.js" LogicalName="FarmHub.page.js" />
+    <EmbeddedResource Include="translations\*.json" LogicalName="FarmHub.translations.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- What the Mod Manager's Mods screen shows about this mod. -->

@@ -1,0 +1,1425 @@
+{
+  "format": 1,
+  "language": "ru-RU",
+  "name": "Русский",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "FarmHub.Texts.FirstPresetName": {
+      "en": "My farm",
+      "zh": "我的农场",
+      "text": "Моя ферма"
+    },
+    "FarmHub.Texts.NewPresetName": {
+      "en": "New preset",
+      "zh": "新建预设",
+      "text": "Новый пресет"
+    },
+    "FarmHub.Texts.NoGame": {
+      "en": "Load a game first.",
+      "zh": "请先载入游戏。",
+      "text": "Сначала загрузите игру."
+    },
+    "FarmHub.Texts.NotReady": {
+      "en": "Can't manage the farm right now: {0}.",
+      "zh": "现在无法管理农场：{0}。",
+      "text": "Сейчас нельзя управлять фермой: {0}."
+    },
+    "FarmHub.Texts.NoWorld": {
+      "en": "the game world is not loaded",
+      "zh": "游戏世界尚未载入",
+      "text": "игровой мир не загружен"
+    },
+    "FarmHub.Texts.Away": {
+      "en": "you are away from home",
+      "zh": "你不在家中",
+      "text": "вы не дома"
+    },
+    "FarmHub.Texts.ReadFailed": {
+      "en": "the pots could not be read, see BepInEx/LogOutput.log",
+      "zh": "无法读取种植盆，详见 BepInEx/LogOutput.log",
+      "text": "не удалось прочитать данные горшков, см. BepInEx/LogOutput.log"
+    },
+    "FarmHub.Texts.PresetsNotRead": {
+      "en": "your presets in farm-hub.json could not be read. Close any program that has it open, and Farm Hub will try again within 10 seconds. See BepInEx/LogOutput.log",
+      "zh": "无法读取 farm-hub.json 中的预设。请关闭打开它的程序，Farm Hub 会在 10 秒内重试。详见 BepInEx/LogOutput.log",
+      "text": "не удалось прочитать ваши пресеты из farm-hub.json. Закройте программы, в которых открыт этот файл, и Farm Hub повторит попытку в течение 10 секунд. См. BepInEx/LogOutput.log"
+    },
+    "FarmHub.Texts.Gone": {
+      "en": "That pot is gone.",
+      "zh": "这个种植盆已经不在了。",
+      "text": "Этого горшка больше нет."
+    },
+    "FarmHub.Texts.Planted.One": {
+      "en": "Planting {0} pot.",
+      "zh": "正在种植 {0} 个种植盆。",
+      "text": "Посадка: {0} горшок."
+    },
+    "FarmHub.Texts.Planted.Many": {
+      "en": "Planting {0} pots.",
+      "zh": "正在种植 {0} 个种植盆。",
+      "text": "Посадка: {0} горшков.",
+      "counts": {
+        "one": "Посадка: {0} горшок.",
+        "few": "Посадка: {0} горшка.",
+        "many": "Посадка: {0} горшков.",
+        "other": "Посадка: {0} горшка."
+      }
+    },
+    "FarmHub.Texts.AutoPlanted.One": {
+      "en": "Auto replant: planting {0} pot.",
+      "zh": "自动补种：正在种植 {0} 个种植盆。",
+      "text": "Автопосадка: {0} горшок."
+    },
+    "FarmHub.Texts.AutoPlanted.Many": {
+      "en": "Auto replant: planting {0} pots.",
+      "zh": "自动补种：正在种植 {0} 个种植盆。",
+      "text": "Автопосадка: {0} горшков.",
+      "counts": {
+        "one": "Автопосадка: {0} горшок.",
+        "few": "Автопосадка: {0} горшка.",
+        "many": "Автопосадка: {0} горшков.",
+        "other": "Автопосадка: {0} горшка."
+      }
+    },
+    "FarmHub.Texts.NoSeedCount": {
+      "en": "Pots with no seed left in their preset: {0}.",
+      "zh": "预设中没有可用种子的种植盆：{0} 个。",
+      "text": "Горшки, для которых в пресете не осталось семян: {0}."
+    },
+    "FarmHub.Texts.GameRefused": {
+      "en": "Pots the game refused: {0}.",
+      "zh": "游戏拒绝的种植盆：{0} 个。",
+      "text": "Горшки, в которых игра отказала: {0}."
+    },
+    "FarmHub.Texts.PlantedOne": {
+      "en": "Planting {1} in the {0}.",
+      "zh": "正在{0}中种植{1}。",
+      "text": "Посадка ({0}): {1}."
+    },
+    "FarmHub.Texts.NothingToPlant": {
+      "en": "No empty pots to plant.",
+      "zh": "没有可种植的空种植盆。",
+      "text": "Нет пустых горшков для посадки."
+    },
+    "FarmHub.Texts.NotEmpty": {
+      "en": "The {0} is not empty.",
+      "zh": "{0}不是空的。",
+      "text": "Горшок не пуст: {0}."
+    },
+    "FarmHub.Texts.NoPreset": {
+      "en": "The {0} has no planting preset. Pick one in the Pots tab.",
+      "zh": "{0}没有种植预设。请在「种植盆」页选择一个。",
+      "text": "{0}: нет пресета посадки. Выберите его на вкладке «Горшки»."
+    },
+    "FarmHub.Texts.NoSeedFor": {
+      "en": "No seed left for the {0} (preset {1}).",
+      "zh": "{0}没有可用的种子（预设「{1}」）。",
+      "text": "{0}: семян не осталось (пресет «{1}»)."
+    },
+    "FarmHub.Texts.Fertilizing.One": {
+      "en": "Fertilizing {0} pot.",
+      "zh": "正在为 {0} 个种植盆追肥。",
+      "text": "Удобрение: {0} горшок."
+    },
+    "FarmHub.Texts.Fertilizing.Many": {
+      "en": "Fertilizing {0} pots.",
+      "zh": "正在为 {0} 个种植盆追肥。",
+      "text": "Удобрение: {0} горшков.",
+      "counts": {
+        "one": "Удобрение: {0} горшок.",
+        "few": "Удобрение: {0} горшка.",
+        "many": "Удобрение: {0} горшков.",
+        "other": "Удобрение: {0} горшка."
+      }
+    },
+    "FarmHub.Texts.NoFertCount": {
+      "en": "Pots with no fertilizer left in their preset: {0}.",
+      "zh": "预设中没有可用肥料的种植盆：{0} 个。",
+      "text": "Горшки, для которых в пресете не осталось удобрений: {0}."
+    },
+    "FarmHub.Texts.NothingToFertilize": {
+      "en": "No growing pot is waiting for fertilizer.",
+      "zh": "没有等待追肥的生长中种植盆。",
+      "text": "Среди растущих нет горшков, которым нужно удобрение."
+    },
+    "FarmHub.Texts.Tending": {
+      "en": "{0}: {1}.",
+      "zh": "{0}：{1}。",
+      "text": "{0}: {1}."
+    },
+    "FarmHub.Texts.TendingAll": {
+      "en": "Tend Garden sent.",
+      "zh": "已开始「巡园」。",
+      "text": "Команда «Уход за садом» отправлена."
+    },
+    "FarmHub.Texts.TendAllRefused": {
+      "en": "The game would not start Tend Garden.",
+      "zh": "游戏没有开始「巡园」。",
+      "text": "Игра не начала «Уход за садом»."
+    },
+    "FarmHub.Texts.NothingToTend": {
+      "en": "The {0} needs nothing right now.",
+      "zh": "{0}现在不需要照料。",
+      "text": "{0}: сейчас уход не нужен."
+    },
+    "FarmHub.Texts.Refused": {
+      "en": "The game would not do that for the {0}.",
+      "zh": "游戏拒绝了对{0}的操作。",
+      "text": "Игра не дала это сделать: {0}."
+    },
+    "FarmHub.Texts.RobotsSwitched.One": {
+      "en": "Robots: set a new seed for {0} pot size.",
+      "zh": "机器人：已为 {0} 种大小的种植盆换了种子。",
+      "text": "Роботы: заданы новые семена для {0} размера горшков."
+    },
+    "FarmHub.Texts.RobotsSwitched.Many": {
+      "en": "Robots: set a new seed for {0} pot sizes.",
+      "zh": "机器人：已为 {0} 种大小的种植盆换了种子。",
+      "text": "Роботы: заданы новые семена для {0} размеров горшков.",
+      "counts": {
+        "one": "Роботы: заданы новые семена для {0} размера горшков.",
+        "few": "Роботы: заданы новые семена для {0} размеров горшков.",
+        "many": "Роботы: заданы новые семена для {0} размеров горшков.",
+        "other": "Роботы: заданы новые семена для {0} размера горшков."
+      }
+    },
+    "FarmHub.Texts.RobotsOutOfSeeds.One": {
+      "en": "Robots: out of seeds for {0} pot size.",
+      "zh": "机器人：{0} 种大小的种植盆没有种子了。",
+      "text": "Роботы: закончились семена для {0} размера горшков."
+    },
+    "FarmHub.Texts.RobotsOutOfSeeds.Many": {
+      "en": "Robots: out of seeds for {0} pot sizes.",
+      "zh": "机器人：{0} 种大小的种植盆没有种子了。",
+      "text": "Роботы: закончились семена для {0} размеров горшков.",
+      "counts": {
+        "one": "Роботы: закончились семена для {0} размера горшков.",
+        "few": "Роботы: закончились семена для {0} размеров горшков.",
+        "many": "Роботы: закончились семена для {0} размеров горшков.",
+        "other": "Роботы: закончились семена для {0} размера горшков."
+      }
+    },
+    "FarmHub.Texts.RobotGone": {
+      "en": "That robot is gone.",
+      "zh": "这台机器人已经不在了。",
+      "text": "Этого робота больше нет."
+    },
+    "FarmHub.Texts.RobotNumber": {
+      "en": "Robot {0}",
+      "zh": "机器人 {0}",
+      "text": "Робот {0}"
+    },
+    "FarmHub.Texts.RobotTierSet": {
+      "en": "{0}: seed saved.",
+      "zh": "{0}：种子已保存。",
+      "text": "{0}: семена сохранены."
+    },
+    "FarmHub.Texts.Source": {
+      "en": "Farm Hub",
+      "zh": "农场中心",
+      "text": "Farm Hub"
+    },
+    "FarmHub.Texts.Failed": {
+      "en": "Farm Hub failed, see BepInEx/LogOutput.log.",
+      "zh": "Farm Hub 出错，详见 BepInEx/LogOutput.log。",
+      "text": "Ошибка Farm Hub, см. BepInEx/LogOutput.log."
+    },
+    "FarmHub.Texts.Harvest": {
+      "en": "Harvest",
+      "zh": "收获",
+      "text": "Собрать урожай"
+    },
+    "FarmHub.Texts.Clear": {
+      "en": "Clear withered crop",
+      "zh": "清除枯萎作物",
+      "text": "Убрать увядшее растение"
+    },
+    "FarmHub.Texts.Uproot": {
+      "en": "Uproot poor crop",
+      "zh": "拔除劣质作物",
+      "text": "Вырвать плохое растение"
+    },
+    "FarmHub.Texts.Pests": {
+      "en": "Remove Pests",
+      "zh": "除虫",
+      "text": "Убрать вредителей"
+    },
+    "FarmHub.Texts.Weeds": {
+      "en": "Remove Weeds",
+      "zh": "除草",
+      "text": "Прополоть"
+    },
+    "FarmHub.Texts.Water": {
+      "en": "Water",
+      "zh": "浇水",
+      "text": "Полить"
+    },
+    "FarmHub.Texts.ChangeWater": {
+      "en": "Change Water",
+      "zh": "换水",
+      "text": "Сменить воду"
+    },
+    "FarmHub.Texts.PresetSaved": {
+      "en": "Preset {0} saved.",
+      "zh": "预设「{0}」已保存。",
+      "text": "Пресет «{0}» сохранён."
+    },
+    "FarmHub.Texts.PresetDeleted": {
+      "en": "Preset {0} deleted.",
+      "zh": "预设「{0}」已删除。",
+      "text": "Пресет «{0}» удалён."
+    },
+    "FarmHub.Texts.PresetBad": {
+      "en": "That preset could not be read.",
+      "zh": "无法读取该预设。",
+      "text": "Не удалось прочитать этот пресет."
+    },
+    "FarmHub.Texts.AssignedOwn": {
+      "en": "Pots now using {1}: {0}.",
+      "zh": "现在使用「{1}」的种植盆：{0} 个。",
+      "text": "Горшки, которые теперь используют «{1}»: {0}."
+    },
+    "FarmHub.Texts.AssignedDefault": {
+      "en": "Pots now using their room's or floor's preset: {0}.",
+      "zh": "现在使用所在房间或楼层预设的种植盆：{0} 个。",
+      "text": "Горшки, которые теперь используют пресет комнаты или этажа: {0}."
+    },
+    "FarmHub.Texts.NoSave": {
+      "en": "Pot choices are kept per save, and this game has no save yet. Save the game first.",
+      "zh": "种植盆的预设选择按存档保存，而这局游戏还没有存档。请先保存游戏。",
+      "text": "Выбор для горшков хранится отдельно в каждом сохранении, а у этой игры сохранения ещё нет. Сначала сохраните игру."
+    },
+    "FarmHub.Texts.NotRead": {
+      "en": "farm-hub.json could not be read, so nothing was changed. Try again, or see BepInEx/LogOutput.log.",
+      "zh": "无法读取 farm-hub.json，所以没有做任何更改。请再试一次，或查看 BepInEx/LogOutput.log。",
+      "text": "Не удалось прочитать farm-hub.json, поэтому ничего не изменено. Попробуйте ещё раз или см. BepInEx/LogOutput.log."
+    },
+    "FarmHub.Texts.NotSaved": {
+      "en": "farm-hub.json could not be written, so the change lasts until the game is closed. See BepInEx/LogOutput.log.",
+      "zh": "无法写入 farm-hub.json，更改只在关闭游戏前有效。详见 BepInEx/LogOutput.log。",
+      "text": "Не удалось записать farm-hub.json, поэтому изменение действует, пока игра не закрыта. См. BepInEx/LogOutput.log."
+    },
+    "FarmHub.Texts.RotWarnSet": {
+      "en": "Rotting soon now means within {0} h.",
+      "zh": "「快腐烂」现在表示 {0} 小时内。",
+      "text": "Теперь «Скоро сгниёт» означает: в ближайшие {0} ч."
+    },
+    "FarmHub.Texts.RobotsOn": {
+      "en": "When a seed you picked for a robot runs out, Farm Hub now switches the robot to the next seed in the preset.",
+      "zh": "你为机器人选的种子用完时，Farm Hub 现在会换成预设中的下一种种子。",
+      "text": "Когда выбранные вами для робота семена закончатся, Farm Hub теперь переключит робота на следующие семена из пресета."
+    },
+    "FarmHub.Texts.FromPresetsOn": {
+      "en": "Tend Garden will also replant, plant and fertilize from your presets.",
+      "zh": "「巡园」也会按你的预设补种、种植和追肥。",
+      "text": "«Уход за садом» теперь также сажает снова, засаживает пустые горшки и удобряет по вашим пресетам."
+    },
+    "FarmHub.Texts.FromPresetsOff": {
+      "en": "Tend Garden works like it normally does again.",
+      "zh": "「巡园」恢复正常效果。",
+      "text": "«Уход за садом» снова работает как обычно."
+    },
+    "FarmHub.Texts.FromPresetsDone": {
+      "en": "Tend Garden, from your presets:",
+      "zh": "「巡园」，按你的预设：",
+      "text": "«Уход за садом», по вашим пресетам:"
+    },
+    "FarmHub.Texts.RobotsOff": {
+      "en": "When a seed you picked for a robot runs out, Farm Hub no longer switches the robot to another seed.",
+      "zh": "你为机器人选的种子用完时，Farm Hub 不再换成别的种子。",
+      "text": "Когда выбранные вами для робота семена закончатся, Farm Hub больше не будет переключать робота на другие."
+    },
+    "FarmHub.Texts.Page.listComma": {
+      "en": ", ",
+      "zh": "、",
+      "text": ", "
+    },
+    "FarmHub.Texts.Page.tabPots": {
+      "en": "Pots",
+      "zh": "种植盆",
+      "text": "Горшки"
+    },
+    "FarmHub.Texts.Page.tabPresets": {
+      "en": "Planting presets",
+      "zh": "种植预设",
+      "text": "Пресеты посадки"
+    },
+    "FarmHub.Texts.Page.tabRobots": {
+      "en": "Robots",
+      "zh": "机器人",
+      "text": "Роботы"
+    },
+    "FarmHub.Texts.Page.tabSettings": {
+      "en": "Settings",
+      "zh": "设置",
+      "text": "Настройки"
+    },
+    "FarmHub.Texts.Page.cEmpty": {
+      "en": "{0} empty",
+      "zh": "{0} 个空盆",
+      "text": "Пустых: {0}"
+    },
+    "FarmHub.Texts.Page.plantAll": {
+      "en": "Plant empty ({0})",
+      "zh": "种植空盆（{0}）",
+      "text": "Засадить пустые ({0})"
+    },
+    "FarmHub.Texts.Page.fertAll": {
+      "en": "Fertilize ({0})",
+      "zh": "追肥（{0}）",
+      "text": "Удобрить ({0})"
+    },
+    "FarmHub.Texts.Page.tendAll": {
+      "en": "Tend all ({0})",
+      "zh": "全部照料（{0}）",
+      "text": "Уход за всеми ({0})"
+    },
+    "FarmHub.Texts.Page.fAll": {
+      "en": "All",
+      "zh": "全部",
+      "text": "Все"
+    },
+    "FarmHub.Texts.Page.fEmpty": {
+      "en": "Empty",
+      "zh": "空盆",
+      "text": "Пусто"
+    },
+    "FarmHub.Texts.Page.noMatch": {
+      "en": "No pot matches these filters.",
+      "zh": "没有符合筛选条件的种植盆。",
+      "text": "Нет горшков, подходящих под фильтры."
+    },
+    "FarmHub.Texts.Page.floor": {
+      "en": "Floor {0}",
+      "zh": "{0} 楼",
+      "text": "Этаж {0}"
+    },
+    "FarmHub.Texts.Page.floorHere": {
+      "en": "Floor {0} (your floor)",
+      "zh": "{0} 楼（你所在楼层）",
+      "text": "Этаж {0} (вы здесь)"
+    },
+    "FarmHub.Texts.Page.otherRoom": {
+      "en": "Elsewhere",
+      "zh": "其他位置",
+      "text": "В другом месте"
+    },
+    "FarmHub.Texts.Page.stGrowing": {
+      "en": "Growing",
+      "zh": "生长中",
+      "text": "Растёт"
+    },
+    "FarmHub.Texts.Page.stRipe": {
+      "en": "Ripe",
+      "zh": "成熟",
+      "text": "Созрело"
+    },
+    "FarmHub.Texts.Page.stWithered": {
+      "en": "Withered",
+      "zh": "枯萎",
+      "text": "Увяло"
+    },
+    "FarmHub.Texts.Page.stPoor": {
+      "en": "Poor",
+      "zh": "劣质",
+      "text": "Плохое"
+    },
+    "FarmHub.Texts.Page.pPests": {
+      "en": "Pests",
+      "zh": "虫害",
+      "text": "Вредители"
+    },
+    "FarmHub.Texts.Page.pWeeds": {
+      "en": "Weeds",
+      "zh": "杂草",
+      "text": "Сорняки"
+    },
+    "FarmHub.Texts.Page.pDry": {
+      "en": "Dry",
+      "zh": "缺水",
+      "text": "Сухо"
+    },
+    "FarmHub.Texts.Page.pDark": {
+      "en": "Too dark",
+      "zh": "光照不足",
+      "text": "Слишком темно"
+    },
+    "FarmHub.Texts.Page.pBright": {
+      "en": "Too bright",
+      "zh": "光照过强",
+      "text": "Слишком светло"
+    },
+    "FarmHub.Texts.Page.pCold": {
+      "en": "Too cold",
+      "zh": "温度过低",
+      "text": "Слишком холодно"
+    },
+    "FarmHub.Texts.Page.pFeed": {
+      "en": "Needs fertilizer today",
+      "zh": "今天需要追肥",
+      "text": "Сегодня нужно удобрение"
+    },
+    "FarmHub.Texts.Page.toRipe": {
+      "en": "{0} to ripe",
+      "zh": "{0}后成熟",
+      "text": "{0} до созревания"
+    },
+    "FarmHub.Texts.Page.beforeRot": {
+      "en": "{0} before it rots",
+      "zh": "{0}后腐烂",
+      "text": "{0} до гниения"
+    },
+    "FarmHub.Texts.Page.rotSoon": {
+      "en": "Rotting soon",
+      "zh": "快腐烂",
+      "text": "Скоро сгниёт"
+    },
+    "FarmHub.Texts.Page.noRot": {
+      "en": "Does not rot",
+      "zh": "不会腐烂",
+      "text": "Не гниёт"
+    },
+    "FarmHub.Texts.Page.hours": {
+      "en": "{0} h",
+      "zh": "{0} 小时",
+      "text": "{0} ч"
+    },
+    "FarmHub.Texts.Page.noFert": {
+      "en": "No fertilizer",
+      "zh": "无肥料",
+      "text": "Без удобрения"
+    },
+    "FarmHub.Texts.Page.robot": {
+      "en": "Robot",
+      "zh": "机器人",
+      "text": "Робот"
+    },
+    "FarmHub.Texts.Page.queued": {
+      "en": "Queued",
+      "zh": "已排队",
+      "text": "Очередь"
+    },
+    "FarmHub.Texts.Page.unpowered": {
+      "en": "No power",
+      "zh": "未通电",
+      "text": "Нет энергии"
+    },
+    "FarmHub.Texts.Page.nextShort": {
+      "en": "Next: {0} x{1}",
+      "zh": "下次：{0} x{1}",
+      "text": "Далее: {0} x{1}"
+    },
+    "FarmHub.Texts.Page.nextNone": {
+      "en": "No seed left in the preset",
+      "zh": "预设中没有可用的种子",
+      "text": "В пресете не осталось семян"
+    },
+    "FarmHub.Texts.Page.noPreset": {
+      "en": "No preset",
+      "zh": "无预设",
+      "text": "Нет пресета"
+    },
+    "FarmHub.Texts.Page.plant": {
+      "en": "Plant",
+      "zh": "种植",
+      "text": "Посадить"
+    },
+    "FarmHub.Texts.Page.fertilize": {
+      "en": "Fertilize",
+      "zh": "追肥",
+      "text": "Удобрить"
+    },
+    "FarmHub.Texts.Page.fromPot": {
+      "en": "Picked for this pot",
+      "zh": "为该种植盆单独选择",
+      "text": "Выбран для этого горшка"
+    },
+    "FarmHub.Texts.Page.fromRoom": {
+      "en": "From its room",
+      "zh": "来自所在房间",
+      "text": "От комнаты"
+    },
+    "FarmHub.Texts.Page.fromFloor": {
+      "en": "From its floor",
+      "zh": "来自所在楼层",
+      "text": "От этажа"
+    },
+    "FarmHub.Texts.Page.fromAll": {
+      "en": "From the preset used everywhere",
+      "zh": "来自用于所有地方的预设",
+      "text": "От общего пресета"
+    },
+    "FarmHub.Texts.Page.useDefault": {
+      "en": "Room or floor preset",
+      "zh": "房间或楼层预设",
+      "text": "Пресет комнаты или этажа"
+    },
+    "FarmHub.Texts.Page.empty": {
+      "en": "No pots placed at home yet.",
+      "zh": "家里还没有放置种植盆。",
+      "text": "Дома пока нет горшков."
+    },
+    "FarmHub.Texts.Page.needsYou": {
+      "en": "Needs you",
+      "zh": "需要你处理",
+      "text": "Ждут вас"
+    },
+    "FarmHub.Texts.Page.allFine": {
+      "en": "Nothing needs you right now.",
+      "zh": "现在没有需要你处理的事。",
+      "text": "Сейчас ничего не требует внимания."
+    },
+    "FarmHub.Texts.Page.size": {
+      "en": "Size",
+      "zh": "大小",
+      "text": "Размер"
+    },
+    "FarmHub.Texts.Page.light": {
+      "en": "Light +{0}",
+      "zh": "光照 +{0}",
+      "text": "Свет +{0}"
+    },
+    "FarmHub.Texts.Page.heat": {
+      "en": "Heat +{0}",
+      "zh": "温度 +{0}",
+      "text": "Тепло +{0}"
+    },
+    "FarmHub.Texts.Page.power": {
+      "en": "Needs power",
+      "zh": "需要通电",
+      "text": "Нужна энергия"
+    },
+    "FarmHub.Texts.Page.faster": {
+      "en": "Grows {0}% faster",
+      "zh": "生长加快 {0}%",
+      "text": "Растёт на {0}% быстрее"
+    },
+    "FarmHub.Texts.Page.bonus": {
+      "en": "Bonus",
+      "zh": "加成",
+      "text": "Бонус"
+    },
+    "FarmHub.Texts.Page.none": {
+      "en": "None",
+      "zh": "无",
+      "text": "Нет"
+    },
+    "FarmHub.Texts.Page.timing": {
+      "en": "Timing",
+      "zh": "时间",
+      "text": "Сроки"
+    },
+    "FarmHub.Texts.Page.state": {
+      "en": "State",
+      "zh": "状态",
+      "text": "Состояние"
+    },
+    "FarmHub.Texts.Page.ripeIn": {
+      "en": "Ripe in",
+      "zh": "成熟还需",
+      "text": "Созреет через"
+    },
+    "FarmHub.Texts.Page.rotIn": {
+      "en": "Rots in",
+      "zh": "腐烂还需",
+      "text": "Сгниёт через"
+    },
+    "FarmHub.Texts.Page.grown": {
+      "en": "Grown",
+      "zh": "已生长",
+      "text": "Рост"
+    },
+    "FarmHub.Texts.Page.fertWord": {
+      "en": "Fertilizer",
+      "zh": "肥料",
+      "text": "Удобрения"
+    },
+    "FarmHub.Texts.Page.fertNext": {
+      "en": "Next fertilizer",
+      "zh": "下次追肥",
+      "text": "Следующее удобрение"
+    },
+    "FarmHub.Texts.Page.nextPlanting": {
+      "en": "Next planting",
+      "zh": "下次种植",
+      "text": "Следующая посадка"
+    },
+    "FarmHub.Texts.Page.nextBadge": {
+      "en": "next",
+      "zh": "下次",
+      "text": "далее"
+    },
+    "FarmHub.Texts.Page.keepN": {
+      "en": "keep {0}",
+      "zh": "保留 {0}",
+      "text": "оставлять {0}"
+    },
+    "FarmHub.Texts.Page.plantNote": {
+      "en": "Plants the first seed on the list that you have more of than you keep.",
+      "zh": "按顺序种植第一种数量超过保留数的种子。",
+      "text": "Сажает первые по списку семена, которых у вас больше, чем нужно оставлять."
+    },
+    "FarmHub.Texts.Page.noSaveYet": {
+      "en": "Save the game once to pick presets per pot.",
+      "zh": "保存一次游戏后即可为每个种植盆选择预设。",
+      "text": "Сохраните игру один раз, чтобы выбирать пресеты для отдельных горшков."
+    },
+    "FarmHub.Texts.Page.confirm": {
+      "en": "Sure?",
+      "zh": "确定？",
+      "text": "Точно?"
+    },
+    "FarmHub.Texts.Page.name": {
+      "en": "Name",
+      "zh": "名称",
+      "text": "Название"
+    },
+    "FarmHub.Texts.Page.save": {
+      "en": "Save",
+      "zh": "保存",
+      "text": "Сохранить"
+    },
+    "FarmHub.Texts.Page.delete": {
+      "en": "Delete",
+      "zh": "删除",
+      "text": "Удалить"
+    },
+    "FarmHub.Texts.Page.unsaved": {
+      "en": "Unsaved changes",
+      "zh": "有未保存的更改",
+      "text": "Несохранённые изменения"
+    },
+    "FarmHub.Texts.Page.presetsHead": {
+      "en": "Presets",
+      "zh": "预设",
+      "text": "Пресеты"
+    },
+    "FarmHub.Texts.Page.usedNowhere": {
+      "en": "Not used yet",
+      "zh": "尚未使用",
+      "text": "Пока не используется"
+    },
+    "FarmHub.Texts.Page.seedsBySize": {
+      "en": "Seeds by pot size",
+      "zh": "按盆大小设置种子",
+      "text": "Семена по размеру горшка"
+    },
+    "FarmHub.Texts.Page.szSmall": {
+      "en": "Small pots",
+      "zh": "小种植盆",
+      "text": "Малые горшки"
+    },
+    "FarmHub.Texts.Page.szMedium": {
+      "en": "Medium pots",
+      "zh": "中种植盆",
+      "text": "Средние горшки"
+    },
+    "FarmHub.Texts.Page.szLarge": {
+      "en": "Large pots",
+      "zh": "大种植盆",
+      "text": "Большие горшки"
+    },
+    "FarmHub.Texts.Page.tierCap": {
+      "en": "{0}-slot pots",
+      "zh": "{0} 格种植盆",
+      "text": "Горшки, мест: {0}"
+    },
+    "FarmHub.Texts.Page.keep": {
+      "en": "keep",
+      "zh": "保留",
+      "text": "оставлять"
+    },
+    "FarmHub.Texts.Page.tooBig": {
+      "en": "Too big for this pot",
+      "zh": "对这个种植盆太大",
+      "text": "Слишком большое для этого горшка"
+    },
+    "FarmHub.Texts.Page.addSeed": {
+      "en": "+ Add seed",
+      "zh": "+ 添加种子",
+      "text": "+ Добавить семена"
+    },
+    "FarmHub.Texts.Page.search": {
+      "en": "Search",
+      "zh": "搜索",
+      "text": "Поиск"
+    },
+    "FarmHub.Texts.Page.more": {
+      "en": "{0} more. Search to narrow the list.",
+      "zh": "还有 {0} 个，请搜索以缩小范围。",
+      "text": "Ещё {0}. Воспользуйтесь поиском, чтобы сузить список."
+    },
+    "FarmHub.Texts.Page.nothingToAdd": {
+      "en": "Nothing to add. Search for a seed you do not have yet.",
+      "zh": "没有可添加的。请搜索你还没有的种子。",
+      "text": "Добавить нечего. Семена, которых у вас ещё нет, можно найти поиском."
+    },
+    "FarmHub.Texts.Page.ferts": {
+      "en": "Fertilizer order",
+      "zh": "肥料顺序",
+      "text": "Порядок удобрений"
+    },
+    "FarmHub.Texts.Page.fertNote": {
+      "en": "A crop without its own order below gets the first of these you have.",
+      "zh": "下方没有单独顺序的作物，使用其中你拥有的第一种。",
+      "text": "Растение без отдельного порядка ниже получает первое из этих удобрений, которое у вас есть."
+    },
+    "FarmHub.Texts.Page.noFerts": {
+      "en": "None: crops are planted without fertilizer.",
+      "zh": "无：作物种植时不追肥。",
+      "text": "Нет: растения сажаются без удобрения."
+    },
+    "FarmHub.Texts.Page.addFert": {
+      "en": "Add:",
+      "zh": "添加：",
+      "text": "Добавить:"
+    },
+    "FarmHub.Texts.Page.owned": {
+      "en": "{0} owned",
+      "zh": "拥有 {0}",
+      "text": "есть {0}"
+    },
+    "FarmHub.Texts.Page.perCrop": {
+      "en": "Fertilizer per crop",
+      "zh": "按作物设置肥料",
+      "text": "Удобрения по растениям"
+    },
+    "FarmHub.Texts.Page.perCropNote": {
+      "en": "A crop listed here uses its own order first.",
+      "zh": "列在这里的作物优先使用自己的顺序。",
+      "text": "Растение из этого списка сначала использует свой порядок."
+    },
+    "FarmHub.Texts.Page.colCrop": {
+      "en": "Crop",
+      "zh": "作物",
+      "text": "Растение"
+    },
+    "FarmHub.Texts.Page.colOrder": {
+      "en": "Fertilizer, in order",
+      "zh": "肥料（按顺序）",
+      "text": "Удобрения по порядку"
+    },
+    "FarmHub.Texts.Page.colOut": {
+      "en": "When none are left",
+      "zh": "都用完时",
+      "text": "Когда закончатся"
+    },
+    "FarmHub.Texts.Page.colTime": {
+      "en": "Grow time",
+      "zh": "生长时间",
+      "text": "Время роста"
+    },
+    "FarmHub.Texts.Page.woPreset": {
+      "en": "Preset order",
+      "zh": "预设顺序",
+      "text": "Порядок пресета"
+    },
+    "FarmHub.Texts.Page.woNone": {
+      "en": "Don't fertilize",
+      "zh": "不追肥",
+      "text": "Не удобрять"
+    },
+    "FarmHub.Texts.Page.never": {
+      "en": "Never fertilize",
+      "zh": "从不追肥",
+      "text": "Никогда не удобрять"
+    },
+    "FarmHub.Texts.Page.addCrop": {
+      "en": "+ Add crop",
+      "zh": "+ 添加作物",
+      "text": "+ Добавить растение"
+    },
+    "FarmHub.Texts.Page.skipUnsuitable": {
+      "en": "Skip crops the pot cannot grow",
+      "zh": "跳过种植盆无法种植的作物",
+      "text": "Пропускать растения, которые не вырастут в горшке"
+    },
+    "FarmHub.Texts.Page.skipNote": {
+      "en": "Seeds whose crop needs more light or heat than the pot gives are skipped.",
+      "zh": "需要的光照或温度超过种植盆所能提供的种子会被跳过。",
+      "text": "Семена растений, которым нужно больше света или тепла, чем даёт горшок, пропускаются."
+    },
+    "FarmHub.Texts.Page.fertilizeOn": {
+      "en": "Fertilize when planting",
+      "zh": "种植时追肥",
+      "text": "Удобрять при посадке"
+    },
+    "FarmHub.Texts.Page.fertilizeNote": {
+      "en": "Uses the fertilizer order above.",
+      "zh": "使用上面的肥料顺序。",
+      "text": "Использует порядок удобрений выше."
+    },
+    "FarmHub.Texts.Page.autoReplant": {
+      "en": "Auto replant",
+      "zh": "自动补种",
+      "text": "Автопосадка"
+    },
+    "FarmHub.Texts.Page.autoNote": {
+      "en": "After you harvest or clear a pot, plants it again from this preset, as if you pressed Plant. Pots you haven't planted since the save loaded or you came home are left for you.",
+      "zh": "收获或清理种植盆后，会像按下「种植」一样，自动按此预设重新种植。读档或外出回家后还没种过的盆留给你自己种。",
+      "text": "Когда вы соберёте урожай или очистите горшок, он снова засаживается по этому пресету, как если бы вы нажали «Посадить». Горшки, в которые вы ещё ничего не сажали после загрузки сохранения или возвращения домой, остаются вам."
+    },
+    "FarmHub.Texts.Page.usedFor": {
+      "en": "Used for",
+      "zh": "用于",
+      "text": "Где используется"
+    },
+    "FarmHub.Texts.Page.useAll": {
+      "en": "Everywhere",
+      "zh": "所有地方",
+      "text": "Везде"
+    },
+    "FarmHub.Texts.Page.usedNote": {
+      "en": "A pot uses the preset chosen under \"This pot\" first, then its room's, then its floor's, then the one used everywhere.",
+      "zh": "种植盆先用「这个种植盆」中选的预设，其次是所在房间、所在楼层，最后是用于所有地方的预设。",
+      "text": "Горшок сначала использует пресет, выбранный в разделе «Этот горшок», затем пресет комнаты, затем этажа, затем общий."
+    },
+    "FarmHub.Texts.Page.willDo": {
+      "en": "What this preset does",
+      "zh": "此预设会怎样种植",
+      "text": "Что делает этот пресет"
+    },
+    "FarmHub.Texts.Page.ok": {
+      "en": "Enough",
+      "zh": "充足",
+      "text": "Достаточно"
+    },
+    "FarmHub.Texts.Page.low": {
+      "en": "Low",
+      "zh": "偏少",
+      "text": "Мало"
+    },
+    "FarmHub.Texts.Page.out": {
+      "en": "Out",
+      "zh": "用完",
+      "text": "Кончились"
+    },
+    "FarmHub.Texts.Page.planNote": {
+      "en": "Plantings left counts only the seeds above the keep counts. Enough means you can plant every pot twice.",
+      "zh": "「还能种」只计算超过保留数的种子。「充足」表示够每个种植盆种两轮。",
+      "text": "Число оставшихся посадок считается только по семенам сверх тех, что нужно оставлять. «Хватает» означает, что семян хватит засадить каждый горшок дважды."
+    },
+    "FarmHub.Texts.Page.nextBySize": {
+      "en": "Next crop for each size",
+      "zh": "各大小的下一种作物",
+      "text": "Следующее растение для каждого размера"
+    },
+    "FarmHub.Texts.Page.nothingLeft": {
+      "en": "No seed left",
+      "zh": "没有种子了",
+      "text": "Семян не осталось"
+    },
+    "FarmHub.Texts.Page.seedOut": {
+      "en": "{0}: not enough seeds, so it is skipped.",
+      "zh": "{0}：种子不够，会被跳过。",
+      "text": "{0}: не хватает семян, поэтому пропускается."
+    },
+    "FarmHub.Texts.Page.noPotsUse": {
+      "en": "No pot uses this preset yet.",
+      "zh": "还没有种植盆使用此预设。",
+      "text": "Этот пресет пока не используется ни в одном горшке."
+    },
+    "FarmHub.Texts.Page.keepStocked": {
+      "en": "Keep robots stocked",
+      "zh": "保持机器人补给",
+      "text": "Не оставлять роботов без семян"
+    },
+    "FarmHub.Texts.Page.keepNote": {
+      "en": "When a seed you picked for a robot runs out, switch it to the next seed in the preset for the robot's floor.",
+      "zh": "你为机器人选的种子用完时，换成机器人所在楼层预设中的下一种种子。",
+      "text": "Когда выбранные вами для робота семена закончатся, переключать его на следующие семена из пресета этажа, где он работает."
+    },
+    "FarmHub.Texts.Page.noRobots": {
+      "en": "No planter robots at home.",
+      "zh": "家里没有种植机器人。",
+      "text": "Дома нет роботов-садоводов."
+    },
+    "FarmHub.Texts.Page.battery": {
+      "en": "Battery {0}%",
+      "zh": "电量 {0}%",
+      "text": "Заряд {0}%"
+    },
+    "FarmHub.Texts.Page.working": {
+      "en": "Working",
+      "zh": "工作中",
+      "text": "Работает"
+    },
+    "FarmHub.Texts.Page.robotOff": {
+      "en": "Switched off",
+      "zh": "已关闭",
+      "text": "Выключен"
+    },
+    "FarmHub.Texts.Page.colSeed": {
+      "en": "Seed now",
+      "zh": "当前种子",
+      "text": "Семена сейчас"
+    },
+    "FarmHub.Texts.Page.noSeed": {
+      "en": "No seed",
+      "zh": "无种子",
+      "text": "Нет семян"
+    },
+    "FarmHub.Texts.Page.sizeSeedsNote": {
+      "en": "The robot plants the seeds listed for this pot size in the preset for its floor, in that order, with the preset's fertilizer.",
+      "zh": "机器人会按顺序种植所在楼层预设中为这种盆大小列出的种子，并使用该预设的肥料。",
+      "text": "Робот по порядку сажает семена, указанные для этого размера горшков в пресете его этажа, и использует удобрения из этого пресета."
+    },
+    "FarmHub.Texts.Page.followSeeds": {
+      "en": "Uses the seeds for this pot size from preset {0}: {1}",
+      "zh": "使用预设「{0}」中这种盆大小的种子：{1}",
+      "text": "Использует семена для этого размера горшков из пресета «{0}»: {1}"
+    },
+    "FarmHub.Texts.Page.followNone": {
+      "en": "Preset {0} has no seeds for this pot size, so the robot plants nothing here. Add some on the Planting presets tab.",
+      "zh": "预设「{0}」没有这种盆大小的种子，所以机器人在这里什么都不种。请在「种植预设」页添加。",
+      "text": "В пресете «{0}» нет семян для этого размера горшков, поэтому робот здесь ничего не сажает. Добавьте их на вкладке «Пресеты посадки»."
+    },
+    "FarmHub.Texts.Page.followOut": {
+      "en": "Preset {0} is out of seeds for this pot size: {1}",
+      "zh": "预设「{0}」中这种盆大小的种子都用完了：{1}",
+      "text": "В пресете «{0}» закончились семена для этого размера горшков: {1}"
+    },
+    "FarmHub.Texts.Page.pickedNote": {
+      "en": "You picked this seed, so the robot doesn't use the preset's seeds for this pot size. To go back to them, press Change and pick \"Seeds by pot size\".",
+      "zh": "这是你选的种子，所以机器人在这种盆大小不用预设的种子。要改回来，请点「更改」并选择「按盆大小的种子」。",
+      "text": "Эти семена выбрали вы, поэтому для этого размера горшков робот не использует семена из пресета. Чтобы вернуться к ним, нажмите «Изменить» и выберите «Семена по размеру горшка»."
+    },
+    "FarmHub.Texts.Page.change": {
+      "en": "Change",
+      "zh": "更改",
+      "text": "Изменение"
+    },
+    "FarmHub.Texts.Page.cancel": {
+      "en": "Cancel",
+      "zh": "取消",
+      "text": "Отмена"
+    },
+    "FarmHub.Texts.Page.seed": {
+      "en": "Seed",
+      "zh": "种子",
+      "text": "Семена"
+    },
+    "FarmHub.Texts.Page.stockHead": {
+      "en": "Seeds and fertilizer",
+      "zh": "种子和肥料",
+      "text": "Семена и удобрения"
+    },
+    "FarmHub.Texts.Page.stockNote": {
+      "en": "How many pots of each size you can fill with what you have, not counting what you keep.",
+      "zh": "你现有的种子和肥料（不算保留的部分）够种每种大小的多少个种植盆。",
+      "text": "Сколько горшков каждого размера можно заполнить тем, что у вас есть, не считая того, что вы оставляете."
+    },
+    "FarmHub.Texts.Page.colItem": {
+      "en": "Item",
+      "zh": "物品",
+      "text": "Предмет"
+    },
+    "FarmHub.Texts.Page.colHave": {
+      "en": "Have",
+      "zh": "拥有",
+      "text": "Есть"
+    },
+    "FarmHub.Texts.Page.comingUp": {
+      "en": "Next 48 hours",
+      "zh": "未来 48 小时",
+      "text": "Ближайшие 48 часов"
+    },
+    "FarmHub.Texts.Page.nothingSoon": {
+      "en": "Nothing ripens or rots in the next 48 hours.",
+      "zh": "未来 48 小时内没有作物成熟或腐烂。",
+      "text": "В ближайшие 48 часов ничего не созреет и не сгниёт."
+    },
+    "FarmHub.Texts.Page.rotWarn": {
+      "en": "Rotting soon means within",
+      "zh": "「快腐烂」表示在以下时间内",
+      "text": "«Скоро сгниёт»: в ближайшие"
+    },
+    "FarmHub.Texts.Page.rotWarnNote": {
+      "en": "Pots this close to rotting are marked red and counted on the plant button.",
+      "zh": "这么快就要腐烂的种植盆会标红，并计入植物按钮上的数字。",
+      "text": "Горшки, где урожай сгниёт в этот срок, отмечаются красным и учитываются в числе на кнопке с растением."
+    },
+    "FarmHub.Texts.Page.hotkey": {
+      "en": "Hotkey",
+      "zh": "按键",
+      "text": "Горячая клавиша"
+    },
+    "FarmHub.Texts.Page.keyOpen": {
+      "en": "{0} opens and closes this window.",
+      "zh": "按 {0} 打开或关闭此窗口。",
+      "text": "{0} открывает и закрывает это окно."
+    },
+    "FarmHub.Texts.Page.keyNone": {
+      "en": "No key is set. Use the plant button on the left of the screen.",
+      "zh": "未设置按键。请使用屏幕左侧的植物按钮。",
+      "text": "Клавиша не задана. Используйте кнопку с растением в левой части экрана."
+    },
+    "FarmHub.Texts.Page.presetFile": {
+      "en": "Presets are kept in BepInEx/config/farm-hub.json, shared by every save.",
+      "zh": "预设保存在 BepInEx/config/farm-hub.json，所有存档共用。",
+      "text": "Пресеты хранятся в BepInEx/config/farm-hub.json и общие для всех сохранений."
+    },
+    "FarmHub.Texts.Page.escClose": {
+      "en": "Esc to close",
+      "zh": "Esc 关闭",
+      "text": "Esc: закрыть"
+    },
+    "FarmHub.Texts.Page.keyTend": {
+      "en": "Tend Garden (game)",
+      "zh": "「巡园」（游戏）",
+      "text": "Уход за садом (игра)"
+    },
+    "FarmHub.Texts.Page.keyThis": {
+      "en": "this window",
+      "zh": "此窗口",
+      "text": "это окно"
+    },
+    "FarmHub.Texts.Page.todoCare": {
+      "en": "Clear, weed or water",
+      "zh": "清理、除草或浇水",
+      "text": "Очистить, прополоть или полить"
+    },
+    "FarmHub.Texts.Page.todoSpot": {
+      "en": "Bad spot",
+      "zh": "位置不佳",
+      "text": "Плохое место"
+    },
+    "FarmHub.Texts.Page.todoPlant": {
+      "en": "Plant empty pots",
+      "zh": "种植空盆",
+      "text": "Засадить пустые горшки"
+    },
+    "FarmHub.Texts.Page.inHours": {
+      "en": "in {0}",
+      "zh": "{0}后",
+      "text": "через {0}"
+    },
+    "FarmHub.Texts.Page.readyPill": {
+      "en": "Ripens",
+      "zh": "成熟",
+      "text": "Созреет"
+    },
+    "FarmHub.Texts.Page.rotsPill": {
+      "en": "Rots",
+      "zh": "腐烂",
+      "text": "Сгниёт"
+    },
+    "FarmHub.Texts.Page.tendNote": {
+      "en": "Harvests, clears, weeds and waters like the game's Tend Garden, then plants and fertilizes from your presets.",
+      "zh": "像游戏的「巡园」一样收获、清理、除草和浇水，然后按你的预设种植和追肥。",
+      "text": "Собирает урожай, очищает, пропалывает и поливает, как «Уход за садом» в игре, а затем сажает и удобряет по вашим пресетам."
+    },
+    "FarmHub.Texts.Page.thisPot": {
+      "en": "This pot",
+      "zh": "这个种植盆",
+      "text": "Этот горшок"
+    },
+    "FarmHub.Texts.Page.afterHarvest": {
+      "en": "After harvest",
+      "zh": "收获之后",
+      "text": "После сбора урожая"
+    },
+    "FarmHub.Texts.Page.szS": {
+      "en": "S",
+      "zh": "小",
+      "text": "М"
+    },
+    "FarmHub.Texts.Page.szM": {
+      "en": "M",
+      "zh": "中",
+      "text": "С"
+    },
+    "FarmHub.Texts.Page.szL": {
+      "en": "L",
+      "zh": "大",
+      "text": "Б"
+    },
+    "FarmHub.Texts.Page.keysHead": {
+      "en": "Hotkeys",
+      "zh": "按键",
+      "text": "Горячие клавиши"
+    },
+    "FarmHub.Texts.Page.warnHead": {
+      "en": "Warnings",
+      "zh": "提醒",
+      "text": "Предупреждения"
+    },
+    "FarmHub.Texts.Page.otherHead": {
+      "en": "Other",
+      "zh": "其他",
+      "text": "Другое"
+    },
+    "FarmHub.Texts.Page.gTwice": {
+      "en": "G opens this window and also runs the game's Tend Garden. Set PanelKeyShift to true to open it with Shift+G instead.",
+      "zh": "G 会打开此窗口，同时也会触发游戏的「巡园」。将 PanelKeyShift 设为 true 后改用 Shift+G 打开。",
+      "text": "G открывает это окно и заодно запускает «Уход за садом» в игре. Поставьте PanelKeyShift на true, чтобы открывать окно через Shift+G."
+    },
+    "FarmHub.Texts.Page.tip": {
+      "en": "Your pots: ripe crops, problems and planting",
+      "zh": "你的种植盆：成熟作物、问题和种植",
+      "text": "Ваши горшки: созревший урожай, проблемы и посадка"
+    },
+    "FarmHub.Texts.Page.fromPresets": {
+      "en": "from presets",
+      "zh": "按预设",
+      "text": "по пресетам"
+    },
+    "FarmHub.Texts.Page.hNextTend": {
+      "en": "Next Tend:",
+      "zh": "下次巡园：",
+      "text": "Следующий уход:"
+    },
+    "FarmHub.Texts.Page.hStamina": {
+      "en": "{0} of {1} stamina",
+      "zh": "体力 {0}/{1}",
+      "text": "выносливость {0}/{1}"
+    },
+    "FarmHub.Texts.Page.hThen": {
+      "en": "then plant {0}, fertilize {1}",
+      "zh": "然后种植 {0}、追肥 {1}",
+      "text": "затем посадить {0}, удобрить {1}"
+    },
+    "FarmHub.Texts.Page.hShow": {
+      "en": "Show",
+      "zh": "显示",
+      "text": "Показать"
+    },
+    "FarmHub.Texts.Page.hNeeds": {
+      "en": "Needs you ({0})",
+      "zh": "需要你处理（{0}）",
+      "text": "Ждут вас ({0})"
+    },
+    "FarmHub.Texts.Page.hAll": {
+      "en": "All ({0})",
+      "zh": "全部（{0}）",
+      "text": "Все ({0})"
+    },
+    "FarmHub.Texts.Page.hMore": {
+      "en": "+ {0} more growing",
+      "zh": "还有 {0} 株生长中",
+      "text": "+ ещё растут: {0}"
+    },
+    "FarmHub.Texts.Page.hEmptyHead": {
+      "en": "Empty pots: plant from your presets",
+      "zh": "空盆 · 按你的预设种植",
+      "text": "Пустые горшки: посадка по вашим пресетам"
+    },
+    "FarmHub.Texts.Page.hGrowingHead": {
+      "en": "Growing: ripe soonest",
+      "zh": "生长中 · 即将成熟",
+      "text": "Растут: сначала те, что скоро созреют"
+    },
+    "FarmHub.Texts.Page.hEmptyPot": {
+      "en": "Empty pot",
+      "zh": "空盆",
+      "text": "Пустой горшок"
+    },
+    "FarmHub.Texts.Page.hPlantSeed": {
+      "en": "plant {0}",
+      "zh": "种植{0}",
+      "text": "посадить: {0}"
+    },
+    "FarmHub.Texts.Page.hNoSeed": {
+      "en": "no seed",
+      "zh": "没有种子",
+      "text": "нет семян"
+    },
+    "FarmHub.Texts.Page.hRotsIn": {
+      "en": "rots in {0}",
+      "zh": "{0}后腐烂",
+      "text": "сгниёт через {0}"
+    },
+    "FarmHub.Texts.Page.hThenCrop": {
+      "en": "then",
+      "zh": "然后",
+      "text": "затем"
+    },
+    "FarmHub.Texts.Page.hClean": {
+      "en": "Clean up",
+      "zh": "清理",
+      "text": "Очистить"
+    },
+    "FarmHub.Texts.Page.hNeedsFert": {
+      "en": "needs fertilizer",
+      "zh": "需要追肥",
+      "text": "нужно удобрение"
+    },
+    "FarmHub.Texts.Page.hThenHead": {
+      "en": "Then, from your presets",
+      "zh": "然后，按你的预设",
+      "text": "Затем, по вашим пресетам"
+    },
+    "FarmHub.Texts.Page.hReplant": {
+      "en": "Replant",
+      "zh": "补种",
+      "text": "Посадить снова"
+    },
+    "FarmHub.Texts.Page.hShort": {
+      "en": "Not enough stamina for every chore, so some will wait.",
+      "zh": "体力不够做完所有事，剩下的之后再做。",
+      "text": "Выносливости не хватит на все дела, часть придётся отложить."
+    },
+    "FarmHub.Texts.Page.potIn": {
+      "en": "{0}, {1}",
+      "zh": "{1}的{0}",
+      "text": "{0}, {1}"
+    },
+    "FarmHub.Texts.Page.hNoSeedFor": {
+      "en": "No seed left for {0}",
+      "zh": "{0}没有可用的种子",
+      "text": "Не осталось семян: {0}"
+    },
+    "FarmHub.Texts.Page.hNoSeedMore": {
+      "en": "No seed left for {0} and {1} more",
+      "zh": "{0}等 {1} 个种植盆没有可用的种子",
+      "text": "Не осталось семян: {0} и ещё {1}"
+    },
+    "FarmHub.Texts.Page.hIdle": {
+      "en": "Nothing to tend right now.",
+      "zh": "现在没有需要照料的。",
+      "text": "Сейчас ухаживать не за чем."
+    },
+    "FarmHub.Texts.PageCounts.nPots.One": {
+      "en": "{0} pot",
+      "zh": "{0} 个种植盆",
+      "text": "{0} горшок"
+    },
+    "FarmHub.Texts.PageCounts.nPots.Many": {
+      "en": "{0} pots",
+      "zh": "{0} 个种植盆",
+      "text": "{0} горшков",
+      "counts": {
+        "one": "{0} горшок",
+        "few": "{0} горшка",
+        "many": "{0} горшков",
+        "other": "{0} горшка"
+      }
+    },
+    "FarmHub.Texts.PageCounts.nSeeds.One": {
+      "en": "{0} seed",
+      "zh": "{0} 颗种子",
+      "text": "{0} семя"
+    },
+    "FarmHub.Texts.PageCounts.nSeeds.Many": {
+      "en": "{0} seeds",
+      "zh": "{0} 颗种子",
+      "text": "{0} семян",
+      "counts": {
+        "one": "{0} семя",
+        "few": "{0} семени",
+        "many": "{0} семян",
+        "other": "{0} семени"
+      }
+    },
+    "FarmHub.Texts.PageCounts.plantingsLeft.One": {
+      "en": "{0} planting left",
+      "zh": "还能种 {0} 次",
+      "text": "хватит на {0} посадку"
+    },
+    "FarmHub.Texts.PageCounts.plantingsLeft.Many": {
+      "en": "{0} plantings left",
+      "zh": "还能种 {0} 次",
+      "text": "хватит на {0} посадок",
+      "counts": {
+        "one": "хватит на {0} посадку",
+        "few": "хватит на {0} посадки",
+        "many": "хватит на {0} посадок",
+        "other": "хватит на {0} посадки"
+      }
+    },
+    "FarmHub.Texts.PageCounts.cNeed.One": {
+      "en": "{0} needs you",
+      "zh": "{0} 个需要你处理",
+      "text": "{0} ждёт вас"
+    },
+    "FarmHub.Texts.PageCounts.cNeed.Many": {
+      "en": "{0} need you",
+      "zh": "{0} 个需要你处理",
+      "text": "{0} ждут вас",
+      "counts": {
+        "one": "{0} ждёт вас",
+        "few": "{0} ждут вас",
+        "many": "{0} ждут вас",
+        "other": "{0} ждут вас"
+      }
+    },
+    "FarmHub.Texts.PageCounts.nJobs.One": {
+      "en": "{0} job",
+      "zh": "{0} 项",
+      "text": "{0} дело"
+    },
+    "FarmHub.Texts.PageCounts.nJobs.Many": {
+      "en": "{0} jobs",
+      "zh": "{0} 项",
+      "text": "{0} дел",
+      "counts": {
+        "one": "{0} дело",
+        "few": "{0} дела",
+        "many": "{0} дел",
+        "other": "{0} дела"
+      }
+    },
+    "FarmHub.Texts.PageCounts.hChores.One": {
+      "en": "{0} chore",
+      "zh": "{0} 项",
+      "text": "{0} дело"
+    },
+    "FarmHub.Texts.PageCounts.hChores.Many": {
+      "en": "{0} chores",
+      "zh": "{0} 项",
+      "text": "{0} дел",
+      "counts": {
+        "one": "{0} дело",
+        "few": "{0} дела",
+        "many": "{0} дел",
+        "other": "{0} дела"
+      }
+    },
+    "FarmHub.about.Name": {
+      "en": "Farm Hub",
+      "zh": "农场中心",
+      "text": "Farm Hub"
+    },
+    "FarmHub.about.Description": {
+      "en": "One window for every pot at home, grouped by floor and room. See each pot's crop, when it ripens, when it rots and what it needs, and what ripens or rots in the next 48 hours. Plant every empty pot from its preset in one press, and fertilize or tend them all. Presets list seeds for each pot size and fertilizers in order, so when one runs out the next is used, and a crop can have its own fertilizer. Tend Garden can replant, plant and fertilize from your presets, and planter robots can plant from them too. Open it with the plant button in the HUD.",
+      "zh": "一个窗口管理家中所有种植盆，按楼层和房间分组：查看每个盆的作物、何时成熟、何时腐烂和需要什么，以及未来 48 小时内会成熟或腐烂的作物。一键按预设为所有空盆种植，还可以一起追肥和照料。预设按顺序列出每种盆大小的种子和肥料，一种用完就换下一种，也可以为某种作物单独设定肥料。「巡园」可以按你的预设补种、种植和追肥，种植机器人也可以按预设播种。点击 HUD 中的种植按钮打开。",
+      "text": "Одно окно для всех горшков в доме, по этажам и комнатам. Видно, что растёт в каждом горшке, когда оно созреет, когда сгниёт и что ему нужно, а также что созреет или сгниёт в ближайшие 48 часов. Одним нажатием можно засадить все пустые горшки по их пресетам, а также удобрить все горшки или ухаживать за всеми сразу. В пресете по порядку указаны семена для каждого размера горшков и удобрения: когда одно заканчивается, берётся следующее, а для отдельного растения можно задать своё удобрение. «Уход за садом» может сажать снова, засаживать пустые горшки и удобрять по вашим пресетам, и роботы-садоводы тоже могут сажать по ним. Окно открывается кнопкой с растением на HUD."
+    },
+    "FarmHub.config.Diagnostics.LogToFile": {
+      "en": "When true, what Farm Hub does is also written to BepInEx\\farm-hub.log, which is kept between game starts. Turn it on when reporting a problem.",
+      "zh": "设为 true 时，Farm Hub 的操作也会写入 BepInEx\\farm-hub.log，该文件在重启游戏后保留。报告问题时再打开。",
+      "text": "При true действия Farm Hub также записываются в BepInEx\\farm-hub.log, и этот файл сохраняется между запусками игры. Включайте, когда сообщаете о проблеме."
+    },
+    "FarmHub.config.General.PanelKey": {
+      "en": "Key that opens and closes the Farm Hub window, pressed with Shift while PanelKeyShift is true. Unbound by default: the plant button in the HUD's tool column opens the window. Set a key here to open it from the keyboard too. The key does nothing while you type in a text box.",
+      "zh": "打开和关闭 Farm Hub 窗口的按键，PanelKeyShift 为 true 时需同时按住 Shift。默认不绑定：点击 HUD 工具栏中的植物按钮即可打开窗口。在此设置按键后也可以用键盘打开。在输入框里打字时该按键不起作用。",
+      "text": "Клавиша, которая открывает и закрывает окно Farm Hub. При PanelKeyShift = true нажимается вместе с Shift. По умолчанию не задана: окно открывает кнопка с растением в столбце инструментов на HUD. Задайте клавишу, чтобы открывать его и с клавиатуры. Пока вы печатаете в текстовом поле, клавиша не работает."
+    },
+    "FarmHub.config.General.PanelKeyShift": {
+      "en": "When true, the window opens with Shift and PanelKey, so PanelKey can be G and G alone stays the game's Tend Garden. When false, PanelKey alone opens the window.",
+      "zh": "设为 true 时，按 Shift 加 PanelKey 打开窗口，因此 PanelKey 可以设为 G，单按 G 仍是游戏的「巡园」。设为 false 时，单按 PanelKey 即可打开窗口。",
+      "text": "При true окно открывается по Shift и PanelKey, поэтому для PanelKey можно выбрать G, а G без Shift по-прежнему запускает «Уход за садом» в игре. При false окно открывает одна клавиша PanelKey."
+    },
+    "FarmHub.config.General.RotWarnHours": {
+      "en": "A ripe crop that will rot within this many hours is marked as rotting soon on the HUD button and in the window.",
+      "zh": "成熟作物在这么多小时内会腐烂时，会在 HUD 按钮和窗口中标记为「快腐烂」。",
+      "text": "Созревшее растение, которое сгниёт за это число часов, отмечается как «Скоро сгниёт» на кнопке HUD и в окне."
+    },
+    "FarmHub.config.General.TendFromPresets": {
+      "en": "When true, the game's Tend Garden (G, or the plant button in the HUD) replants each harvested pot from its planting preset instead of opening the plant screen, then plants the empty pots and fertilizes the growing ones from their presets. Replanting needs the game's Replant box on. A pot whose preset has no seed left opens the plant screen as usual. The \"from presets\" box in the HUD's plant panel sets this too.",
+      "zh": "设为 true 时，游戏的「巡园」（G 键或 HUD 中的植物按钮）收获后会按种植预设直接补种，而不是打开种植界面，然后按预设种植空盆、为生长中的作物追肥。补种需要勾选游戏的「补种」。预设中没有可用种子的种植盆照常打开种植界面。HUD 植物面板中的「按预设」也可设置此项。",
+      "text": "При true «Уход за садом» в игре (G или кнопка с растением на HUD) после сбора урожая сажает в каждый горшок по его пресету посадки, а не открывает экран посадки, затем засаживает пустые горшки и удобряет растущие по их пресетам. Для повторной посадки в игре должен стоять флажок «Посадить снова». Если в пресете горшка не осталось семян, экран посадки открывается как обычно. Это же включает флажок «по пресетам» на панели растений в HUD."
+    },
+    "FarmHub.config.Interface.UiScale": {
+      "en": "How big Farm Hub's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Farm Hub 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "Размер окон, панелей и сообщений Farm Hub в процентах, от 75 до 200. При 0 используется настройка UiScale из Exiled's Toolkit."
+    },
+    "FarmHub.config.Robots.RobotKeepStocked": {
+      "en": "When true and a seed you picked for a planter robot runs out, Farm Hub switches the robot to the next seed in the planting preset for its floor, so it keeps sowing. When a pot size has no seed set, the robot always plants the seeds listed for that pot size in the preset, whatever this is set to. Either way, Farm Hub changes the robot's sow settings in the game.",
+      "zh": "设为 true 时，你为种植机器人选的种子用完后，会按其所在楼层的种植预设换成下一种种子，让它继续播种。没有设置种子的盆大小，无论此项如何设置，都会使用预设中为该盆大小列出的种子。这两种情况下 Farm Hub 都会修改机器人在游戏里的播种设置。",
+      "text": "При true, когда заканчиваются семена, выбранные вами для робота-садовода, Farm Hub переключает его на следующие семена из пресета посадки его этажа, и робот продолжает сеять. Если для размера горшков семена не выбраны, робот всегда сажает семена, указанные для этого размера в пресете, при любом значении этой настройки. В обоих случаях Farm Hub меняет настройки посева робота в игре."
+    }
+  }
+}

@@ -5,7 +5,7 @@ Required items: Exiled's Toolkit (3857695440) and Mod Manager (3857707463).
 Description (Steam BBCode):
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857711972][img]https://sldb.core-directive.com/media/steam/needs-bepinex.png?v=2[/img][/url]
 [img]https://sldb.core-directive.com/media/steam/save/1-save-safe.png?v=2[/img]
-[img]https://sldb.core-directive.com/media/steam/languages.png?v=1[/img]
+[img]https://sldb.core-directive.com/media/steam/languages-6.png?v=1[/img]
 [url=https://sldb.core-directive.com/mods/farm-hub/]This mod's page and the install guide in your language / 中文模组页面和安装教程 / 한국어 설치 가이드 / 日本語の導入ガイド / Как установить (на русском) / Guide d'installation en français[/url]
 
 [h2]Before you subscribe[/h2]
@@ -27,6 +27,7 @@ Every pot at home in one window: what grows in it, when it's ripe, when it rots 
 [*][b]Per pot, room or floor:[/b] Use a preset everywhere, on one floor or in one room, or pick one for a single pot.[/*]
 [*][b]Auto replant:[/b] A preset can replant its pots by itself after you harvest them.[/*]
 [*][b]More in the game's plant list:[/b] Each pot's room and what it needs, and the empty pots with the seed they would get.[/*]
+[*][b]Six languages:[/b] English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
 [/list]
 
 [h2]What it touches[/h2]
@@ -59,6 +60,7 @@ For bugs, send BepInEx\LogOutput.log and, if you turned on LogToFile, BepInEx\fa
 [*][b]按种植盆、房间或楼层：[/b]预设可以用于全部、某一楼层或某个房间，任何种植盆也可以单独指定预设。[/*]
 [*][b]自动补种：[/b]收获后，预设可以自动重新种植。[/*]
 [*][b]游戏植物列表中的更多信息：[/b]显示每个种植盆所在的房间和需要什么，并列出空种植盆及将要种下的种子。[/*]
+[*][b]六种语言：[/b]英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Exiled's Toolkit 的「Language」设置中选择。[/*]
 [/list]
 
 [h2]会用到什么[/h2]

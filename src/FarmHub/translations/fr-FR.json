@@ -1,0 +1,1403 @@
+{
+  "format": 1,
+  "language": "fr-FR",
+  "name": "Français",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "FarmHub.Texts.FirstPresetName": {
+      "en": "My farm",
+      "zh": "我的农场",
+      "text": "Ma ferme"
+    },
+    "FarmHub.Texts.NewPresetName": {
+      "en": "New preset",
+      "zh": "新建预设",
+      "text": "Nouveau préréglage"
+    },
+    "FarmHub.Texts.NoGame": {
+      "en": "Load a game first.",
+      "zh": "请先载入游戏。",
+      "text": "Chargez d'abord une partie."
+    },
+    "FarmHub.Texts.NotReady": {
+      "en": "Can't manage the farm right now: {0}.",
+      "zh": "现在无法管理农场：{0}。",
+      "text": "Impossible de gérer la ferme pour l'instant : {0}."
+    },
+    "FarmHub.Texts.NoWorld": {
+      "en": "the game world is not loaded",
+      "zh": "游戏世界尚未载入",
+      "text": "le monde du jeu n'est pas chargé"
+    },
+    "FarmHub.Texts.Away": {
+      "en": "you are away from home",
+      "zh": "你不在家中",
+      "text": "vous n'êtes pas chez vous"
+    },
+    "FarmHub.Texts.ReadFailed": {
+      "en": "the pots could not be read, see BepInEx/LogOutput.log",
+      "zh": "无法读取种植盆，详见 BepInEx/LogOutput.log",
+      "text": "les bacs n'ont pas pu être lus, voir BepInEx/LogOutput.log"
+    },
+    "FarmHub.Texts.PresetsNotRead": {
+      "en": "your presets in farm-hub.json could not be read. Close any program that has it open, and Farm Hub will try again within 10 seconds. See BepInEx/LogOutput.log",
+      "zh": "无法读取 farm-hub.json 中的预设。请关闭打开它的程序，Farm Hub 会在 10 秒内重试。详见 BepInEx/LogOutput.log",
+      "text": "vos préréglages dans farm-hub.json n'ont pas pu être lus. Fermez tout programme qui a ouvert ce fichier, et Farm Hub réessaiera dans les 10 secondes. Voir BepInEx/LogOutput.log"
+    },
+    "FarmHub.Texts.Gone": {
+      "en": "That pot is gone.",
+      "zh": "这个种植盆已经不在了。",
+      "text": "Ce bac n'est plus là."
+    },
+    "FarmHub.Texts.Planted.One": {
+      "en": "Planting {0} pot.",
+      "zh": "正在种植 {0} 个种植盆。",
+      "text": "Plantation dans {0} bac."
+    },
+    "FarmHub.Texts.Planted.Many": {
+      "en": "Planting {0} pots.",
+      "zh": "正在种植 {0} 个种植盆。",
+      "text": "Plantation dans {0} bacs.",
+      "counts": {
+        "one": "Plantation dans {0} bac.",
+        "other": "Plantation dans {0} bacs."
+      }
+    },
+    "FarmHub.Texts.AutoPlanted.One": {
+      "en": "Auto replant: planting {0} pot.",
+      "zh": "自动补种：正在种植 {0} 个种植盆。",
+      "text": "Replantation auto : plantation dans {0} bac."
+    },
+    "FarmHub.Texts.AutoPlanted.Many": {
+      "en": "Auto replant: planting {0} pots.",
+      "zh": "自动补种：正在种植 {0} 个种植盆。",
+      "text": "Replantation auto : plantation dans {0} bacs.",
+      "counts": {
+        "one": "Replantation auto : plantation dans {0} bac.",
+        "other": "Replantation auto : plantation dans {0} bacs."
+      }
+    },
+    "FarmHub.Texts.NoSeedCount": {
+      "en": "Pots with no seed left in their preset: {0}.",
+      "zh": "预设中没有可用种子的种植盆：{0} 个。",
+      "text": "Bacs dont le préréglage n'a plus de graines : {0}."
+    },
+    "FarmHub.Texts.GameRefused": {
+      "en": "Pots the game refused: {0}.",
+      "zh": "游戏拒绝的种植盆：{0} 个。",
+      "text": "Bacs refusés par le jeu : {0}."
+    },
+    "FarmHub.Texts.PlantedOne": {
+      "en": "Planting {1} in the {0}.",
+      "zh": "正在{0}中种植{1}。",
+      "text": "Plantation ({0}) : {1}."
+    },
+    "FarmHub.Texts.NothingToPlant": {
+      "en": "No empty pots to plant.",
+      "zh": "没有可种植的空种植盆。",
+      "text": "Aucun bac vide où planter."
+    },
+    "FarmHub.Texts.NotEmpty": {
+      "en": "The {0} is not empty.",
+      "zh": "{0}不是空的。",
+      "text": "Ce bac n'est pas vide : {0}."
+    },
+    "FarmHub.Texts.NoPreset": {
+      "en": "The {0} has no planting preset. Pick one in the Pots tab.",
+      "zh": "{0}没有种植预设。请在「种植盆」页选择一个。",
+      "text": "{0} : aucun préréglage de plantation. Choisissez-en un dans l'onglet « Bacs »."
+    },
+    "FarmHub.Texts.NoSeedFor": {
+      "en": "No seed left for the {0} (preset {1}).",
+      "zh": "{0}没有可用的种子（预设「{1}」）。",
+      "text": "{0} : plus de graines (préréglage « {1} »)."
+    },
+    "FarmHub.Texts.Fertilizing.One": {
+      "en": "Fertilizing {0} pot.",
+      "zh": "正在为 {0} 个种植盆追肥。",
+      "text": "Engrais dans {0} bac."
+    },
+    "FarmHub.Texts.Fertilizing.Many": {
+      "en": "Fertilizing {0} pots.",
+      "zh": "正在为 {0} 个种植盆追肥。",
+      "text": "Engrais dans {0} bacs.",
+      "counts": {
+        "one": "Engrais dans {0} bac.",
+        "other": "Engrais dans {0} bacs."
+      }
+    },
+    "FarmHub.Texts.NoFertCount": {
+      "en": "Pots with no fertilizer left in their preset: {0}.",
+      "zh": "预设中没有可用肥料的种植盆：{0} 个。",
+      "text": "Bacs dont le préréglage n'a plus d'engrais : {0}."
+    },
+    "FarmHub.Texts.NothingToFertilize": {
+      "en": "No growing pot is waiting for fertilizer.",
+      "zh": "没有等待追肥的生长中种植盆。",
+      "text": "Aucun bac en croissance n'attend d'engrais."
+    },
+    "FarmHub.Texts.Tending": {
+      "en": "{0}: {1}.",
+      "zh": "{0}：{1}。",
+      "text": "{0} : {1}."
+    },
+    "FarmHub.Texts.TendingAll": {
+      "en": "Tend Garden sent.",
+      "zh": "已开始「巡园」。",
+      "text": "« Entretien du jardin » lancé."
+    },
+    "FarmHub.Texts.TendAllRefused": {
+      "en": "The game would not start Tend Garden.",
+      "zh": "游戏没有开始「巡园」。",
+      "text": "Le jeu n'a pas voulu lancer « Entretien du jardin »."
+    },
+    "FarmHub.Texts.NothingToTend": {
+      "en": "The {0} needs nothing right now.",
+      "zh": "{0}现在不需要照料。",
+      "text": "{0} : rien à faire pour l'instant."
+    },
+    "FarmHub.Texts.Refused": {
+      "en": "The game would not do that for the {0}.",
+      "zh": "游戏拒绝了对{0}的操作。",
+      "text": "Le jeu n'a pas voulu faire cela : {0}."
+    },
+    "FarmHub.Texts.RobotsSwitched.One": {
+      "en": "Robots: set a new seed for {0} pot size.",
+      "zh": "机器人：已为 {0} 种大小的种植盆换了种子。",
+      "text": "Robots : nouvelle graine choisie pour {0} taille de bac."
+    },
+    "FarmHub.Texts.RobotsSwitched.Many": {
+      "en": "Robots: set a new seed for {0} pot sizes.",
+      "zh": "机器人：已为 {0} 种大小的种植盆换了种子。",
+      "text": "Robots : nouvelle graine choisie pour {0} tailles de bac.",
+      "counts": {
+        "one": "Robots : nouvelle graine choisie pour {0} taille de bac.",
+        "other": "Robots : nouvelle graine choisie pour {0} tailles de bac."
+      }
+    },
+    "FarmHub.Texts.RobotsOutOfSeeds.One": {
+      "en": "Robots: out of seeds for {0} pot size.",
+      "zh": "机器人：{0} 种大小的种植盆没有种子了。",
+      "text": "Robots : plus de graines pour {0} taille de bac."
+    },
+    "FarmHub.Texts.RobotsOutOfSeeds.Many": {
+      "en": "Robots: out of seeds for {0} pot sizes.",
+      "zh": "机器人：{0} 种大小的种植盆没有种子了。",
+      "text": "Robots : plus de graines pour {0} tailles de bac.",
+      "counts": {
+        "one": "Robots : plus de graines pour {0} taille de bac.",
+        "other": "Robots : plus de graines pour {0} tailles de bac."
+      }
+    },
+    "FarmHub.Texts.RobotGone": {
+      "en": "That robot is gone.",
+      "zh": "这台机器人已经不在了。",
+      "text": "Ce robot n'est plus là."
+    },
+    "FarmHub.Texts.RobotNumber": {
+      "en": "Robot {0}",
+      "zh": "机器人 {0}",
+      "text": "Robot {0}"
+    },
+    "FarmHub.Texts.RobotTierSet": {
+      "en": "{0}: seed saved.",
+      "zh": "{0}：种子已保存。",
+      "text": "{0} : graine enregistrée."
+    },
+    "FarmHub.Texts.Source": {
+      "en": "Farm Hub",
+      "zh": "农场中心",
+      "text": "Farm Hub"
+    },
+    "FarmHub.Texts.Failed": {
+      "en": "Farm Hub failed, see BepInEx/LogOutput.log.",
+      "zh": "Farm Hub 出错，详见 BepInEx/LogOutput.log。",
+      "text": "Erreur de Farm Hub, voir BepInEx/LogOutput.log."
+    },
+    "FarmHub.Texts.Harvest": {
+      "en": "Harvest",
+      "zh": "收获",
+      "text": "Récolter"
+    },
+    "FarmHub.Texts.Clear": {
+      "en": "Clear withered crop",
+      "zh": "清除枯萎作物",
+      "text": "Enlever la plante fanée"
+    },
+    "FarmHub.Texts.Uproot": {
+      "en": "Uproot poor crop",
+      "zh": "拔除劣质作物",
+      "text": "Arracher la plante médiocre"
+    },
+    "FarmHub.Texts.Pests": {
+      "en": "Remove Pests",
+      "zh": "除虫",
+      "text": "Enlever les nuisibles"
+    },
+    "FarmHub.Texts.Weeds": {
+      "en": "Remove Weeds",
+      "zh": "除草",
+      "text": "Désherber"
+    },
+    "FarmHub.Texts.Water": {
+      "en": "Water",
+      "zh": "浇水",
+      "text": "Arroser"
+    },
+    "FarmHub.Texts.ChangeWater": {
+      "en": "Change Water",
+      "zh": "换水",
+      "text": "Changer l'eau"
+    },
+    "FarmHub.Texts.PresetSaved": {
+      "en": "Preset {0} saved.",
+      "zh": "预设「{0}」已保存。",
+      "text": "Préréglage « {0} » enregistré."
+    },
+    "FarmHub.Texts.PresetDeleted": {
+      "en": "Preset {0} deleted.",
+      "zh": "预设「{0}」已删除。",
+      "text": "Préréglage « {0} » supprimé."
+    },
+    "FarmHub.Texts.PresetBad": {
+      "en": "That preset could not be read.",
+      "zh": "无法读取该预设。",
+      "text": "Ce préréglage n'a pas pu être lu."
+    },
+    "FarmHub.Texts.AssignedOwn": {
+      "en": "Pots now using {1}: {0}.",
+      "zh": "现在使用「{1}」的种植盆：{0} 个。",
+      "text": "Bacs qui utilisent maintenant « {1} » : {0}."
+    },
+    "FarmHub.Texts.AssignedDefault": {
+      "en": "Pots now using their room's or floor's preset: {0}.",
+      "zh": "现在使用所在房间或楼层预设的种植盆：{0} 个。",
+      "text": "Bacs qui utilisent maintenant le préréglage de leur pièce ou étage : {0}."
+    },
+    "FarmHub.Texts.NoSave": {
+      "en": "Pot choices are kept per save, and this game has no save yet. Save the game first.",
+      "zh": "种植盆的预设选择按存档保存，而这局游戏还没有存档。请先保存游戏。",
+      "text": "Les choix par bac sont gardés pour chaque sauvegarde, et cette partie n'en a pas encore. Sauvegardez d'abord la partie."
+    },
+    "FarmHub.Texts.NotRead": {
+      "en": "farm-hub.json could not be read, so nothing was changed. Try again, or see BepInEx/LogOutput.log.",
+      "zh": "无法读取 farm-hub.json，所以没有做任何更改。请再试一次，或查看 BepInEx/LogOutput.log。",
+      "text": "farm-hub.json n'a pas pu être lu, donc rien n'a changé. Réessayez, ou voyez BepInEx/LogOutput.log."
+    },
+    "FarmHub.Texts.NotSaved": {
+      "en": "farm-hub.json could not be written, so the change lasts until the game is closed. See BepInEx/LogOutput.log.",
+      "zh": "无法写入 farm-hub.json，更改只在关闭游戏前有效。详见 BepInEx/LogOutput.log。",
+      "text": "farm-hub.json n'a pas pu être écrit, donc le changement ne dure que jusqu'à la fermeture du jeu. Voir BepInEx/LogOutput.log."
+    },
+    "FarmHub.Texts.RotWarnSet": {
+      "en": "Rotting soon now means within {0} h.",
+      "zh": "「快腐烂」现在表示 {0} 小时内。",
+      "text": "« Bientôt pourri » veut maintenant dire dans moins de {0} h."
+    },
+    "FarmHub.Texts.RobotsOn": {
+      "en": "When a seed you picked for a robot runs out, Farm Hub now switches the robot to the next seed in the preset.",
+      "zh": "你为机器人选的种子用完时，Farm Hub 现在会换成预设中的下一种种子。",
+      "text": "Quand une graine choisie pour un robot est épuisée, Farm Hub fait maintenant passer le robot à la graine suivante du préréglage."
+    },
+    "FarmHub.Texts.FromPresetsOn": {
+      "en": "Tend Garden will also replant, plant and fertilize from your presets.",
+      "zh": "「巡园」也会按你的预设补种、种植和追肥。",
+      "text": "« Entretien du jardin » va aussi replanter, planter et fertiliser selon vos préréglages."
+    },
+    "FarmHub.Texts.FromPresetsOff": {
+      "en": "Tend Garden works like it normally does again.",
+      "zh": "「巡园」恢复正常效果。",
+      "text": "« Entretien du jardin » marche de nouveau comme d'habitude."
+    },
+    "FarmHub.Texts.FromPresetsDone": {
+      "en": "Tend Garden, from your presets:",
+      "zh": "「巡园」，按你的预设：",
+      "text": "« Entretien du jardin », selon vos préréglages :"
+    },
+    "FarmHub.Texts.RobotsOff": {
+      "en": "When a seed you picked for a robot runs out, Farm Hub no longer switches the robot to another seed.",
+      "zh": "你为机器人选的种子用完时，Farm Hub 不再换成别的种子。",
+      "text": "Quand une graine choisie pour un robot est épuisée, Farm Hub ne fait plus passer le robot à une autre graine."
+    },
+    "FarmHub.Texts.Page.listComma": {
+      "en": ", ",
+      "zh": "、",
+      "text": ", "
+    },
+    "FarmHub.Texts.Page.tabPots": {
+      "en": "Pots",
+      "zh": "种植盆",
+      "text": "Bacs"
+    },
+    "FarmHub.Texts.Page.tabPresets": {
+      "en": "Planting presets",
+      "zh": "种植预设",
+      "text": "Préréglages de plantation"
+    },
+    "FarmHub.Texts.Page.tabRobots": {
+      "en": "Robots",
+      "zh": "机器人",
+      "text": "Robots"
+    },
+    "FarmHub.Texts.Page.tabSettings": {
+      "en": "Settings",
+      "zh": "设置",
+      "text": "Paramètres"
+    },
+    "FarmHub.Texts.Page.cEmpty": {
+      "en": "{0} empty",
+      "zh": "{0} 个空盆",
+      "text": "Vides : {0}"
+    },
+    "FarmHub.Texts.Page.plantAll": {
+      "en": "Plant empty ({0})",
+      "zh": "种植空盆（{0}）",
+      "text": "Planter les vides ({0})"
+    },
+    "FarmHub.Texts.Page.fertAll": {
+      "en": "Fertilize ({0})",
+      "zh": "追肥（{0}）",
+      "text": "Fertiliser ({0})"
+    },
+    "FarmHub.Texts.Page.tendAll": {
+      "en": "Tend all ({0})",
+      "zh": "全部照料（{0}）",
+      "text": "Tout entretenir ({0})"
+    },
+    "FarmHub.Texts.Page.fAll": {
+      "en": "All",
+      "zh": "全部",
+      "text": "Tous"
+    },
+    "FarmHub.Texts.Page.fEmpty": {
+      "en": "Empty",
+      "zh": "空盆",
+      "text": "Vide"
+    },
+    "FarmHub.Texts.Page.noMatch": {
+      "en": "No pot matches these filters.",
+      "zh": "没有符合筛选条件的种植盆。",
+      "text": "Aucun bac ne correspond à ces filtres."
+    },
+    "FarmHub.Texts.Page.floor": {
+      "en": "Floor {0}",
+      "zh": "{0} 楼",
+      "text": "Étage {0}"
+    },
+    "FarmHub.Texts.Page.floorHere": {
+      "en": "Floor {0} (your floor)",
+      "zh": "{0} 楼（你所在楼层）",
+      "text": "Étage {0} (votre étage)"
+    },
+    "FarmHub.Texts.Page.otherRoom": {
+      "en": "Elsewhere",
+      "zh": "其他位置",
+      "text": "Ailleurs"
+    },
+    "FarmHub.Texts.Page.stGrowing": {
+      "en": "Growing",
+      "zh": "生长中",
+      "text": "En croissance"
+    },
+    "FarmHub.Texts.Page.stRipe": {
+      "en": "Ripe",
+      "zh": "成熟",
+      "text": "Mûre"
+    },
+    "FarmHub.Texts.Page.stWithered": {
+      "en": "Withered",
+      "zh": "枯萎",
+      "text": "Fanée"
+    },
+    "FarmHub.Texts.Page.stPoor": {
+      "en": "Poor",
+      "zh": "劣质",
+      "text": "Médiocre"
+    },
+    "FarmHub.Texts.Page.pPests": {
+      "en": "Pests",
+      "zh": "虫害",
+      "text": "Nuisibles"
+    },
+    "FarmHub.Texts.Page.pWeeds": {
+      "en": "Weeds",
+      "zh": "杂草",
+      "text": "Mauvaises herbes"
+    },
+    "FarmHub.Texts.Page.pDry": {
+      "en": "Dry",
+      "zh": "缺水",
+      "text": "À sec"
+    },
+    "FarmHub.Texts.Page.pDark": {
+      "en": "Too dark",
+      "zh": "光照不足",
+      "text": "Trop sombre"
+    },
+    "FarmHub.Texts.Page.pBright": {
+      "en": "Too bright",
+      "zh": "光照过强",
+      "text": "Trop de lumière"
+    },
+    "FarmHub.Texts.Page.pCold": {
+      "en": "Too cold",
+      "zh": "温度过低",
+      "text": "Trop froid"
+    },
+    "FarmHub.Texts.Page.pFeed": {
+      "en": "Needs fertilizer today",
+      "zh": "今天需要追肥",
+      "text": "Engrais requis aujourd'hui"
+    },
+    "FarmHub.Texts.Page.toRipe": {
+      "en": "{0} to ripe",
+      "zh": "{0}后成熟",
+      "text": "{0} avant maturité"
+    },
+    "FarmHub.Texts.Page.beforeRot": {
+      "en": "{0} before it rots",
+      "zh": "{0}后腐烂",
+      "text": "{0} avant de pourrir"
+    },
+    "FarmHub.Texts.Page.rotSoon": {
+      "en": "Rotting soon",
+      "zh": "快腐烂",
+      "text": "Bientôt pourri"
+    },
+    "FarmHub.Texts.Page.noRot": {
+      "en": "Does not rot",
+      "zh": "不会腐烂",
+      "text": "Ne pourrit pas"
+    },
+    "FarmHub.Texts.Page.hours": {
+      "en": "{0} h",
+      "zh": "{0} 小时",
+      "text": "{0} h"
+    },
+    "FarmHub.Texts.Page.noFert": {
+      "en": "No fertilizer",
+      "zh": "无肥料",
+      "text": "Sans engrais"
+    },
+    "FarmHub.Texts.Page.robot": {
+      "en": "Robot",
+      "zh": "机器人",
+      "text": "Robot"
+    },
+    "FarmHub.Texts.Page.queued": {
+      "en": "Queued",
+      "zh": "已排队",
+      "text": "File"
+    },
+    "FarmHub.Texts.Page.unpowered": {
+      "en": "No power",
+      "zh": "未通电",
+      "text": "Pas d'énergie"
+    },
+    "FarmHub.Texts.Page.nextShort": {
+      "en": "Next: {0} x{1}",
+      "zh": "下次：{0} x{1}",
+      "text": "Ensuite : {0} x{1}"
+    },
+    "FarmHub.Texts.Page.nextNone": {
+      "en": "No seed left in the preset",
+      "zh": "预设中没有可用的种子",
+      "text": "Plus de graines dans le préréglage"
+    },
+    "FarmHub.Texts.Page.noPreset": {
+      "en": "No preset",
+      "zh": "无预设",
+      "text": "Aucun préréglage"
+    },
+    "FarmHub.Texts.Page.plant": {
+      "en": "Plant",
+      "zh": "种植",
+      "text": "Planter"
+    },
+    "FarmHub.Texts.Page.fertilize": {
+      "en": "Fertilize",
+      "zh": "追肥",
+      "text": "Fertiliser"
+    },
+    "FarmHub.Texts.Page.fromPot": {
+      "en": "Picked for this pot",
+      "zh": "为该种植盆单独选择",
+      "text": "Choisi pour ce bac"
+    },
+    "FarmHub.Texts.Page.fromRoom": {
+      "en": "From its room",
+      "zh": "来自所在房间",
+      "text": "Celui de sa pièce"
+    },
+    "FarmHub.Texts.Page.fromFloor": {
+      "en": "From its floor",
+      "zh": "来自所在楼层",
+      "text": "Celui de son étage"
+    },
+    "FarmHub.Texts.Page.fromAll": {
+      "en": "From the preset used everywhere",
+      "zh": "来自用于所有地方的预设",
+      "text": "Celui utilisé partout"
+    },
+    "FarmHub.Texts.Page.useDefault": {
+      "en": "Room or floor preset",
+      "zh": "房间或楼层预设",
+      "text": "Préréglage de la pièce ou de l'étage"
+    },
+    "FarmHub.Texts.Page.empty": {
+      "en": "No pots placed at home yet.",
+      "zh": "家里还没有放置种植盆。",
+      "text": "Aucun bac chez vous pour l'instant."
+    },
+    "FarmHub.Texts.Page.needsYou": {
+      "en": "Needs you",
+      "zh": "需要你处理",
+      "text": "À traiter"
+    },
+    "FarmHub.Texts.Page.allFine": {
+      "en": "Nothing needs you right now.",
+      "zh": "现在没有需要你处理的事。",
+      "text": "Rien à traiter pour l'instant."
+    },
+    "FarmHub.Texts.Page.size": {
+      "en": "Size",
+      "zh": "大小",
+      "text": "Taille"
+    },
+    "FarmHub.Texts.Page.light": {
+      "en": "Light +{0}",
+      "zh": "光照 +{0}",
+      "text": "Lumière +{0}"
+    },
+    "FarmHub.Texts.Page.heat": {
+      "en": "Heat +{0}",
+      "zh": "温度 +{0}",
+      "text": "Chaleur +{0}"
+    },
+    "FarmHub.Texts.Page.power": {
+      "en": "Needs power",
+      "zh": "需要通电",
+      "text": "Énergie requise"
+    },
+    "FarmHub.Texts.Page.faster": {
+      "en": "Grows {0}% faster",
+      "zh": "生长加快 {0}%",
+      "text": "Pousse {0} % plus vite"
+    },
+    "FarmHub.Texts.Page.bonus": {
+      "en": "Bonus",
+      "zh": "加成",
+      "text": "Bonus"
+    },
+    "FarmHub.Texts.Page.none": {
+      "en": "None",
+      "zh": "无",
+      "text": "Aucune"
+    },
+    "FarmHub.Texts.Page.timing": {
+      "en": "Timing",
+      "zh": "时间",
+      "text": "Délais"
+    },
+    "FarmHub.Texts.Page.state": {
+      "en": "State",
+      "zh": "状态",
+      "text": "État"
+    },
+    "FarmHub.Texts.Page.ripeIn": {
+      "en": "Ripe in",
+      "zh": "成熟还需",
+      "text": "Mûre dans"
+    },
+    "FarmHub.Texts.Page.rotIn": {
+      "en": "Rots in",
+      "zh": "腐烂还需",
+      "text": "Pourrit dans"
+    },
+    "FarmHub.Texts.Page.grown": {
+      "en": "Grown",
+      "zh": "已生长",
+      "text": "Croissance"
+    },
+    "FarmHub.Texts.Page.fertWord": {
+      "en": "Fertilizer",
+      "zh": "肥料",
+      "text": "Engrais"
+    },
+    "FarmHub.Texts.Page.fertNext": {
+      "en": "Next fertilizer",
+      "zh": "下次追肥",
+      "text": "Prochain engrais"
+    },
+    "FarmHub.Texts.Page.nextPlanting": {
+      "en": "Next planting",
+      "zh": "下次种植",
+      "text": "Prochaine plantation"
+    },
+    "FarmHub.Texts.Page.nextBadge": {
+      "en": "next",
+      "zh": "下次",
+      "text": "suivant"
+    },
+    "FarmHub.Texts.Page.keepN": {
+      "en": "keep {0}",
+      "zh": "保留 {0}",
+      "text": "garder {0}"
+    },
+    "FarmHub.Texts.Page.plantNote": {
+      "en": "Plants the first seed on the list that you have more of than you keep.",
+      "zh": "按顺序种植第一种数量超过保留数的种子。",
+      "text": "Plante la première graine de la liste que vous avez en plus grand nombre que ce que vous gardez."
+    },
+    "FarmHub.Texts.Page.noSaveYet": {
+      "en": "Save the game once to pick presets per pot.",
+      "zh": "保存一次游戏后即可为每个种植盆选择预设。",
+      "text": "Sauvegardez une fois la partie pour choisir un préréglage par bac."
+    },
+    "FarmHub.Texts.Page.confirm": {
+      "en": "Sure?",
+      "zh": "确定？",
+      "text": "Sûr ?"
+    },
+    "FarmHub.Texts.Page.name": {
+      "en": "Name",
+      "zh": "名称",
+      "text": "Nom"
+    },
+    "FarmHub.Texts.Page.save": {
+      "en": "Save",
+      "zh": "保存",
+      "text": "Enregistrer"
+    },
+    "FarmHub.Texts.Page.delete": {
+      "en": "Delete",
+      "zh": "删除",
+      "text": "Supprimer"
+    },
+    "FarmHub.Texts.Page.unsaved": {
+      "en": "Unsaved changes",
+      "zh": "有未保存的更改",
+      "text": "Modifications non enregistrées"
+    },
+    "FarmHub.Texts.Page.presetsHead": {
+      "en": "Presets",
+      "zh": "预设",
+      "text": "Préréglages"
+    },
+    "FarmHub.Texts.Page.usedNowhere": {
+      "en": "Not used yet",
+      "zh": "尚未使用",
+      "text": "Pas encore utilisé"
+    },
+    "FarmHub.Texts.Page.seedsBySize": {
+      "en": "Seeds by pot size",
+      "zh": "按盆大小设置种子",
+      "text": "Graines par taille de bac"
+    },
+    "FarmHub.Texts.Page.szSmall": {
+      "en": "Small pots",
+      "zh": "小种植盆",
+      "text": "Petits bacs"
+    },
+    "FarmHub.Texts.Page.szMedium": {
+      "en": "Medium pots",
+      "zh": "中种植盆",
+      "text": "Bacs moyens"
+    },
+    "FarmHub.Texts.Page.szLarge": {
+      "en": "Large pots",
+      "zh": "大种植盆",
+      "text": "Grands bacs"
+    },
+    "FarmHub.Texts.Page.tierCap": {
+      "en": "{0}-slot pots",
+      "zh": "{0} 格种植盆",
+      "text": "Bacs à {0} places"
+    },
+    "FarmHub.Texts.Page.keep": {
+      "en": "keep",
+      "zh": "保留",
+      "text": "garder"
+    },
+    "FarmHub.Texts.Page.tooBig": {
+      "en": "Too big for this pot",
+      "zh": "对这个种植盆太大",
+      "text": "Trop grand pour ce bac"
+    },
+    "FarmHub.Texts.Page.addSeed": {
+      "en": "+ Add seed",
+      "zh": "+ 添加种子",
+      "text": "+ Ajouter une graine"
+    },
+    "FarmHub.Texts.Page.search": {
+      "en": "Search",
+      "zh": "搜索",
+      "text": "Rechercher"
+    },
+    "FarmHub.Texts.Page.more": {
+      "en": "{0} more. Search to narrow the list.",
+      "zh": "还有 {0} 个，请搜索以缩小范围。",
+      "text": "Encore {0}. Faites une recherche pour réduire la liste."
+    },
+    "FarmHub.Texts.Page.nothingToAdd": {
+      "en": "Nothing to add. Search for a seed you do not have yet.",
+      "zh": "没有可添加的。请搜索你还没有的种子。",
+      "text": "Rien à ajouter. Faites une recherche pour trouver une graine que vous n'avez pas encore."
+    },
+    "FarmHub.Texts.Page.ferts": {
+      "en": "Fertilizer order",
+      "zh": "肥料顺序",
+      "text": "Ordre des engrais"
+    },
+    "FarmHub.Texts.Page.fertNote": {
+      "en": "A crop without its own order below gets the first of these you have.",
+      "zh": "下方没有单独顺序的作物，使用其中你拥有的第一种。",
+      "text": "Une plante sans ordre à elle plus bas reçoit le premier de ces engrais que vous avez."
+    },
+    "FarmHub.Texts.Page.noFerts": {
+      "en": "None: crops are planted without fertilizer.",
+      "zh": "无：作物种植时不追肥。",
+      "text": "Aucun : les plantes sont mises en terre sans engrais."
+    },
+    "FarmHub.Texts.Page.addFert": {
+      "en": "Add:",
+      "zh": "添加：",
+      "text": "Ajouter :"
+    },
+    "FarmHub.Texts.Page.owned": {
+      "en": "{0} owned",
+      "zh": "拥有 {0}",
+      "text": "{0} en stock"
+    },
+    "FarmHub.Texts.Page.perCrop": {
+      "en": "Fertilizer per crop",
+      "zh": "按作物设置肥料",
+      "text": "Engrais par plante"
+    },
+    "FarmHub.Texts.Page.perCropNote": {
+      "en": "A crop listed here uses its own order first.",
+      "zh": "列在这里的作物优先使用自己的顺序。",
+      "text": "Une plante listée ici utilise d'abord son propre ordre."
+    },
+    "FarmHub.Texts.Page.colCrop": {
+      "en": "Crop",
+      "zh": "作物",
+      "text": "Plante"
+    },
+    "FarmHub.Texts.Page.colOrder": {
+      "en": "Fertilizer, in order",
+      "zh": "肥料（按顺序）",
+      "text": "Engrais, dans l'ordre"
+    },
+    "FarmHub.Texts.Page.colOut": {
+      "en": "When none are left",
+      "zh": "都用完时",
+      "text": "Quand il n'y en a plus"
+    },
+    "FarmHub.Texts.Page.colTime": {
+      "en": "Grow time",
+      "zh": "生长时间",
+      "text": "Temps de pousse"
+    },
+    "FarmHub.Texts.Page.woPreset": {
+      "en": "Preset order",
+      "zh": "预设顺序",
+      "text": "Ordre du préréglage"
+    },
+    "FarmHub.Texts.Page.woNone": {
+      "en": "Don't fertilize",
+      "zh": "不追肥",
+      "text": "Ne pas fertiliser"
+    },
+    "FarmHub.Texts.Page.never": {
+      "en": "Never fertilize",
+      "zh": "从不追肥",
+      "text": "Ne jamais fertiliser"
+    },
+    "FarmHub.Texts.Page.addCrop": {
+      "en": "+ Add crop",
+      "zh": "+ 添加作物",
+      "text": "+ Ajouter une plante"
+    },
+    "FarmHub.Texts.Page.skipUnsuitable": {
+      "en": "Skip crops the pot cannot grow",
+      "zh": "跳过种植盆无法种植的作物",
+      "text": "Ignorer les plantes que le bac ne peut pas faire pousser"
+    },
+    "FarmHub.Texts.Page.skipNote": {
+      "en": "Seeds whose crop needs more light or heat than the pot gives are skipped.",
+      "zh": "需要的光照或温度超过种植盆所能提供的种子会被跳过。",
+      "text": "Les graines dont la plante demande plus de lumière ou de chaleur que le bac n'en donne sont ignorées."
+    },
+    "FarmHub.Texts.Page.fertilizeOn": {
+      "en": "Fertilize when planting",
+      "zh": "种植时追肥",
+      "text": "Fertiliser en plantant"
+    },
+    "FarmHub.Texts.Page.fertilizeNote": {
+      "en": "Uses the fertilizer order above.",
+      "zh": "使用上面的肥料顺序。",
+      "text": "Utilise l'ordre des engrais ci-dessus."
+    },
+    "FarmHub.Texts.Page.autoReplant": {
+      "en": "Auto replant",
+      "zh": "自动补种",
+      "text": "Replantation auto"
+    },
+    "FarmHub.Texts.Page.autoNote": {
+      "en": "After you harvest or clear a pot, plants it again from this preset, as if you pressed Plant. Pots you haven't planted since the save loaded or you came home are left for you.",
+      "zh": "收获或清理种植盆后，会像按下「种植」一样，自动按此预设重新种植。读档或外出回家后还没种过的盆留给你自己种。",
+      "text": "Quand vous récoltez ou videz un bac, il est replanté selon ce préréglage, comme si vous aviez cliqué sur « Planter ». Les bacs où vous n'avez rien planté depuis le chargement de la sauvegarde ou votre retour chez vous vous sont laissés."
+    },
+    "FarmHub.Texts.Page.usedFor": {
+      "en": "Used for",
+      "zh": "用于",
+      "text": "Utilisé pour"
+    },
+    "FarmHub.Texts.Page.useAll": {
+      "en": "Everywhere",
+      "zh": "所有地方",
+      "text": "Partout"
+    },
+    "FarmHub.Texts.Page.usedNote": {
+      "en": "A pot uses the preset chosen under \"This pot\" first, then its room's, then its floor's, then the one used everywhere.",
+      "zh": "种植盆先用「这个种植盆」中选的预设，其次是所在房间、所在楼层，最后是用于所有地方的预设。",
+      "text": "Un bac utilise d'abord le préréglage choisi sous « Ce bac », puis celui de sa pièce, puis celui de son étage, puis celui utilisé partout."
+    },
+    "FarmHub.Texts.Page.willDo": {
+      "en": "What this preset does",
+      "zh": "此预设会怎样种植",
+      "text": "Ce que fait ce préréglage"
+    },
+    "FarmHub.Texts.Page.ok": {
+      "en": "Enough",
+      "zh": "充足",
+      "text": "Suffisant"
+    },
+    "FarmHub.Texts.Page.low": {
+      "en": "Low",
+      "zh": "偏少",
+      "text": "Peu"
+    },
+    "FarmHub.Texts.Page.out": {
+      "en": "Out",
+      "zh": "用完",
+      "text": "Épuisé"
+    },
+    "FarmHub.Texts.Page.planNote": {
+      "en": "Plantings left counts only the seeds above the keep counts. Enough means you can plant every pot twice.",
+      "zh": "「还能种」只计算超过保留数的种子。「充足」表示够每个种植盆种两轮。",
+      "text": "Les plantations restantes ne comptent que les graines en plus de celles à garder. « ok » veut dire que vous avez de quoi planter deux fois dans chaque bac."
+    },
+    "FarmHub.Texts.Page.nextBySize": {
+      "en": "Next crop for each size",
+      "zh": "各大小的下一种作物",
+      "text": "Prochaine plante par taille"
+    },
+    "FarmHub.Texts.Page.nothingLeft": {
+      "en": "No seed left",
+      "zh": "没有种子了",
+      "text": "Plus de graines"
+    },
+    "FarmHub.Texts.Page.seedOut": {
+      "en": "{0}: not enough seeds, so it is skipped.",
+      "zh": "{0}：种子不够，会被跳过。",
+      "text": "{0} : pas assez de graines, donc ignoré."
+    },
+    "FarmHub.Texts.Page.noPotsUse": {
+      "en": "No pot uses this preset yet.",
+      "zh": "还没有种植盆使用此预设。",
+      "text": "Aucun bac n'utilise encore ce préréglage."
+    },
+    "FarmHub.Texts.Page.keepStocked": {
+      "en": "Keep robots stocked",
+      "zh": "保持机器人补给",
+      "text": "Garder les robots approvisionnés"
+    },
+    "FarmHub.Texts.Page.keepNote": {
+      "en": "When a seed you picked for a robot runs out, switch it to the next seed in the preset for the robot's floor.",
+      "zh": "你为机器人选的种子用完时，换成机器人所在楼层预设中的下一种种子。",
+      "text": "Quand une graine choisie pour un robot est épuisée, passer à la graine suivante du préréglage de l'étage du robot."
+    },
+    "FarmHub.Texts.Page.noRobots": {
+      "en": "No planter robots at home.",
+      "zh": "家里没有种植机器人。",
+      "text": "Aucun robot jardinier chez vous."
+    },
+    "FarmHub.Texts.Page.battery": {
+      "en": "Battery {0}%",
+      "zh": "电量 {0}%",
+      "text": "Batterie {0} %"
+    },
+    "FarmHub.Texts.Page.working": {
+      "en": "Working",
+      "zh": "工作中",
+      "text": "En marche"
+    },
+    "FarmHub.Texts.Page.robotOff": {
+      "en": "Switched off",
+      "zh": "已关闭",
+      "text": "Éteint"
+    },
+    "FarmHub.Texts.Page.colSeed": {
+      "en": "Seed now",
+      "zh": "当前种子",
+      "text": "Graine actuelle"
+    },
+    "FarmHub.Texts.Page.noSeed": {
+      "en": "No seed",
+      "zh": "无种子",
+      "text": "Aucune graine"
+    },
+    "FarmHub.Texts.Page.sizeSeedsNote": {
+      "en": "The robot plants the seeds listed for this pot size in the preset for its floor, in that order, with the preset's fertilizer.",
+      "zh": "机器人会按顺序种植所在楼层预设中为这种盆大小列出的种子，并使用该预设的肥料。",
+      "text": "Le robot plante les graines listées pour cette taille de bac dans le préréglage de son étage, dans cet ordre, avec l'engrais du préréglage."
+    },
+    "FarmHub.Texts.Page.followSeeds": {
+      "en": "Uses the seeds for this pot size from preset {0}: {1}",
+      "zh": "使用预设「{0}」中这种盆大小的种子：{1}",
+      "text": "Utilise les graines du préréglage « {0} » pour cette taille de bac : {1}"
+    },
+    "FarmHub.Texts.Page.followNone": {
+      "en": "Preset {0} has no seeds for this pot size, so the robot plants nothing here. Add some on the Planting presets tab.",
+      "zh": "预设「{0}」没有这种盆大小的种子，所以机器人在这里什么都不种。请在「种植预设」页添加。",
+      "text": "Le préréglage « {0} » n'a pas de graines pour cette taille de bac, donc le robot n'y plante rien. Ajoutez-en dans l'onglet « Préréglages de plantation »."
+    },
+    "FarmHub.Texts.Page.followOut": {
+      "en": "Preset {0} is out of seeds for this pot size: {1}",
+      "zh": "预设「{0}」中这种盆大小的种子都用完了：{1}",
+      "text": "Le préréglage « {0} » n'a plus de graines pour cette taille de bac : {1}"
+    },
+    "FarmHub.Texts.Page.pickedNote": {
+      "en": "You picked this seed, so the robot doesn't use the preset's seeds for this pot size. To go back to them, press Change and pick \"Seeds by pot size\".",
+      "zh": "这是你选的种子，所以机器人在这种盆大小不用预设的种子。要改回来，请点「更改」并选择「按盆大小的种子」。",
+      "text": "Vous avez choisi cette graine, donc le robot n'utilise pas celles du préréglage pour cette taille de bac. Pour y revenir, cliquez sur « Changer » et choisissez « Graines par taille de bac »."
+    },
+    "FarmHub.Texts.Page.change": {
+      "en": "Change",
+      "zh": "更改",
+      "text": "Changement"
+    },
+    "FarmHub.Texts.Page.cancel": {
+      "en": "Cancel",
+      "zh": "取消",
+      "text": "Annuler"
+    },
+    "FarmHub.Texts.Page.seed": {
+      "en": "Seed",
+      "zh": "种子",
+      "text": "Graine"
+    },
+    "FarmHub.Texts.Page.stockHead": {
+      "en": "Seeds and fertilizer",
+      "zh": "种子和肥料",
+      "text": "Graines et engrais"
+    },
+    "FarmHub.Texts.Page.stockNote": {
+      "en": "How many pots of each size you can fill with what you have, not counting what you keep.",
+      "zh": "你现有的种子和肥料（不算保留的部分）够种每种大小的多少个种植盆。",
+      "text": "Combien de bacs de chaque taille vous pouvez remplir avec ce que vous avez, sans compter ce que vous gardez."
+    },
+    "FarmHub.Texts.Page.colItem": {
+      "en": "Item",
+      "zh": "物品",
+      "text": "Objet"
+    },
+    "FarmHub.Texts.Page.colHave": {
+      "en": "Have",
+      "zh": "拥有",
+      "text": "En stock"
+    },
+    "FarmHub.Texts.Page.comingUp": {
+      "en": "Next 48 hours",
+      "zh": "未来 48 小时",
+      "text": "Prochaines 48 heures"
+    },
+    "FarmHub.Texts.Page.nothingSoon": {
+      "en": "Nothing ripens or rots in the next 48 hours.",
+      "zh": "未来 48 小时内没有作物成熟或腐烂。",
+      "text": "Rien ne mûrit ni ne pourrit dans les prochaines 48 heures."
+    },
+    "FarmHub.Texts.Page.rotWarn": {
+      "en": "Rotting soon means within",
+      "zh": "「快腐烂」表示在以下时间内",
+      "text": "« Bientôt pourri » : dans moins de"
+    },
+    "FarmHub.Texts.Page.rotWarnNote": {
+      "en": "Pots this close to rotting are marked red and counted on the plant button.",
+      "zh": "这么快就要腐烂的种植盆会标红，并计入植物按钮上的数字。",
+      "text": "Les bacs aussi près de pourrir sont marqués en rouge et comptés sur le bouton plante."
+    },
+    "FarmHub.Texts.Page.hotkey": {
+      "en": "Hotkey",
+      "zh": "按键",
+      "text": "Raccourci"
+    },
+    "FarmHub.Texts.Page.keyOpen": {
+      "en": "{0} opens and closes this window.",
+      "zh": "按 {0} 打开或关闭此窗口。",
+      "text": "{0} ouvre et ferme cette fenêtre."
+    },
+    "FarmHub.Texts.Page.keyNone": {
+      "en": "No key is set. Use the plant button on the left of the screen.",
+      "zh": "未设置按键。请使用屏幕左侧的植物按钮。",
+      "text": "Aucune touche définie. Utilisez le bouton plante à gauche de l'écran."
+    },
+    "FarmHub.Texts.Page.presetFile": {
+      "en": "Presets are kept in BepInEx/config/farm-hub.json, shared by every save.",
+      "zh": "预设保存在 BepInEx/config/farm-hub.json，所有存档共用。",
+      "text": "Les préréglages sont gardés dans BepInEx/config/farm-hub.json et partagés par toutes les sauvegardes."
+    },
+    "FarmHub.Texts.Page.escClose": {
+      "en": "Esc to close",
+      "zh": "Esc 关闭",
+      "text": "Échap pour fermer"
+    },
+    "FarmHub.Texts.Page.keyTend": {
+      "en": "Tend Garden (game)",
+      "zh": "「巡园」（游戏）",
+      "text": "Entretien du jardin (jeu)"
+    },
+    "FarmHub.Texts.Page.keyThis": {
+      "en": "this window",
+      "zh": "此窗口",
+      "text": "cette fenêtre"
+    },
+    "FarmHub.Texts.Page.todoCare": {
+      "en": "Clear, weed or water",
+      "zh": "清理、除草或浇水",
+      "text": "Nettoyer, désherber ou arroser"
+    },
+    "FarmHub.Texts.Page.todoSpot": {
+      "en": "Bad spot",
+      "zh": "位置不佳",
+      "text": "Mauvais emplacement"
+    },
+    "FarmHub.Texts.Page.todoPlant": {
+      "en": "Plant empty pots",
+      "zh": "种植空盆",
+      "text": "Planter dans les bacs vides"
+    },
+    "FarmHub.Texts.Page.inHours": {
+      "en": "in {0}",
+      "zh": "{0}后",
+      "text": "dans {0}"
+    },
+    "FarmHub.Texts.Page.readyPill": {
+      "en": "Ripens",
+      "zh": "成熟",
+      "text": "Mûrit"
+    },
+    "FarmHub.Texts.Page.rotsPill": {
+      "en": "Rots",
+      "zh": "腐烂",
+      "text": "Pourrit"
+    },
+    "FarmHub.Texts.Page.tendNote": {
+      "en": "Harvests, clears, weeds and waters like the game's Tend Garden, then plants and fertilizes from your presets.",
+      "zh": "像游戏的「巡园」一样收获、清理、除草和浇水，然后按你的预设种植和追肥。",
+      "text": "Récolte, nettoie, désherbe et arrose comme « Entretien du jardin » dans le jeu, puis plante et fertilise selon vos préréglages."
+    },
+    "FarmHub.Texts.Page.thisPot": {
+      "en": "This pot",
+      "zh": "这个种植盆",
+      "text": "Ce bac"
+    },
+    "FarmHub.Texts.Page.afterHarvest": {
+      "en": "After harvest",
+      "zh": "收获之后",
+      "text": "Après la récolte"
+    },
+    "FarmHub.Texts.Page.szS": {
+      "en": "S",
+      "zh": "小",
+      "text": "P"
+    },
+    "FarmHub.Texts.Page.szM": {
+      "en": "M",
+      "zh": "中",
+      "text": "M"
+    },
+    "FarmHub.Texts.Page.szL": {
+      "en": "L",
+      "zh": "大",
+      "text": "G"
+    },
+    "FarmHub.Texts.Page.keysHead": {
+      "en": "Hotkeys",
+      "zh": "按键",
+      "text": "Raccourcis"
+    },
+    "FarmHub.Texts.Page.warnHead": {
+      "en": "Warnings",
+      "zh": "提醒",
+      "text": "Alertes"
+    },
+    "FarmHub.Texts.Page.otherHead": {
+      "en": "Other",
+      "zh": "其他",
+      "text": "Autre"
+    },
+    "FarmHub.Texts.Page.gTwice": {
+      "en": "G opens this window and also runs the game's Tend Garden. Set PanelKeyShift to true to open it with Shift+G instead.",
+      "zh": "G 会打开此窗口，同时也会触发游戏的「巡园」。将 PanelKeyShift 设为 true 后改用 Shift+G 打开。",
+      "text": "G ouvre cette fenêtre et lance aussi « Entretien du jardin » dans le jeu. Mettez PanelKeyShift sur true pour l'ouvrir plutôt avec Shift+G."
+    },
+    "FarmHub.Texts.Page.tip": {
+      "en": "Your pots: ripe crops, problems and planting",
+      "zh": "你的种植盆：成熟作物、问题和种植",
+      "text": "Vos bacs : plantes mûres, problèmes et plantation"
+    },
+    "FarmHub.Texts.Page.fromPresets": {
+      "en": "from presets",
+      "zh": "按预设",
+      "text": "selon préréglages"
+    },
+    "FarmHub.Texts.Page.hNextTend": {
+      "en": "Next Tend:",
+      "zh": "下次巡园：",
+      "text": "Prochain entretien :"
+    },
+    "FarmHub.Texts.Page.hStamina": {
+      "en": "{0} of {1} stamina",
+      "zh": "体力 {0}/{1}",
+      "text": "endurance {0}/{1}"
+    },
+    "FarmHub.Texts.Page.hThen": {
+      "en": "then plant {0}, fertilize {1}",
+      "zh": "然后种植 {0}、追肥 {1}",
+      "text": "puis planter {0}, fertiliser {1}"
+    },
+    "FarmHub.Texts.Page.hShow": {
+      "en": "Show",
+      "zh": "显示",
+      "text": "Afficher"
+    },
+    "FarmHub.Texts.Page.hNeeds": {
+      "en": "Needs you ({0})",
+      "zh": "需要你处理（{0}）",
+      "text": "À traiter ({0})"
+    },
+    "FarmHub.Texts.Page.hAll": {
+      "en": "All ({0})",
+      "zh": "全部（{0}）",
+      "text": "Tous ({0})"
+    },
+    "FarmHub.Texts.Page.hMore": {
+      "en": "+ {0} more growing",
+      "zh": "还有 {0} 株生长中",
+      "text": "+ {0} de plus en croissance"
+    },
+    "FarmHub.Texts.Page.hEmptyHead": {
+      "en": "Empty pots: plant from your presets",
+      "zh": "空盆 · 按你的预设种植",
+      "text": "Bacs vides : planter selon vos préréglages"
+    },
+    "FarmHub.Texts.Page.hGrowingHead": {
+      "en": "Growing: ripe soonest",
+      "zh": "生长中 · 即将成熟",
+      "text": "En croissance : les plus proches de la maturité"
+    },
+    "FarmHub.Texts.Page.hEmptyPot": {
+      "en": "Empty pot",
+      "zh": "空盆",
+      "text": "Bac vide"
+    },
+    "FarmHub.Texts.Page.hPlantSeed": {
+      "en": "plant {0}",
+      "zh": "种植{0}",
+      "text": "planter : {0}"
+    },
+    "FarmHub.Texts.Page.hNoSeed": {
+      "en": "no seed",
+      "zh": "没有种子",
+      "text": "pas de graines"
+    },
+    "FarmHub.Texts.Page.hRotsIn": {
+      "en": "rots in {0}",
+      "zh": "{0}后腐烂",
+      "text": "pourrit dans {0}"
+    },
+    "FarmHub.Texts.Page.hThenCrop": {
+      "en": "then",
+      "zh": "然后",
+      "text": "puis"
+    },
+    "FarmHub.Texts.Page.hClean": {
+      "en": "Clean up",
+      "zh": "清理",
+      "text": "Nettoyer"
+    },
+    "FarmHub.Texts.Page.hNeedsFert": {
+      "en": "needs fertilizer",
+      "zh": "需要追肥",
+      "text": "engrais requis"
+    },
+    "FarmHub.Texts.Page.hThenHead": {
+      "en": "Then, from your presets",
+      "zh": "然后，按你的预设",
+      "text": "Puis, selon vos préréglages"
+    },
+    "FarmHub.Texts.Page.hReplant": {
+      "en": "Replant",
+      "zh": "补种",
+      "text": "Replanter"
+    },
+    "FarmHub.Texts.Page.hShort": {
+      "en": "Not enough stamina for every chore, so some will wait.",
+      "zh": "体力不够做完所有事，剩下的之后再做。",
+      "text": "Pas assez d'endurance pour toutes les tâches, certaines attendront."
+    },
+    "FarmHub.Texts.Page.potIn": {
+      "en": "{0}, {1}",
+      "zh": "{1}的{0}",
+      "text": "{0}, {1}"
+    },
+    "FarmHub.Texts.Page.hNoSeedFor": {
+      "en": "No seed left for {0}",
+      "zh": "{0}没有可用的种子",
+      "text": "Plus de graines : {0}"
+    },
+    "FarmHub.Texts.Page.hNoSeedMore": {
+      "en": "No seed left for {0} and {1} more",
+      "zh": "{0}等 {1} 个种植盆没有可用的种子",
+      "text": "Plus de graines : {0} et {1} de plus"
+    },
+    "FarmHub.Texts.Page.hIdle": {
+      "en": "Nothing to tend right now.",
+      "zh": "现在没有需要照料的。",
+      "text": "Rien à entretenir pour l'instant."
+    },
+    "FarmHub.Texts.PageCounts.nPots.One": {
+      "en": "{0} pot",
+      "zh": "{0} 个种植盆",
+      "text": "{0} bac"
+    },
+    "FarmHub.Texts.PageCounts.nPots.Many": {
+      "en": "{0} pots",
+      "zh": "{0} 个种植盆",
+      "text": "{0} bacs",
+      "counts": {
+        "one": "{0} bac",
+        "other": "{0} bacs"
+      }
+    },
+    "FarmHub.Texts.PageCounts.nSeeds.One": {
+      "en": "{0} seed",
+      "zh": "{0} 颗种子",
+      "text": "{0} graine"
+    },
+    "FarmHub.Texts.PageCounts.nSeeds.Many": {
+      "en": "{0} seeds",
+      "zh": "{0} 颗种子",
+      "text": "{0} graines",
+      "counts": {
+        "one": "{0} graine",
+        "other": "{0} graines"
+      }
+    },
+    "FarmHub.Texts.PageCounts.plantingsLeft.One": {
+      "en": "{0} planting left",
+      "zh": "还能种 {0} 次",
+      "text": "{0} plantation restante"
+    },
+    "FarmHub.Texts.PageCounts.plantingsLeft.Many": {
+      "en": "{0} plantings left",
+      "zh": "还能种 {0} 次",
+      "text": "{0} plantations restantes",
+      "counts": {
+        "one": "{0} plantation restante",
+        "other": "{0} plantations restantes"
+      }
+    },
+    "FarmHub.Texts.PageCounts.cNeed.One": {
+      "en": "{0} needs you",
+      "zh": "{0} 个需要你处理",
+      "text": "{0} à traiter"
+    },
+    "FarmHub.Texts.PageCounts.cNeed.Many": {
+      "en": "{0} need you",
+      "zh": "{0} 个需要你处理",
+      "text": "{0} à traiter",
+      "counts": {
+        "one": "{0} à traiter",
+        "other": "{0} à traiter"
+      }
+    },
+    "FarmHub.Texts.PageCounts.nJobs.One": {
+      "en": "{0} job",
+      "zh": "{0} 项",
+      "text": "{0} tâche"
+    },
+    "FarmHub.Texts.PageCounts.nJobs.Many": {
+      "en": "{0} jobs",
+      "zh": "{0} 项",
+      "text": "{0} tâches",
+      "counts": {
+        "one": "{0} tâche",
+        "other": "{0} tâches"
+      }
+    },
+    "FarmHub.Texts.PageCounts.hChores.One": {
+      "en": "{0} chore",
+      "zh": "{0} 项",
+      "text": "{0} tâche"
+    },
+    "FarmHub.Texts.PageCounts.hChores.Many": {
+      "en": "{0} chores",
+      "zh": "{0} 项",
+      "text": "{0} tâches",
+      "counts": {
+        "one": "{0} tâche",
+        "other": "{0} tâches"
+      }
+    },
+    "FarmHub.about.Name": {
+      "en": "Farm Hub",
+      "zh": "农场中心",
+      "text": "Farm Hub"
+    },
+    "FarmHub.about.Description": {
+      "en": "One window for every pot at home, grouped by floor and room. See each pot's crop, when it ripens, when it rots and what it needs, and what ripens or rots in the next 48 hours. Plant every empty pot from its preset in one press, and fertilize or tend them all. Presets list seeds for each pot size and fertilizers in order, so when one runs out the next is used, and a crop can have its own fertilizer. Tend Garden can replant, plant and fertilize from your presets, and planter robots can plant from them too. Open it with the plant button in the HUD.",
+      "zh": "一个窗口管理家中所有种植盆，按楼层和房间分组：查看每个盆的作物、何时成熟、何时腐烂和需要什么，以及未来 48 小时内会成熟或腐烂的作物。一键按预设为所有空盆种植，还可以一起追肥和照料。预设按顺序列出每种盆大小的种子和肥料，一种用完就换下一种，也可以为某种作物单独设定肥料。「巡园」可以按你的预设补种、种植和追肥，种植机器人也可以按预设播种。点击 HUD 中的种植按钮打开。",
+      "text": "Une seule fenêtre pour tous les bacs de la maison, classés par étage et par pièce. Voyez la plante de chaque bac, quand elle mûrit, quand elle pourrit et ce qu'il lui faut, et ce qui mûrit ou pourrit dans les prochaines 48 heures. Plantez dans tous les bacs vides selon leur préréglage en un clic, et fertilisez-les ou entretenez-les tous. Les préréglages listent dans l'ordre les graines pour chaque taille de bac et les engrais : quand l'un est épuisé, le suivant prend le relais, et une plante peut avoir son propre engrais. « Entretien du jardin » peut replanter, planter et fertiliser selon vos préréglages, et les robots jardiniers peuvent aussi les suivre. Ouvrez-la avec le bouton plante du HUD."
+    },
+    "FarmHub.config.Diagnostics.LogToFile": {
+      "en": "When true, what Farm Hub does is also written to BepInEx\\farm-hub.log, which is kept between game starts. Turn it on when reporting a problem.",
+      "zh": "设为 true 时，Farm Hub 的操作也会写入 BepInEx\\farm-hub.log，该文件在重启游戏后保留。报告问题时再打开。",
+      "text": "Sur true, ce que fait Farm Hub est aussi écrit dans BepInEx\\farm-hub.log, qui est gardé d'un lancement du jeu à l'autre. Activez-le pour signaler un problème."
+    },
+    "FarmHub.config.General.PanelKey": {
+      "en": "Key that opens and closes the Farm Hub window, pressed with Shift while PanelKeyShift is true. Unbound by default: the plant button in the HUD's tool column opens the window. Set a key here to open it from the keyboard too. The key does nothing while you type in a text box.",
+      "zh": "打开和关闭 Farm Hub 窗口的按键，PanelKeyShift 为 true 时需同时按住 Shift。默认不绑定：点击 HUD 工具栏中的植物按钮即可打开窗口。在此设置按键后也可以用键盘打开。在输入框里打字时该按键不起作用。",
+      "text": "La touche qui ouvre et ferme la fenêtre de Farm Hub, à presser avec Shift quand PanelKeyShift est sur true. Aucune touche par défaut : le bouton plante dans la colonne d'outils du HUD ouvre la fenêtre. Choisissez une touche ici pour l'ouvrir aussi au clavier. La touche ne fait rien pendant que vous tapez dans un champ de texte."
+    },
+    "FarmHub.config.General.PanelKeyShift": {
+      "en": "When true, the window opens with Shift and PanelKey, so PanelKey can be G and G alone stays the game's Tend Garden. When false, PanelKey alone opens the window.",
+      "zh": "设为 true 时，按 Shift 加 PanelKey 打开窗口，因此 PanelKey 可以设为 G，单按 G 仍是游戏的「巡园」。设为 false 时，单按 PanelKey 即可打开窗口。",
+      "text": "Sur true, la fenêtre s'ouvre avec Shift et PanelKey : PanelKey peut donc être G, et G seul reste « Entretien du jardin » dans le jeu. Sur false, PanelKey seul ouvre la fenêtre."
+    },
+    "FarmHub.config.General.RotWarnHours": {
+      "en": "A ripe crop that will rot within this many hours is marked as rotting soon on the HUD button and in the window.",
+      "zh": "成熟作物在这么多小时内会腐烂时，会在 HUD 按钮和窗口中标记为「快腐烂」。",
+      "text": "Une plante mûre qui pourrira dans ce nombre d'heures ou moins est marquée « Bientôt pourri » sur le bouton du HUD et dans la fenêtre."
+    },
+    "FarmHub.config.General.TendFromPresets": {
+      "en": "When true, the game's Tend Garden (G, or the plant button in the HUD) replants each harvested pot from its planting preset instead of opening the plant screen, then plants the empty pots and fertilizes the growing ones from their presets. Replanting needs the game's Replant box on. A pot whose preset has no seed left opens the plant screen as usual. The \"from presets\" box in the HUD's plant panel sets this too.",
+      "zh": "设为 true 时，游戏的「巡园」（G 键或 HUD 中的植物按钮）收获后会按种植预设直接补种，而不是打开种植界面，然后按预设种植空盆、为生长中的作物追肥。补种需要勾选游戏的「补种」。预设中没有可用种子的种植盆照常打开种植界面。HUD 植物面板中的「按预设」也可设置此项。",
+      "text": "Sur true, « Entretien du jardin » dans le jeu (G, ou le bouton plante du HUD) replante chaque bac récolté selon son préréglage de plantation au lieu d'ouvrir l'écran de plantation, puis plante dans les bacs vides et fertilise ceux en croissance selon leurs préréglages. Pour replanter, la case « Replanter » du jeu doit être cochée. Un bac dont le préréglage n'a plus de graines ouvre l'écran de plantation comme d'habitude. La case « selon préréglages » dans le panneau des plantes du HUD change aussi ce réglage."
+    },
+    "FarmHub.config.Interface.UiScale": {
+      "en": "How big Farm Hub's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Farm Hub 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "Taille des fenêtres, panneaux et messages de Farm Hub, en pourcentage, de 75 à 200. Mettez 0 pour utiliser à la place le réglage UiScale d'Exiled's Toolkit."
+    },
+    "FarmHub.config.Robots.RobotKeepStocked": {
+      "en": "When true and a seed you picked for a planter robot runs out, Farm Hub switches the robot to the next seed in the planting preset for its floor, so it keeps sowing. When a pot size has no seed set, the robot always plants the seeds listed for that pot size in the preset, whatever this is set to. Either way, Farm Hub changes the robot's sow settings in the game.",
+      "zh": "设为 true 时，你为种植机器人选的种子用完后，会按其所在楼层的种植预设换成下一种种子，让它继续播种。没有设置种子的盆大小，无论此项如何设置，都会使用预设中为该盆大小列出的种子。这两种情况下 Farm Hub 都会修改机器人在游戏里的播种设置。",
+      "text": "Sur true, quand une graine choisie pour un robot jardinier est épuisée, Farm Hub fait passer le robot à la graine suivante du préréglage de plantation de son étage, pour qu'il continue à semer. Quand aucune graine n'est choisie pour une taille de bac, le robot plante toujours les graines listées pour cette taille dans le préréglage, quelle que soit la valeur de ce réglage. Dans les deux cas, Farm Hub change les réglages de semis du robot dans le jeu."
+    }
+  }
+}

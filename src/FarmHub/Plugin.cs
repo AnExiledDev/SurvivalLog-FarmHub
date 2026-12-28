@@ -19,7 +19,7 @@ namespace FarmHub;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.farmhub";
-    private const string Version = "0.5.19";
+    private const string Version = "0.5.20";
 
     /// <summary>Exiled's Toolkit: its shared helpers, toasts, live settings, UI size and typing check all come from it.</summary>
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
@@ -62,7 +62,7 @@ public sealed class Plugin : BasePlugin
 
         var hooks = new PatchKit(new Harmony(Guid), log.Write);
         var session = new FarmSession(
-            new GameFarm(log.Write),
+            new GameFarm(log.Write, log.WriteError),
             new FarmPage(log.Write),
             new PresetFileOnDisk(Path.Combine(Paths.ConfigPath, PresetFileName), () => DateTime.Now),
             hours => rotWarnHours.Value = hours,

@@ -43,7 +43,7 @@ internal sealed class GameFarm : IFarmGame
     private static readonly HashSet<int> NoCrops = new();
 
     private readonly Action<string> _log;
-    private readonly HashSet<string> _reportedFailures = new();
+    private readonly FailureLog _failures;
     private readonly Func<bool> _isSliceSpent;
     private long _sliceEndsAt;
 
@@ -74,9 +74,10 @@ internal sealed class GameFarm : IFarmGame
     private readonly Dictionary<(long PotId, int KindId), (double At, HashSet<int> Crops)> _unsuitable = new();
     private (IntPtr World, string? SaveKey) _memoKey;
 
-    public GameFarm(Action<string> log)
+    public GameFarm(Action<string> log, Action<string> logError)
     {
         _log = log;
+        _failures = new FailureLog(log, logError);
         _isSliceSpent = () => Stopwatch.GetTimestamp() >= _sliceEndsAt;
     }
 
@@ -114,7 +115,7 @@ internal sealed class GameFarm : IFarmGame
         catch (Exception ex)
         {
             _read = null;
-            ReportOnce("read", ex);
+            ReportOnce(FailureLog.WholeRead, ex);
 
             return new FarmRead.NotReady(Texts.ReadFailed.Pick(GameLanguage.IsChinese()));
         }
@@ -151,7 +152,7 @@ internal sealed class GameFarm : IFarmGame
         }
         catch (Exception ex)
         {
-            ReportOnce("read", ex);
+            ReportOnce(FailureLog.WholeRead, ex);
 
             return new FarmRead.NotReady(Texts.ReadFailed.Pick(GameLanguage.IsChinese()));
         }
@@ -1065,10 +1066,7 @@ internal sealed class GameFarm : IFarmGame
         }
     }
 
-    private void ReportOnce(string operation, Exception ex)
-    {
-        if (_reportedFailures.Add(operation)) _log($"{operation} failed (each kind reported once): {ex}");
-    }
+    private void ReportOnce(string operation, Exception ex) => _failures.ReportOnce(operation, ex);
 
     /// <summary>The loaded game's world, tables, agents and player.</summary>
     private readonly struct Game

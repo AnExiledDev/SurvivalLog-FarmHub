@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.20
+
+- When a game update stops Farm Hub from reading your pots, Mod Manager now shows Farm Hub in red, and the log says why. Before, the mod just showed nothing.
+- Made for Survival Log 1.2.25264.
+
 ## 0.5.19
 
 - Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.

@@ -35,28 +35,28 @@ public class PageScriptTests
 
     private static void ShowTab(PageScript page, string tab) => page.Click($"panelButton('tab','{tab}')");
 
+    private static string PageWord(string key) => Texts.Page.Single(w => w.Key == key).Phrase.En;
+
     private static bool SameAssign(PageCommand command, string presetId, params long[] potIds) =>
         command is PageCommand.Assign assign && assign.PresetId == presetId && assign.PotIds.SequenceEqual(potIds);
-
-    private const string Rows = "panel().querySelectorAll('[data-act]').filter(function (n) { return n.getAttribute('data-act') === 'pick'; })";
 
     [Fact]
     public void The_pots_are_grouped_by_room_and_the_players_floor_is_marked()
     {
         var page = Opened();
-        var marked = page.Text("panel().querySelectorAll('.fh-grp-h').filter(function (n) { return n.textContent.indexOf('your floor') >= 0; }).map(function (n) { return n.textContent; }).join('|')");
+        var marked = page.Text("groupHeaders().filter(function (t) { return t.indexOf('Your floor') >= 0; }).join('|')");
 
-        Assert.Contains("Floor 1 (your floor)", marked);
+        Assert.Contains("Floor 1", marked);
         Assert.DoesNotContain("|", marked);
-        Assert.Equal(4, (int)double.Parse(page.Text(Rows + ".length")));
+        Assert.Equal("4", page.Text("potIds().length"));
     }
 
     [Fact]
     public void A_group_counts_its_pots_with_one_pot_said_as_one()
     {
-        var headers = Opened().Text("panel().querySelectorAll('.fh-grp-h').map(function (n) { return n.textContent; }).join('|')");
+        var headers = Opened().Text("groupHeaders().join('|')");
 
-        Assert.Contains("Floor 1 (your floor) \u00b7 2 pots", headers);
+        Assert.Contains("Floor 1 \u00b7 2 pots", headers);
         Assert.Contains("Floor 2 \u00b7 1 pot", headers);
         Assert.DoesNotContain("1 pots", headers);
     }
@@ -66,10 +66,10 @@ public class PageScriptTests
     {
         var page = Opened();
 
-        page.Click("panel().querySelectorAll('.fh-grp-h')[0].querySelector('[data-act]')");
+        page.Click("panelButtons('editpreset')[0]");
 
-        Assert.True(page.Is("panelButton('tab','presets').classList.contains('fh-on')"));
-        Assert.Equal("p1", page.Text("panel().querySelectorAll('.fh-pcard').filter(function (n) { return n.classList.contains('fh-on'); })[0].getAttribute('data-args')"));
+        Assert.True(page.Is("panelButton('tab','presets').classList.contains('on')"));
+        Assert.Equal("p1", page.Text("panelButtons('preset').filter(function (n) { return n.classList.contains('on'); })[0].getAttribute('data-args')"));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class PageScriptTests
         game.Pots[3] = P(4, floor: -1, state: PotState.Growing, plant: Tomato, ripeIn: 3f);
         page.SetData(FarmView.Ready(game.World, TwoPresets(), Settings));
 
-        Assert.True(page.Is("keptRow === panelButton('pick','4') && keptRow.classList.contains('fh-sel-on') && keptRow.textContent.indexOf('3 h to ripe') >= 0"));
+        Assert.True(page.Is("keptRow === panelButton('pick','4') && keptRow.classList.contains('on') && keptRow.textContent.indexOf('3 h to ripe') >= 0"));
     }
 
     [Fact]
@@ -96,15 +96,15 @@ public class PageScriptTests
 
         page.Click("panelButton('show','needs')");
 
-        Assert.Equal("2", page.Text(Rows + ".map(function (n) { return n.getAttribute('data-args'); }).join(',')"));
+        Assert.Equal("2", page.Text("potIds().join(',')"));
 
         page.Click("panelButton('show','empty')");
 
-        Assert.Equal(2, (int)double.Parse(page.Text(Rows + ".length")));
+        Assert.Equal("1,3", page.Text("potIds().join(',')"));
 
         page.Click("panelButton('show','growing')");
 
-        Assert.Equal("4", page.Text(Rows + ".map(function (n) { return n.getAttribute('data-args'); }).join(',')"));
+        Assert.Equal("4", page.Text("potIds().join(',')"));
     }
 
     [Fact]
@@ -114,21 +114,80 @@ public class PageScriptTests
 
         page.Run("type(field('potsearch'), 'toma')");
 
-        Assert.Equal("4", page.Text(Rows + ".map(function (n) { return n.getAttribute('data-args'); }).join(',')"));
+        Assert.Equal("4", page.Text("potIds().join(',')"));
     }
 
     [Fact]
-    public void Back_returns_from_a_pots_detail_to_what_needs_the_player()
+    public void A_job_on_the_left_lists_only_its_pots_and_pressed_again_lists_them_all()
     {
         var page = Opened();
 
-        page.Click("panelButton('pick','2')");
+        Assert.StartsWith("1Harvest", page.Text("panelButton('show','harvest').textContent"));
 
-        Assert.True(page.Is("!panelButton('tendall')"));
+        page.Click("panelButton('show','harvest')");
 
-        page.Click("panelButton('back')");
+        Assert.Equal("2", page.Text("potIds().join(',')"));
 
-        Assert.True(page.Is("!!panelButton('tendall') && !panelButton('pick','2').classList.contains('fh-sel-on')"));
+        page.Click("panelButton('show','harvest')");
+
+        Assert.Equal("4", page.Text("potIds().length"));
+    }
+
+    [Fact]
+    public void A_job_that_is_done_gives_its_filter_up()
+    {
+        var game = Home();
+        var page = Opened(game);
+
+        page.Click("panelButton('show','harvest')");
+
+        game.Pots[1] = P(2);
+        page.SetData(FarmView.Ready(game.World, TwoPresets(), Settings));
+
+        Assert.False(page.Is("panelButton('show','harvest')"));
+        Assert.Equal("4", page.Text("potIds().length"));
+    }
+
+    [Fact]
+    public void The_ripe_button_lists_the_crops_ready_to_harvest()
+    {
+        var page = Opened();
+
+        page.Click("panelButton('show','ripe')");
+
+        Assert.Equal("2", page.Text("potIds().join(',')"));
+    }
+
+    [Fact]
+    public void Edit_preset_beside_a_picked_pot_opens_the_preset_it_uses()
+    {
+        var page = Opened();
+
+        page.Click("panelButton('pick','1')");
+        page.Click("panelButtons('editpreset').filter(function (n) { return n.textContent === 'Edit preset'; })[0]");
+
+        Assert.Equal("Preset p1", page.Text("field('name').value"));
+    }
+
+    // 70 pots in one room: the first 60 are drawn, and the rest once the list is scrolled to its end.
+    [Fact]
+    public void A_big_farm_draws_its_first_pots_and_the_rest_when_scrolled()
+    {
+        var game = new FakeGame();
+
+        for (var id = 1; id <= 70; id++) game.Pots.Add(P(id));
+
+        var page = new PageScript();
+
+        page.Run("var seen = []; window.IntersectionObserver = function (callback) { seen.push(callback); this.observe = function () {}; this.disconnect = function () {}; this.unobserve = function () {}; }; var IntersectionObserver = window.IntersectionObserver;");
+        page.Catalog(CatalogView.Write(game.World.Catalog));
+        page.Open(FarmView.Ready(game.World, TwoPresets(), Settings));
+
+        Assert.Equal("60", page.Text("potIds().length"));
+
+        page.Run("seen[0]([{ isIntersecting: true }])");
+
+        Assert.Equal("70", page.Text("potIds().length"));
     }
 
     [Fact]
@@ -141,7 +200,7 @@ public class PageScriptTests
 
         page.Click("panelButton('pickat','1')");
 
-        Assert.True(page.Is("panelButton('pick','1').classList.contains('fh-sel-on') && !!panelButton('back')"));
+        Assert.True(page.Is("panelButton('pick','1').classList.contains('on')"));
     }
 
     [Fact]
@@ -153,7 +212,7 @@ public class PageScriptTests
 
         ShowTab(page, "settings");
 
-        Assert.Contains("Tend Garden", page.Text("panel().querySelectorAll('.fh-warnbox')[0].textContent"));
+        Assert.Contains(PageWord("gTwice"), page.Text("shownText(panel())"));
     }
 
     [Fact]
@@ -164,9 +223,9 @@ public class PageScriptTests
         page.Live(true, "Shift+G");
         ShowTab(page, "settings");
 
-        Assert.True(page.Is("panel().querySelectorAll('.fh-warnbox').length === 0"));
-        Assert.Contains("GTend Garden (game)", page.Text("panel().querySelectorAll('.fh-wfoot')[0].textContent"));
-        Assert.Contains("Shift+Gthis window", page.Text("panel().querySelectorAll('.fh-wfoot')[0].textContent"));
+        Assert.DoesNotContain(PageWord("gTwice"), page.Text("shownText(panel())"));
+        Assert.Contains("GTend Garden (game)", page.Text("shownText(panel().querySelector('.fh-foot'))"));
+        Assert.Contains("Shift+Gthis window", page.Text("shownText(panel().querySelector('.fh-foot'))"));
     }
 
     [Fact]
@@ -177,13 +236,13 @@ public class PageScriptTests
         page.Live(true, "");
         ShowTab(page, "settings");
 
-        var footer = page.Text("panel().querySelectorAll('.fh-wfoot')[0].textContent");
+        var footer = page.Text("shownText(panel().querySelector('.fh-foot'))");
 
         Assert.Contains("GTend Garden (game)", footer);
         Assert.DoesNotContain("this window", footer);
         Assert.DoesNotContain("None", footer);
-        Assert.Contains("No key is set", page.Text("panel().textContent"));
-        Assert.True(page.Is("panel().querySelectorAll('.fh-warnbox').length === 0"));
+        Assert.Contains("No key is set", page.Text("shownText(panel())"));
+        Assert.DoesNotContain(PageWord("gTwice"), page.Text("shownText(panel())"));
     }
 
     [Fact]
@@ -303,7 +362,7 @@ public class PageScriptTests
     }
 
     [Fact]
-    public void A_refresh_while_typing_waits_until_the_box_loses_focus()
+    public void A_refresh_while_typing_leaves_what_was_typed()
     {
         var page = Opened();
 
@@ -387,7 +446,7 @@ public class PageScriptTests
 
         ShowTab(page, "robots");
 
-        var notes = page.Text("panel().querySelectorAll('.fh-tnote').map(function (n) { return n.textContent; }).join('|')");
+        var notes = page.Text("tierNotes().join('|')");
 
         Assert.StartsWith("Uses the seeds for this pot size from preset Preset p1: Tomato, Wheat|Preset Preset p1 has no seeds for this pot size", notes);
     }
@@ -404,7 +463,7 @@ public class PageScriptTests
 
         ShowTab(page, "robots");
 
-        Assert.EndsWith("Tomato\u3001Wheat", page.Text("panel().querySelectorAll('.fh-tnote')[0].textContent"));
+        Assert.EndsWith("Tomato\u3001Wheat", page.Text("tierNotes()[0]"));
     }
 
     // Small pots still follow the preset but every seed it lists for them is gone, so the note says they ran out
@@ -427,7 +486,7 @@ public class PageScriptTests
 
         ShowTab(page, "robots");
 
-        var notes = page.Text("panel().querySelectorAll('.fh-tnote').map(function (n) { return n.textContent; }).join('|')");
+        var notes = page.Text("tierNotes().join('|')");
 
         Assert.StartsWith("Preset Preset p1 is out of seeds for this pot size: Tomato, Wheat|You picked this seed, so the robot doesn't use the preset's seeds for this pot size.", notes);
     }
@@ -551,7 +610,7 @@ public class PageScriptTests
 
         page.LoadToolkit();
 
-        Assert.True(page.Is("document.getElementById('fh-style').textContent.indexOf('.fh-win') >= 0"));
+        Assert.True(page.Is("document.getElementById('fh-style').textContent.indexOf('.fh-pot') >= 0"));
     }
 
     [Fact]
@@ -595,7 +654,7 @@ public class PageScriptTests
         Assert.Equal("1", page.Text("handed.length"));
         Assert.Equal("FarmHub", page.Text("handed[0].options.mod"));
         Assert.Equal("fh-root", page.Text("handed[0].el.id"));
-        Assert.True(page.Is("handed[0].options.fit === document.querySelector('.fh-win')"));
+        Assert.True(page.Is("handed[0].options.fit === document.querySelector('.ex-win')"));
     }
 
     /// <summary>With the window closed a result line is the plugin's Toolkit toast, so the page draws no box of its own.</summary>
@@ -622,7 +681,7 @@ public class PageScriptTests
 
         Assert.Equal("2", page.Text("handed.length"));
         Assert.True(page.Is("handed[1].el !== handed[0].el && handed[1].el === document.getElementById('fh-root')"));
-        Assert.True(page.Is("handed[1].options.fit === document.querySelector('.fh-win')"));
+        Assert.True(page.Is("handed[1].options.fit === document.querySelector('.ex-win')"));
     }
 
     /// <summary>The Toolkit's script can load after this one; the window waits in the list it reads when it starts.</summary>
@@ -633,6 +692,6 @@ public class PageScriptTests
 
         Assert.Equal("1", page.Text("window.__exiledUiWait.length"));
         Assert.Equal("fh-root", page.Text("window.__exiledUiWait[0][0].id"));
-        Assert.True(page.Is("window.__exiledUiWait[0][1].fit === document.querySelector('.fh-win')"));
+        Assert.True(page.Is("window.__exiledUiWait[0][1].fit === document.querySelector('.ex-win')"));
     }
 }

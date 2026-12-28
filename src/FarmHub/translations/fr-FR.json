@@ -345,11 +345,6 @@
       "zh": "设置",
       "text": "Paramètres"
     },
-    "FarmHub.Texts.Page.cEmpty": {
-      "en": "{0} empty",
-      "zh": "{0} 个空盆",
-      "text": "Vides : {0}"
-    },
     "FarmHub.Texts.Page.plantAll": {
       "en": "Plant empty ({0})",
       "zh": "种植空盆（{0}）",
@@ -384,11 +379,6 @@
       "en": "Floor {0}",
       "zh": "{0} 楼",
       "text": "Étage {0}"
-    },
-    "FarmHub.Texts.Page.floorHere": {
-      "en": "Floor {0} (your floor)",
-      "zh": "{0} 楼（你所在楼层）",
-      "text": "Étage {0} (votre étage)"
     },
     "FarmHub.Texts.Page.otherRoom": {
       "en": "Elsewhere",
@@ -595,16 +585,6 @@
       "zh": "无",
       "text": "Aucune"
     },
-    "FarmHub.Texts.Page.timing": {
-      "en": "Timing",
-      "zh": "时间",
-      "text": "Délais"
-    },
-    "FarmHub.Texts.Page.state": {
-      "en": "State",
-      "zh": "状态",
-      "text": "État"
-    },
     "FarmHub.Texts.Page.ripeIn": {
       "en": "Ripe in",
       "zh": "成熟还需",
@@ -780,16 +760,6 @@
       "zh": "列在这里的作物优先使用自己的顺序。",
       "text": "Une plante listée ici utilise d'abord son propre ordre."
     },
-    "FarmHub.Texts.Page.colCrop": {
-      "en": "Crop",
-      "zh": "作物",
-      "text": "Plante"
-    },
-    "FarmHub.Texts.Page.colOrder": {
-      "en": "Fertilizer, in order",
-      "zh": "肥料（按顺序）",
-      "text": "Engrais, dans l'ordre"
-    },
     "FarmHub.Texts.Page.colOut": {
       "en": "When none are left",
       "zh": "都用完时",
@@ -890,11 +860,6 @@
       "zh": "「还能种」只计算超过保留数的种子。「充足」表示够每个种植盆种两轮。",
       "text": "Les plantations restantes ne comptent que les graines en plus de celles à garder. « ok » veut dire que vous avez de quoi planter deux fois dans chaque bac."
     },
-    "FarmHub.Texts.Page.nextBySize": {
-      "en": "Next crop for each size",
-      "zh": "各大小的下一种作物",
-      "text": "Prochaine plante par taille"
-    },
     "FarmHub.Texts.Page.nothingLeft": {
       "en": "No seed left",
       "zh": "没有种子了",
@@ -939,11 +904,6 @@
       "en": "Switched off",
       "zh": "已关闭",
       "text": "Éteint"
-    },
-    "FarmHub.Texts.Page.colSeed": {
-      "en": "Seed now",
-      "zh": "当前种子",
-      "text": "Graine actuelle"
     },
     "FarmHub.Texts.Page.noSeed": {
       "en": "No seed",
@@ -1269,6 +1229,26 @@
       "en": "Nothing to tend right now.",
       "zh": "现在没有需要照料的。",
       "text": "Rien à entretenir pour l'instant."
+    },
+    "FarmHub.Texts.Page.findPot": {
+      "en": "Find a pot, room or crop",
+      "zh": "查找种植盆、房间或作物",
+      "text": "Chercher un bac, une pièce ou une plante"
+    },
+    "FarmHub.Texts.Page.here": {
+      "en": "Your floor",
+      "zh": "你所在的楼层",
+      "text": "Votre étage"
+    },
+    "FarmHub.Texts.Page.editPreset": {
+      "en": "Edit preset",
+      "zh": "编辑预设",
+      "text": "Modifier le préréglage"
+    },
+    "FarmHub.Texts.Page.keepsFor": {
+      "en": "Keeps once ripe",
+      "zh": "成熟后可保留",
+      "text": "Se garde une fois mûre"
     },
     "FarmHub.Texts.PageCounts.nPots.One": {
       "en": "{0} pot",

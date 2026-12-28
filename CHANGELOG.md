@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- The window has a new look, the same as Cooking Hub and Crafting Hub. What needs you is on the left, your pots are in the middle grouped by room, and the pot you pick is on the right.
+- Press a job on the left to see only the pots it is about. Press it again to see them all.
+- There is a new Ripe button that shows only the crops ready to harvest.
+- Each room has its own Plant empty and Fertilize buttons.
+- A pot you pick also shows how long its crop takes to grow, how long it keeps once ripe, and an Edit preset button.
+- Needs Exiled's Toolkit 0.51.0 or newer.
+- Made for Survival Log 1.2.25264.
+
 ## 0.5.20
 
 - When a game update stops Farm Hub from reading your pots, Mod Manager now shows Farm Hub in red, and the log says why. Before, the mod just showed nothing.

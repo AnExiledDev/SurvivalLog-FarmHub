@@ -59,6 +59,16 @@ var FakeElement = class {
 
   get firstChild() { return this.children.length ? this.children[0] : null; }
 
+  get lastChild() { return this.children.length ? this.children[this.children.length - 1] : null; }
+
+  get nextSibling() {
+    var siblings = this.parentElement ? this.parentElement.children : [];
+
+    return siblings[siblings.indexOf(this) + 1] || null;
+  }
+
+  get ownerDocument() { return document; }
+
   // In the page while some ancestor is a document's head or body.
   get isConnected() {
     for (var element = this; element; element = element.parentElement) {
@@ -97,6 +107,8 @@ var FakeElement = class {
   getAttribute(name) { return this.hasAttribute(name) ? this.attrs[name] : null; }
 
   setAttribute(name, value) { this.attrs[name] = String(value); }
+
+  removeAttribute(name) { delete this.attrs[name]; }
 
   addEventListener(type, listener) {
     (this.listeners[type] = this.listeners[type] || []).push(listener);
@@ -309,15 +321,42 @@ function panel() {
   return document.getElementById('fh-root');
 }
 
-// The first button in the window for an action, or for an action and its arguments.
+// Whether the player can see the element: nothing it sits in is hidden.
+function isShown(element) {
+  for (var node = element; node; node = node.parentElement) {
+    if (node.style.display === 'none') return false;
+  }
+
+  return true;
+}
+
+// The text of the element that the player can see.
+function shownText(element) {
+  if (element.style.display === 'none') return '';
+
+  return element.text + element.children.map(shownText).join('');
+}
+
+// The first button the player can see in the window for an action, or for an action and its arguments.
 function panelButton(action, args) {
-  return document.querySelectorAll('[data-act]').filter(function (node) {
-    return node.getAttribute('data-act') === action && (args === undefined || node.getAttribute('data-args') === args);
-  })[0];
+  return panelButtons(action).filter(function (node) { return args === undefined || node.getAttribute('data-args') === args; })[0];
 }
 
 function panelButtons(action) {
-  return document.querySelectorAll('[data-act]').filter(function (node) { return node.getAttribute('data-act') === action; });
+  return document.querySelectorAll('[data-act]').filter(function (node) { return node.getAttribute('data-act') === action && isShown(node); });
+}
+
+// The rows of pots on the Pots tab, by pot id.
+function potIds() {
+  return panelButtons('pick').filter(function (node) { return node.classList.contains('fh-pot'); }).map(function (node) { return node.getAttribute('data-args'); });
+}
+
+function groupHeaders() {
+  return panel().querySelectorAll('.fh-grp').map(function (node) { return shownText(node.firstChild); });
+}
+
+function tierNotes() {
+  return panel().querySelectorAll('.fh-tier').map(function (node) { return shownText(node.fhBits.note); });
 }
 
 function field(name) {

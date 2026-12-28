@@ -19,6 +19,10 @@
   var SVG_NS = 'http://www.w3.org/2000/svg';
   // A sprout: a stem with two leaves over a pot.
   var SPROUT_PATH = 'M11 21v-7.2C8.4 13.6 6 11.4 6 8c2.9 0 5 1.6 5 4.4V12h2v.4C13 9.6 15.1 8 18 8c0 3.4-2.4 5.6-5 5.8V21h-2zM6 18h12l-1 4H7l-1-4z';
+  // The mod's name in Exiled's Toolkit's UI Size.
+  var UI_SIZE_NAME = 'FarmHub';
+  // How many pots are drawn at first, and how many more each time the list is scrolled to its end.
+  var POT_STEP = 60;
   // The game's Tend Garden key, which Farm Hub leaves alone.
   var GAME_TEND_KEY = 'G';
   var TABS = ['pots', 'presets', 'robots', 'settings'];
@@ -26,15 +30,18 @@
   var STATE_WORD = { empty: 'stEmpty', growing: 'stGrowing', ripe: 'stRipe', withered: 'stWithered', poor: 'stPoor' };
   var PROBLEM_WORD = { pests: 'pPests', weeds: 'pWeeds', dry: 'pDry', dark: 'pDark', bright: 'pBright', cold: 'pCold', feed: 'pFeed' };
   var CHORE_WORD = { harvest: 'tHarvest', clear: 'tClear', uproot: 'tUproot', pests: 'tPests', weeds: 'tWeeds', water: 'tWater', changeWater: 'tChangeWater' };
+  // The problem each chore takes care of.
+  var CHORE_FIXES = { pests: 'pests', weeds: 'weeds', water: 'dry' };
   var FROM_WORD = { pot: 'fromPot', room: 'fromRoom', floor: 'fromFloor', all: 'fromAll' };
   var SIZE_WORD = { 1: 'szSmall', 2: 'szMedium', 4: 'szLarge' };
   var SIZE_SHORT = { 1: 'szS', 2: 'szM', 4: 'szL' };
-  var SHOWS = [['needs', 'fNeeds'], ['empty', 'fEmpty'], ['growing', 'fGrowing'], ['all', 'fAll']];
+  var SHOWS = [['needs', 'fNeeds'], ['empty', 'fEmpty'], ['growing', 'fGrowing'], ['ripe', 'stRipe'], ['all', 'fAll']];
+  // The jobs on the left of the Pots tab. Each one also filters the pots: [filter, words, colour of its count].
+  var TODOS = [['harvest', 'tHarvest', 'ex-good'], ['care', 'todoCare', 'ex-warn'], ['spot', 'todoSpot', 'ex-warn'], ['plant', 'todoPlant', ''], ['fert', 'fertilize', '']];
   var ROT_WARNS = [6, 12, 24, 48];
 
   var LOCAL = {
-    tab: pickTab, pick: pickPot, pickat: pickAt, back: unpick,
-    show: function (v) { state.show = v; render(); },
+    tab: pickTab, pick: pickPot, pickat: gotoPot, show: toggleShow,
     editpreset: function (id) { state.tab = 'presets'; pickPreset(id); },
     preset: pickPreset, newpreset: newPreset,
     seedup: function (a) { moveSeed(a, -1); }, seeddown: function (a) { moveSeed(a, 1); }, seeddel: removeSeed,
@@ -48,7 +55,7 @@
     fertilizeon: function () { editDraft(function (d) { d.fertilize = !d.fertilize; }); },
     autoreplant: function () { editDraft(function (d) { d.autoReplant = !d.autoReplant; }); },
     use: toggleUse, tieredit: editTier, tierseed: function (v) { pickTierPart('seed', +v); }, tierfert: function (v) { pickTierPart('fert', +v); },
-    tierdone: function () { state.tierEdit = null; render(); }
+    tierdone: function () { state.tierEdit = null; render(); }, savepreset: savePreset, settier: setTier
   };
 
   var CONFIRMED = { deletepreset: true };
@@ -59,7 +66,6 @@
     tabPresets: 'Planting presets',
     tabRobots: 'Robots',
     tabSettings: 'Settings',
-    cEmpty: '{0} empty',
     plantAll: 'Plant empty ({0})',
     fertAll: 'Fertilize ({0})',
     tendAll: 'Tend all ({0})',
@@ -74,7 +80,6 @@
     fEmpty: 'Empty',
     noMatch: 'No pot matches these filters.',
     floor: 'Floor {0}',
-    floorHere: 'Floor {0} (your floor)',
     otherRoom: 'Elsewhere',
     'nPots.one': '{0} pot',
     nPots: '{0} pots',
@@ -119,8 +124,6 @@
     faster: 'Grows {0}% faster',
     bonus: 'Bonus',
     none: 'None',
-    timing: 'Timing',
-    state: 'State',
     ripeIn: 'Ripe in',
     rotIn: 'Rots in',
     grown: 'Grown',
@@ -160,8 +163,6 @@
     owned: '{0} owned',
     perCrop: 'Fertilizer per crop',
     perCropNote: 'A crop listed here uses its own order first.',
-    colCrop: 'Crop',
-    colOrder: 'Fertilizer, in order',
     colOut: 'When none are left',
     colTime: 'Grow time',
     woPreset: 'Preset order',
@@ -184,7 +185,6 @@
     low: 'Low',
     out: 'Out',
     planNote: 'Plantings left counts only the seeds above the keep counts. Enough means you can plant every pot twice.',
-    nextBySize: 'Next crop for each size',
     nothingLeft: 'No seed left',
     seedOut: '{0}: not enough seeds, so it is skipped.',
     noPotsUse: 'No pot uses this preset yet.',
@@ -194,8 +194,6 @@
     battery: 'Battery {0}%',
     working: 'Working',
     robotOff: 'Switched off',
-    colSize: 'Size',
-    colSeed: 'Seed now',
     noSeed: 'No seed',
     sizeSeeds: 'Seeds by pot size',
     sizeSeedsNote: 'The robot plants the seeds listed for this pot size in the preset for its floor, in that order, with the preset\'s fertilizer.',
@@ -234,7 +232,6 @@
     readyPill: 'Ripens',
     rotsPill: 'Rots',
     tendNote: 'Harvests, clears, weeds and waters like the game\'s Tend Garden, then plants and fertilizes from your presets.',
-    backNeeds: 'Needs you',
     thisPot: 'This pot',
     afterHarvest: 'After harvest',
     szS: 'S',
@@ -244,6 +241,10 @@
     warnHead: 'Warnings',
     otherHead: 'Other',
     gTwice: 'G opens this window and also runs the game\'s Tend Garden. Set PanelKeyShift to true to open it with Shift+G instead.',
+    findPot: 'Find a pot, room or crop',
+    here: 'Your floor',
+    editPreset: 'Edit preset',
+    keepsFor: 'Keeps once ripe',
     tip: 'Your pots: ripe crops, problems and planting',
     fromPresets: 'from presets',
     hNextTend: 'Next Tend:',
@@ -275,13 +276,12 @@
   };
 
   var state = {
-    data: { ready: false, note: '' }, isOpen: false, isLive: false, key: '', badge: 0, tab: 'pots', sel: '', show: 'all', potSearch: '',
+    data: { ready: false, note: '' }, isOpen: false, isLive: false, key: '', badge: 0, tab: 'pots', sel: '', show: 'all', potSearch: '', potRows: POT_STEP,
     presetId: '', draft: null, draftOf: '', pendingNewFrom: null, addCap: 0, addSearch: '', isCropPicking: false, cropSearch: '',
-    tierEdit: null, armed: '', isTyping: false, isStale: false
+    tierEdit: null, armed: '', typing: null
   };
   var cat = { kinds: {}, crops: {}, seeds: {}, ferts: {}, seedList: [], fertList: [], cropList: [], caps: [] };
   var ui = null;
-  var shownShape = '';
   var isBusy = false;
   var busyTimer = 0;
   var hasReportedHudPlaced = false;
@@ -289,8 +289,6 @@
   var catSeq = 0;
   var wordsSeq = 0;
   var seenWords = null;
-  // The window's pot rows by pot id, reused while the pot looks the same: { key, node, live }.
-  var rowCache = {};
 
   function words() {
     return window.__slfarmhubWords || ENGLISH;
@@ -321,16 +319,6 @@
     return wordsSeq;
   }
 
-  // A count with its number picked out, as in "5 need you": the number is bold and coloured, the rest is plain.
-  function sayCount(key, count, colorClass) {
-    var parts = window.ExiledText.countNamedLine(words(), key, count).split('{0}');
-    var node = el('span');
-
-    put(node, text(parts[0]), el('b', colorClass, window.ExiledText.number(count)), text(parts.slice(1).join('{0}')));
-
-    return node;
-  }
-
   // Through the Toolkit's bridge. Nothing goes before its page API is there; the page says it is ready once it is.
   function send(message) {
     if (etk) etk.send(PREFIX, message);
@@ -352,17 +340,15 @@
     clearTimeout(busyTimer);
   }
 
-  function el(tag, className, content) {
-    var node = document.createElement(tag);
+  // ---------- pieces ----------
 
-    if (className) node.className = className;
-    if (content != null) node.textContent = content;
-
-    return node;
+  // The shared look, which the plugin sends ahead of this script.
+  function look() {
+    return window.ExiledLook;
   }
 
-  function text(content) {
-    return content ? document.createTextNode(content) : null;
+  function el(tag, className, content) {
+    return look().el(document, tag, className, content);
   }
 
   function put(parent) {
@@ -373,240 +359,315 @@
     return parent;
   }
 
-  function setClass(node, name, isOn) {
-    var names = String(node.className || '').split(' ').filter(function (n) { return n !== '' && n !== name; });
+  function write(node, content) {
+    look().text(node, content);
 
-    if (isOn) names.push(name);
+    return node;
+  }
 
-    node.className = names.join(' ');
+  // Words that stay the same until the game's language changes. drawWords writes them.
+  function word(node, key) {
+    ui.words.push([node, key]);
+
+    return node;
+  }
+
+  function drawWords() {
+    ui.words.forEach(function (pair) {
+      if (pair[0].tagName === 'INPUT') look().attr(pair[0], 'placeholder', say(pair[1]));
+      else write(pair[0], say(pair[1]));
+    });
   }
 
   function act(node, action, args) {
-    node.setAttribute('data-act', action);
-
-    if (args != null) node.setAttribute('data-args', String(args));
-
-    return node;
-  }
-
-  function button(content, action, args, isEnabled, extraClass) {
-    return plainButton('fh-btn' + (extraClass ? ' ' + extraClass : ''), content, action, args, isEnabled);
-  }
-
-  // A button without the panel button look: the small arrows, crosses and steppers.
-  function plainButton(className, content, action, args, isEnabled) {
-    var node = act(el('button', className, content), action, args);
-
-    if (isEnabled === false) node.disabled = true;
+    look().attr(node, 'data-act', action);
+    look().attr(node, 'data-args', args);
 
     return node;
   }
 
-  function chip(content, action, args, isOn, count, iconItem) {
-    var node = act(el('button', 'fh-chip' + (isOn ? ' fh-on' : '') + (iconItem ? ' fh-ic' : '')), action, args);
-
-    put(node, iconItem ? icon(iconItem, 'fh-i18') : null, content ? el('span', '', content) : null, count != null ? el('span', 'fh-n', String(count)) : null);
+  // A button that comes and goes. While hidden it has no action either.
+  function offer(node, isShown, action, args, isOn) {
+    look().show(node, isShown);
+    look().off(node, isOn === false);
+    act(node, isShown ? action : null, isShown ? args : null);
 
     return node;
   }
 
-  // A row of choices where one is on, like the game's tab strips; a choice may carry a count.
-  function segment(choices, current, action) {
-    var seg = el('div', 'fh-seg');
+  function textBox(field, key) {
+    var input = el('input');
 
-    choices.forEach(function (c) {
-      seg.appendChild(put(act(el('button', 'fh-sg' + (c[0] === current ? ' fh-on' : ''), c[1]), action, c[0]), c[2] != null ? el('span', 'fh-n', String(c[2])) : null));
+    input.setAttribute('data-field', field);
+
+    return word(input, key);
+  }
+
+  // The box the player is typing in keeps what they typed.
+  function fill(input, value) {
+    if (state.typing !== input && input.value !== value) input.value = value;
+  }
+
+  function heading(key) {
+    var node = el('div', 'ex-h');
+
+    node.fhCount = el('em');
+
+    return put(node, word(el('span'), key), node.fhCount);
+  }
+
+  // An icon in a box of a fixed size. Without a picture, or with a broken one, the box shows the name's first letter.
+  function pic(size) {
+    var node = el('span', 'fh-pic ' + size);
+
+    node.fhSize = size;
+    node.fhImg = node.appendChild(el('img'));
+
+    return node;
+  }
+
+  function drawPic(node, item) {
+    var src = item && item.icon || '';
+    var letter = item ? String(item.name || '?').charAt(0).toUpperCase() : '';
+
+    if (node.fhSrc === src && node.fhLetter === letter) return node;
+
+    node.fhSrc = src;
+    node.fhLetter = letter;
+    look().cls(node, 'fh-pic ' + node.fhSize + (src ? '' : ' none'));
+    look().attr(node, 'data-letter', letter);
+    look().img(node.fhImg, src);
+
+    return node;
+  }
+
+  function onBrokenPicture(e) {
+    var box = e.target && e.target.tagName === 'IMG' && e.target.parentNode;
+
+    if (box && box.fhSize) look().cls(box, 'fh-pic ' + box.fhSize + ' none');
+  }
+
+  // A row of small icons.
+  function drawPics(parent, items, size) {
+    look().list(parent, items, idOf, function () { return pic(size); }, drawPic);
+  }
+
+  // Buttons where one or more can be on: {args, label, count, isOn, item}.
+  function drawChoices(parent, action, choices, isEnabled) {
+    look().list(parent, choices, function (c) { return c.args; }, function (c) {
+      var node = el('button', 'ex-chip');
+
+      node.fhPic = c.item ? node.appendChild(pic('p18')) : null;
+      node.fhSay = node.appendChild(el('span'));
+      node.fhCount = c.count != null ? node.appendChild(el('b')) : null;
+
+      return node;
+    }, function (node, c) {
+      look().cls(node, 'ex-chip' + (c.isOn ? ' on' : ''));
+      look().off(node, isEnabled === false);
+      act(node, action, c.args);
+      write(node.fhSay, c.label);
+
+      if (node.fhPic) drawPic(node.fhPic, c.item);
+      if (node.fhCount) write(node.fhCount, c.count);
     });
-
-    return seg;
   }
 
-  function switchButton(isOn, action, args) {
-    return act(el('button', 'fh-tog' + (isOn ? ' fh-on' : '')), action, args);
+  function drawPill(node, content, tone) {
+    look().show(node, !!content);
+    look().cls(node, 'ex-pill' + (tone ? ' ' + tone : ''));
+    write(node, content);
   }
 
-  function badge(content, colorClass) {
-    return el('span', 'fh-pill' + (colorClass ? ' ' + colorClass : ''), content);
+  // Several pills in a row: [words, tone].
+  function drawPills(parent, pills) {
+    look().show(parent, pills.length > 0);
+    look().list(parent, pills, function (p) { return p[0]; }, function () { return el('span'); }, function (node, p) { drawPill(node, p[0], p[1]); });
   }
 
-  function section(title, right) {
-    var head = el('div', 'fh-sect', title);
-
-    if (right) head.appendChild(right);
-
-    return head;
+  function drawSwitch(node, isOn) {
+    look().cls(node, 'ex-sw' + (isOn ? ' on' : ''));
   }
 
-  function setRow(label, note, control) {
-    return put(el('div', 'fh-setrow'), put(el('div', 'fh-lbl'), el('b', '', label), note ? el('small', '', note) : null), control);
+  // A name on the left and its value on the right. It is hidden while it has no value.
+  function valueRow(key) {
+    var row = el('div', 'fh-kv');
+
+    row.fhPic = pic('p22');
+    row.fhSay = el('b');
+
+    return put(row, word(el('span'), key), row.fhPic, row.fhSay);
+  }
+
+  function drawValue(row, content, item, tone) {
+    look().show(row, content !== '');
+    look().show(row.fhPic, !!item);
+
+    if (item) drawPic(row.fhPic, item);
+
+    write(row.fhSay, content);
+    look().cls(row.fhSay, tone || '');
+  }
+
+  // One line of the Settings tab and of a preset's rules.
+  function settingRow(key, note, control) {
+    return put(el('div', 'fh-setrow'), put(el('div', 'fh-lbl'), word(el('b'), key), note ? word(el('small'), note) : null), control);
+  }
+
+  // Puts one node in a place that shows one at a time. The others stay built, out of the page.
+  function swap(place, node) {
+    if (node.parentNode === place) return;
+
+    place.textContent = '';
+    place.appendChild(node);
+  }
+
+  function svg(path) {
+    var node = document.createElementNS(SVG_NS, 'svg');
+    var shape = document.createElementNS(SVG_NS, 'path');
+
+    node.setAttribute('viewBox', '0 0 24 24');
+    shape.setAttribute('d', path);
+    shape.setAttribute('fill', 'currentColor');
+    node.appendChild(shape);
+
+    return node;
+  }
+
+  function idOf(thing) {
+    return thing.id;
   }
 
   var CSS = [
-    '#fh-root{--ac:#FFC83A;--tx:#f0e8d8;--t2:#cbbfa8;--t3:#a89a82;--t4:#7a6e5a;--ln:rgba(220,188,120,.20);--ls:rgba(220,188,120,.11);--cf:rgba(70,58,44,.55);--cd:rgba(84,70,52,.45);--gr:#8cc56a;--rd:#e57373;--or:#ffa726;--glow:0 0 0 1px rgba(255,200,58,.55),0 0 14px rgba(255,200,58,.22);position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;color:var(--tx);user-select:none;font-size:14px}',
-    '#fh-root *{box-sizing:border-box}',
-    '#fh-root button{font:inherit}',
-    '.fh-win{position:relative;width:min(1580px,96vw);height:min(920px,92vh);display:flex;flex-direction:column;padding:22px 26px 14px;border:1px solid rgba(220,188,120,.28);border-radius:4px;background:radial-gradient(ellipse at 15% 0%,rgba(150,100,40,.30),transparent 55%),linear-gradient(180deg,#3a3129 0%,#2b241d 55%,#241e18 100%);box-shadow:0 18px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,220,150,.08)}',
-    '.fh-win::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.75}',
-    '.fh-whd{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--ln)}',
-    '.fh-logo{width:46px;height:46px;flex:none;border-radius:4px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffd25a,#e8a91c);color:#2a1f10;box-shadow:0 2px 8px rgba(0,0,0,.4)}',
-    '.fh-logo svg{width:28px;height:28px;fill:currentColor}',
-    '.fh-ttl{font-size:26px;letter-spacing:6px;text-transform:uppercase;color:#fff;font-weight:700;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.5)}',
-    '.fh-ttl small{display:block;font-size:14px;letter-spacing:0;text-transform:none;color:var(--t3);font-weight:400;margin-top:4px;text-shadow:none}.fh-ttl small b{color:var(--ac)}',
-    '.fh-tabs{margin-left:auto;display:flex;gap:6px}',
-    '.fh-tab{position:relative;padding:8px 20px;border:1px solid var(--ln);border-radius:3px;background:rgba(0,0,0,.18);color:var(--t2);font-size:15px;cursor:pointer;white-space:nowrap}',
-    '.fh-tab:hover{color:#fff;border-color:rgba(255,200,58,.45)}.fh-tab.fh-on{color:var(--ac);border-color:var(--ac);background:rgba(255,200,58,.13);box-shadow:var(--glow);font-weight:700}',
-    '.fh-tab .fh-n{position:absolute;top:-9px;right:-9px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d84a3a;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}',
-    '.fh-x{width:36px;height:36px;flex:none;padding:0;border:1px solid var(--ln);border-radius:3px;background:rgba(0,0,0,.18);color:var(--t3);font-size:20px;line-height:32px;cursor:pointer}.fh-x:hover{color:#fff;border-color:var(--ac)}',
-    '.fh-wbody{flex:1;min-height:0;display:flex;gap:18px;padding-top:14px}',
-    '.fh-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}',
-    '.fh-side{width:430px;flex:none;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--ls);border-radius:3px;background:rgba(0,0,0,.18)}',
-    '.fh-side>.fh-scroll{flex:1}',
-    '.fh-c330{width:330px;flex:none;min-height:0;display:flex;flex-direction:column;gap:10px}.fh-c330>.fh-scroll{flex:1}',
-    '.fh-scroll{min-height:0;overflow-y:auto;padding-right:6px}',
-    '.fh-scroll::-webkit-scrollbar{width:6px}.fh-scroll::-webkit-scrollbar-thumb{background:rgba(255,200,58,.35);border-radius:3px}',
-    '.fh-ed{flex:1;min-width:0}',
-    '.fh-wfoot{display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ln);color:var(--t3);font-size:14px}',
-    '.fh-status{flex:1;min-width:0;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.fh-kbd{display:inline-block;font-family:Consolas,monospace;font-size:13px;color:var(--tx);border:1px solid var(--ln);border-bottom-width:2px;border-radius:3px;padding:0 6px;margin-right:6px;background:rgba(0,0,0,.25)}',
-    '.fh-sect{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ac);margin:6px 0 8px}',
-    '.fh-sect::before{content:"";width:4px;height:16px;background:var(--ac);flex:none;border-radius:1px}',
-    '.fh-sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent);order:1}',
-    '.fh-sect .fh-r{order:2;letter-spacing:0;text-transform:none;font-weight:400;font-size:13px;color:var(--t3)}',
-    '.fh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border:1px solid var(--ln);border-radius:3px;background:linear-gradient(180deg,rgba(92,78,60,.9),rgba(66,55,42,.92));color:var(--tx);font-size:14px;cursor:pointer;white-space:nowrap}',
-    '.fh-btn:hover:not(:disabled){border-color:var(--ac);color:#fff}.fh-btn:disabled{opacity:.4;cursor:default}',
-    '.fh-btn.fh-sm{padding:4px 10px;font-size:13px}',
-    '.fh-btn.fh-q{background:rgba(255,200,58,.08);border-color:rgba(255,200,58,.6);color:var(--ac)}',
-    '.fh-btn.fh-gold{background:linear-gradient(180deg,#ffd25a,#e8a91c);border-color:#ffd25a;color:#2a1f10;font-weight:700}.fh-btn.fh-gold:hover:not(:disabled){color:#000;box-shadow:var(--glow)}',
-    '.fh-btn.fh-big{width:100%;padding:13px;font-size:18px}',
-    '.fh-btn.fh-ghost{background:none;border-color:transparent;color:var(--t3);padding-left:0}.fh-btn.fh-ghost:hover:not(:disabled){color:var(--ac);border-color:transparent}',
-    '.fh-btn.fh-danger:hover:not(:disabled),.fh-btn.fh-armed{border-color:var(--rd);color:var(--rd)}',
-    '.fh-seg{display:inline-flex;border:1px solid var(--ln);border-radius:3px;overflow:hidden;flex:none}',
-    '.fh-sg{padding:6px 14px;border:none;border-right:1px solid var(--ls);background:rgba(0,0,0,.18);color:var(--t2);font-size:14px;cursor:pointer;white-space:nowrap}.fh-sg:last-child{border-right:none}.fh-sg:hover{color:#fff}',
-    '.fh-sg.fh-on{background:var(--ac);color:#2a1f10;font-weight:700}.fh-sg .fh-n{margin-left:6px;opacity:.7}',
-    '.fh-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}',
-    '.fh-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:3px;background:rgba(0,0,0,.2);border:1px solid var(--ln);color:var(--t2);font-size:13px;cursor:pointer;white-space:nowrap}',
-    '.fh-chip.fh-ic{padding-left:4px}.fh-chip:hover:not(:disabled){border-color:rgba(255,200,58,.6);color:#fff}.fh-chip:disabled{opacity:.4;cursor:default}',
-    '.fh-chip.fh-on{border-color:var(--ac);color:var(--ac);background:rgba(255,200,58,.12)}.fh-chip .fh-n{color:var(--ac);font-weight:600}',
-    '.fh-chip.fh-add{border-style:dashed;color:var(--t3);background:none}',
-    '.fh-inp{font:inherit;font-size:14px;color:#fff;background:rgba(0,0,0,.35);border:1px solid var(--ln);border-radius:3px;padding:6px 10px;user-select:text}',
-    '.fh-inp:focus{outline:none;border-color:var(--ac)}.fh-inp.fh-small{font-size:13px;padding:4px 8px;width:100%}.fh-inp.fh-name{font-size:17px;font-weight:700;width:320px}',
-    '.fh-tog{width:40px;height:22px;padding:0;border-radius:11px;background:rgba(0,0,0,.35);border:1px solid var(--ln);position:relative;flex:none;cursor:pointer}',
-    '.fh-tog::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--t4);transition:left .15s}',
-    '.fh-tog.fh-on{background:rgba(255,200,58,.3);border-color:var(--ac)}.fh-tog.fh-on::after{left:21px;background:var(--ac)}',
-    '.fh-stepper{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:3px;overflow:hidden;font-size:13px;flex:none}',
-    '.fh-stp{padding:1px 8px;color:var(--t3);background:rgba(0,0,0,.2);border:none;cursor:pointer}.fh-stp:hover:not(:disabled){color:var(--ac)}.fh-stp:disabled{opacity:.3;cursor:default}',
-    '.fh-stepper b{padding:1px 6px;color:var(--ac);font-weight:700;min-width:28px;text-align:center}',
-    '.fh-ib{width:20px;height:20px;padding:0;border-radius:3px;border:1px solid var(--ls);background:rgba(0,0,0,.2);color:var(--t3);font-size:11px;line-height:18px;text-align:center;cursor:pointer}',
-    '.fh-ib:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}.fh-ib:disabled{opacity:.2;cursor:default}.fh-ib.fh-del:hover{border-color:var(--rd);color:var(--rd)}',
-    '.fh-pill{display:inline-block;flex:none;padding:2px 9px;border-radius:10px;font-size:12px;white-space:nowrap;background:rgba(255,255,255,.08);color:var(--t2);font-weight:400}',
-    '.fh-p-ready{background:var(--ac);color:#2a1f10;font-weight:700}.fh-p-urgent{background:rgba(229,115,115,.22);color:var(--rd)}.fh-p-warn{background:rgba(255,167,38,.18);color:var(--or)}',
-    '.fh-p-good{background:rgba(140,197,106,.18);color:var(--gr)}.fh-p-dim{background:rgba(255,255,255,.05);color:var(--t4)}',
-    '.fh-bar{display:inline-block;width:150px;height:6px;border-radius:3px;background:rgba(0,0,0,.4);overflow:hidden;flex:none}.fh-bar i{display:block;height:100%;background:var(--gr)}',
-    '.fh-bar.fh-gold i{background:var(--ac)}.fh-bar.fh-red i{background:var(--rd)}.fh-bar.fh-wide{width:100%;height:8px}',
-    '.fh-tool{display:flex;align-items:center;gap:10px}.fh-tool .fh-inp{margin-left:auto;width:280px}',
-    '.fh-grp{margin-bottom:14px}',
-    '.fh-grp-h{display:flex;align-items:center;gap:10px;margin:0 2px 6px;font-size:13px;color:var(--t3)}.fh-grp-h b{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#fff}.fh-grp-h .fh-r{margin-left:auto}',
-    '.fh-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
-    '.fh-row{position:relative;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:3px;background:var(--cf);border:1px solid transparent;cursor:pointer;min-height:62px}',
-    '.fh-row:hover{background:rgba(92,76,56,.7)}.fh-row.fh-sel-on{border-color:var(--ac);box-shadow:var(--glow)}',
-    '.fh-row.fh-e-gold::before,.fh-row.fh-e-red::before,.fh-row.fh-e-or::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--ac)}',
-    '.fh-row.fh-e-red::before{background:var(--rd)}.fh-row.fh-e-or::before{background:var(--or)}',
-    '.fh-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}',
-    '.fh-nm{font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fh-nm small{font-size:12px;color:var(--t3);margin-left:8px}',
-    '.fh-row.fh-blank .fh-nm{font-style:italic;color:var(--t2)}',
-    '.fh-meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden}',
-    '.fh-end{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}',
-    '.fh-wh{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.fh-todo{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:3px;background:var(--cf);margin-bottom:6px;cursor:pointer}.fh-todo:hover{background:rgba(92,76,56,.7)}',
-    '.fh-todo .fh-t{flex:1;min-width:0;font-size:15px;color:#fff}.fh-todo .fh-t small{display:block;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.fh-cnt{font-size:20px;font-weight:700;color:var(--ac);min-width:32px;text-align:right}.fh-cnt.fh-red{color:var(--rd)}.fh-cnt.fh-dim{color:var(--t4)}',
-    '.fh-fc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--ls);font-size:13px;cursor:pointer}.fh-fc:hover{background:rgba(255,255,255,.03)}',
-    '.fh-tm{font-family:Consolas,monospace;color:var(--t2)}.fh-fc .fh-wh{font-size:12px}',
-    '.fh-cta{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--ls)}.fh-cap{font-size:13px;color:var(--t3);text-align:center}',
-    '.fh-subacts{display:flex;gap:8px}.fh-subacts .fh-btn{flex:1}',
-    '.fh-det-hd{display:flex;align-items:center;gap:14px;margin:4px 0 12px}.fh-det-hd .fh-nm{font-size:22px;font-weight:700}',
-    '.fh-tl{margin-bottom:12px}.fh-tl-lab{display:flex;justify-content:space-between;font-size:12px;color:var(--t3);margin-top:4px}',
-    '.fh-kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 12px;font-size:14px;margin-bottom:12px}.fh-kv .fh-k{color:var(--t3)}.fh-kv b{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}',
-    '.fh-nrow{display:flex;align-items:center;gap:10px;font-size:13px;padding:5px 8px;border-radius:3px}',
-    '.fh-nrow.fh-next{background:rgba(140,197,106,.13)}.fh-nrow.fh-out{opacity:.45}.fh-ordn{width:16px;text-align:center;color:var(--t4);font-size:12px}',
-    '.fh-pcard{padding:10px 12px;border-radius:3px;background:var(--cf);border:1px solid transparent;margin-bottom:6px;cursor:pointer}.fh-pcard:hover{background:rgba(92,76,56,.7)}',
-    '.fh-pcard.fh-on{border-color:var(--ac);box-shadow:var(--glow)}.fh-pcard .fh-nm{font-size:16px;font-weight:700}',
-    '.fh-ics{display:flex;gap:3px;margin-top:6px}',
-    '.fh-hint{font-size:12px;color:var(--t3);line-height:1.45;padding:2px}',
-    '.fh-edhd{display:flex;align-items:center;gap:10px;margin-bottom:10px}',
-    '.fh-cols3{display:grid;gap:10px;margin-bottom:10px}',
-    '.fh-colh{display:flex;font-size:13px;font-weight:700;color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}',
-    '.fh-fb{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px;border-radius:3px;background:rgba(0,0,0,.18);border:1px solid var(--ls)}',
-    '.fh-it{display:grid;grid-template-columns:18px 24px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 7px;border-radius:3px;background:var(--cf);border-left:2px solid transparent}',
-    '.fh-it.fh-short{border-left-color:var(--rd)}.fh-it.fh-go{border-left-color:var(--gr)}.fh-it.fh-out{opacity:.55}',
-    '.fh-o{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,200,58,.18);color:var(--ac);font-weight:700;font-size:11px}.fh-go .fh-o{background:rgba(140,197,106,.3);color:var(--gr)}',
-    '.fh-sinfo{min-width:0}.fh-sinfo b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.fh-sinfo small{display:block;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.fh-sctl{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fh-moves{display:flex;gap:3px}',
-    '.fh-picker{display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:3px;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,58,.4)}',
-    '.fh-plist{display:flex;flex-direction:column;gap:2px}',
-    '.fh-prow{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px;border-radius:3px;cursor:pointer}.fh-prow:hover{background:rgba(255,200,58,.12)}',
-    '.fh-chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}',
-    '.fh-link{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:3px;background:var(--cf);border:1px solid var(--ls);font-size:13px}',
-    '.fh-link.fh-out .fh-lname{text-decoration:line-through;color:var(--t4)}.fh-arrow{color:var(--t4)}',
-    '.fh-ctable{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}',
-    '.fh-crow{display:grid;grid-template-columns:150px minmax(0,1fr) 180px 100px 22px;gap:10px;align-items:center;padding:7px 10px;border-radius:3px;background:var(--cf);font-size:13px}',
-    '.fh-crow.fh-chead{background:none;padding:2px 10px;color:var(--t4);font-size:11px;letter-spacing:1px;text-transform:uppercase}',
-    '.fh-crow .fh-chips{margin:0}.fh-cname{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}',
-    '.fh-setrow{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:3px;background:var(--cf);margin-bottom:6px}',
-    '.fh-lbl{flex:1;min-width:0}.fh-lbl b{display:block;font-size:14px;font-weight:600;color:#fff}.fh-lbl small{display:block;font-size:12px;color:var(--t3);margin-top:2px}',
-    '.fh-warnbox{padding:10px 14px;border-radius:3px;border:1px solid rgba(255,167,38,.55);background:rgba(255,167,38,.10);color:#ffcc80;font-size:14px;margin-bottom:8px;line-height:1.5}',
-    '.fh-prow2{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:3px;background:var(--cf);font-size:13px;margin-bottom:4px}',
-    '.fh-trow{display:grid;gap:6px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--ls);font-size:13px}',
-    '.fh-trow.fh-thead{color:var(--t4);font-size:12px;white-space:nowrap}.fh-trow .fh-tc{text-align:right;font-variant-numeric:tabular-nums}',
-    '.fh-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(600px,1fr));gap:12px;align-items:start}',
-    '.fh-rcard{padding:12px 14px;border-radius:3px;background:var(--cd);border:1px solid var(--ls)}',
-    '.fh-rcard .fh-hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}.fh-rcard .fh-hd .fh-nm{font-size:18px;font-weight:700}',
-    '.fh-tier{display:grid;grid-template-columns:110px minmax(0,1.2fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 10px;border-radius:3px;background:rgba(0,0,0,.18);margin-bottom:4px;font-size:13px}',
-    '.fh-tier.fh-thead{background:none;color:var(--t4);font-size:12px;padding:2px 10px}',
-    '.fh-tcell{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}',
-    '.fh-tedit{padding:10px 12px;margin-bottom:6px;border-radius:3px;border:1px solid rgba(255,200,58,.5);background:rgba(255,200,58,.05);display:flex;flex-direction:column;gap:6px}',
-    '.fh-tedit-fert{display:flex;flex-direction:column;gap:6px}',
-    '.fh-tnote{padding:0 10px 6px;margin-top:-2px;color:var(--t3);font-size:12px}',
-    '.fh-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-    '.fh-icon{flex:none;display:flex;align-items:center;justify-content:center;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden;color:var(--t2);font-weight:600}',
-    '.fh-icon img{width:100%;height:100%;object-fit:contain}',
-    '.fh-i56{width:64px;height:64px;font-size:22px}.fh-i40{width:42px;height:42px;font-size:15px}.fh-i30{width:30px;height:30px;font-size:12px}.fh-i22{width:22px;height:22px;font-size:11px}.fh-i18{width:18px;height:18px;font-size:10px}',
-    '.fh-none{padding:24px;color:var(--t3);font-size:14px;text-align:center}',
-    '.fh-note{font-size:12px;color:var(--t3);padding:4px 2px 8px}',
-    '.fh-banner{padding:8px 12px;margin-top:6px;border-radius:3px;border:1px solid rgba(255,167,38,.55);background:rgba(255,167,38,.10);color:#ffcc80;font-size:13px}',
-    '.fh-lockmsg{padding:12px 16px;border-radius:3px;border:1px solid rgba(255,200,58,.6);background:rgba(255,200,58,.10);color:var(--ac);font-size:15px}',
-    '.fh-grow{flex:1;min-width:0}.fh-dim{color:var(--t3);font-size:12px}.fh-red{color:var(--rd)}.fh-green{color:var(--gr)}.fh-or{color:var(--or)}'
+    '#fh-root{z-index:2147483000}',
+    '.fh-win{width:min(1400px,96vw);height:min(800px,92vh)}',
+    '.fh-tabs{gap:4px;margin:0 6px 0 4px;border-radius:9px;overflow:hidden}',
+    '.fh-tabs .ex-tab{flex:none;min-width:92px;padding:0 14px}',
+    '.fh-need b{color:#ffb02e}.fh-rot b{color:#ff8a78}',
+    '.fh-away{display:flex;flex:1}',
+    '.fh-page{display:flex;flex:1;min-width:0;min-height:0}',
+    '.fh-pic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;color:#a9a196;font-weight:700}',
+    '.fh-pic img{width:100%;height:100%;object-fit:contain}',
+    '.fh-pic.none img{display:none}',
+    '.fh-pic.none::after{content:attr(data-letter)}',
+    '.p18{width:18px;height:18px;font-size:11px}.p22{width:22px;height:22px;font-size:12px}.p32{width:32px;height:32px}.p46{width:46px;height:46px;font-size:20px}.p60{width:60px;height:60px;font-size:26px}',
+    '.fh-pics{display:flex;flex:none;gap:4px}.fh-pics:empty{display:none}',
+    '.ex-chip .fh-pic{margin:-2px 6px -2px -4px;vertical-align:middle}',
+    '.fh-wrap{display:flex;flex-wrap:wrap;gap:6px}',
+    '.fh-pad{display:flex;flex-direction:column;flex:none;gap:8px;padding:10px 12px;border-top:1px solid #ffffff1c}',
+    '.fh-pad .fh-wrap>*{flex:1 1 auto}.fh-pad .ex-go{width:100%}',
+    '.fh-kv{display:flex;align-items:center;gap:8px;min-height:24px}',
+    '.fh-kv>span:first-child{flex:1;min-width:0;color:#a9a196}',
+    '.fh-kv>b{text-align:right}',
+    '.fh-kv .ex-bar{width:150px;flex:none;height:6px}',
+    // Pots
+    '.fh-left{width:300px}',
+    '.fh-left .ex-chip{padding:0 10px}',
+    '.fh-left .fh-pad{margin:0 -4px -10px -12px}',
+    '.fh-left .ex-scroll>.ex-h{margin:12px 0 6px}',
+    '.fh-left .ex-scroll>.ex-note{padding:12px 8px}',
+    '.fh-left .ex-row{margin-bottom:4px}',
+    '.fh-todo{min-height:52px;border:2px solid transparent}',
+    '.fh-todo.on{border-color:#ffc933}',
+    '.fh-todo small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}',
+    '.fh-todo>b{min-width:26px;font-size:18px;text-align:center}',
+    '.fh-when{display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:2px}.fh-when b{white-space:nowrap}',
+    '.fh-grp{margin-bottom:12px}',
+    '.fh-grp .ex-h{flex-wrap:wrap;min-height:28px;margin-bottom:6px;padding-right:2px}',
+    '.fh-grp .ex-chip{height:26px;padding:0 10px;font-size:12px;font-weight:400}',
+    '.fh-grp .ex-btn{height:26px;padding:0 10px;font-size:12px}',
+    '.fh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:8px}',
+    '.fh-pot{display:flex;flex-direction:column;gap:7px}',
+    '.fh-pot .ex-two>*,.fh-soon .ex-two>*,.fh-todo .ex-two>*{white-space:normal}',
+    '.fh-top{display:flex;align-items:center;gap:10px}',
+    '.fh-low{display:flex;align-items:center;gap:6px;min-height:28px;color:#d9cfc0;font-size:12px}',
+    '.fh-low>span:nth-child(2){flex:1;min-width:0}',
+    '.fh-marks{display:flex;flex-wrap:wrap;gap:4px}',
+    '.fh-right{width:372px}',
+    '.fh-body{display:flex;flex-direction:column;gap:6px;padding:12px 8px 12px 12px}',
+    '.fh-body>*{flex:none}',
+    '.fh-body>.ex-h{margin-top:8px}',
+    '.fh-body .ex-plate{width:68px;height:68px;display:flex;align-items:center;justify-content:center}',
+    '.fh-body .ex-plate img{position:static;width:100%;height:100%}',
+    '.fh-who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}',
+    '.fh-order .ex-row{min-height:34px;margin-bottom:3px}',
+    '.fh-order .ex-row>span:nth-child(3){flex:1;min-width:0}',
+    '.fh-order .ex-row.out>*{opacity:.55}',
+    '.fh-order .ex-row.next{background:#51442f}',
+    '.fh-order small{color:#a9a196;font-size:12px;text-align:right}',
+    '.fh-num{width:18px;flex:none;color:#a9a196;text-align:center}',
+    // Planting presets
+    '.fh-presets{width:290px}',
+    '.fh-presets .ex-card{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}',
+    '.fh-presets .ex-h{margin:4px 0 8px}.fh-presets .ex-btn{margin-bottom:10px}',
+    '.fh-edit{display:flex;flex-direction:column;gap:8px;padding-bottom:12px}.fh-edit>*{flex:none}',
+    '.fh-edit>.ex-h{margin-top:8px}',
+    '.fh-named{display:flex;align-items:center;gap:8px;padding-right:8px}',
+    '.fh-named .ex-in{flex:1;height:38px;font-size:16px;font-weight:700}',
+    '.fh-caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(214px,1fr));gap:8px;align-items:start}',
+    '.fh-cap{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border-radius:10px;background:#211b16}',
+    '.fh-stack{display:flex;flex-direction:column;gap:4px}.fh-stack:empty{display:none}',
+    '.fh-seed{display:flex;flex-direction:column;gap:4px;padding:6px;border:2px solid transparent;border-radius:8px;background:#2c251e}',
+    '.fh-seed.next{border-color:#4f8e43}.fh-seed.no{border-color:#8f4337}',
+    '.fh-line{display:flex;align-items:center;gap:6px}',
+    '.fh-seed .ex-two>*{white-space:normal}',
+    '.fh-move{width:28px;padding:0}',
+    '.fh-cap .fh-move{width:24px;min-width:24px;height:24px}.fh-cap .ex-step{gap:2px}.fh-cap .ex-step b{min-width:24px}',
+    '.fh-tools{flex-wrap:wrap;gap:3px}.fh-tools>.ex-soft{margin-right:auto}',
+    '.fh-stack .ex-row{min-height:36px}',
+    '.fh-picker .ex-row>span:nth-child(2){flex:1;min-width:0}',
+    '.fh-stack .ex-row>small{color:#a9a196;font-size:12px;text-align:right}',
+    '.fh-picker{max-height:260px;overflow-y:auto}',
+    '.fh-picker::-webkit-scrollbar{width:6px}.fh-picker::-webkit-scrollbar-thumb{background:#5a4d3e;border-radius:3px}',
+    '.fh-find{margin:0!important}',
+    '.fh-crop{display:flex;flex-direction:column;gap:8px;padding:8px 10px;border-radius:10px;background:#211b16}',
+    '.fh-crop .fh-line>b{flex:1;min-width:0}',
+    '.fh-crop .ex-chip{height:28px}.fh-crop .ex-chips{align-items:center;padding:0}',
+    '.fh-setrow{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:8px;background:#211b16}',
+    '.fh-lbl{flex:1;min-width:0}.fh-lbl b,.fh-lbl small{display:block}',
+    '.fh-lbl small{color:#a9a196;font-size:12px}.fh-lbl small:empty{display:none}',
+    '.fh-setrow .ex-chips{flex:none;padding:0}',
+    '.fh-plan>span:nth-child(2){flex:1;min-width:0}.fh-plan small{display:block;color:#a9a196;font-size:12px}',
+    '.fh-stock{display:grid;align-items:center;gap:6px;min-height:28px}',
+    '.fh-cells{display:contents}.fh-cells>span{min-width:0}.fh-cells>b{text-align:right}.fh-cells>b.nil{color:#6f675d}.fh-stock.ex-soft b{font-weight:400}',
+    '.fh-planhead,.fh-then{display:flex;align-items:center;gap:8px}.fh-planhead b{flex:1;min-width:0}.fh-then{margin-top:4px;justify-content:space-between}.fh-then small{text-align:right}',
+    // Robots
+    '.fh-bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));align-items:start;gap:10px;padding:0 4px 12px 0}',
+    '.fh-bot{display:flex;flex-direction:column;gap:8px;padding:12px}',
+    '.fh-bot .fh-top .ex-bar{width:90px;flex:none;height:6px}',
+    '.fh-tier{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:8px;background:#2c251e}',
+    '.fh-tier .fh-line>b{width:104px;flex:none}.fh-tier .fh-line .ex-two>*{white-space:normal}',
+    '.fh-say{flex:1;min-width:0}.fh-tier .fh-line>.ex-pill{min-width:64px;text-align:center}',
+    '.fh-robots{gap:10px}',
+    // Settings
+    '.fh-set{display:flex;flex-direction:column;gap:8px;width:100%;max-width:900px;margin:0 auto;padding-bottom:12px}',
+    '.fh-set>*{flex:none}.fh-set>.ex-h{margin-top:10px}',
+    '.fh-key{padding:4px 10px;border-radius:7px;background:#40372d;font-weight:700;white-space:nowrap}',
+    '.fh-foot b{padding:1px 7px;border-radius:5px;background:#40372d;color:#f4efe6}'
   ].join('\n');
 
   function build() {
     if (ui && document.body.contains(ui.root)) return;
 
-    addStyle();
-
-    var root = el('div');
-    var win = el('div', 'fh-win');
-    var head = el('div', 'fh-whd');
-    var title = el('div', 'fh-ttl', 'Farm Hub');
-    var sum = el('small');
-    var tabs = el('div', 'fh-tabs');
-    var body = el('div', 'fh-wbody');
-    var foot = el('div', 'fh-wfoot');
-    var status = el('div', 'fh-status');
-    var keys = el('div');
-    var esc = el('div');
+    var root = el('div', 'ex-ui ex-mask');
 
     root.id = 'fh-root';
-    title.appendChild(sum);
-    put(head, put(el('div', 'fh-logo'), sprout(document)), title, tabs, plainButton('fh-x', '\u00d7', 'close', null, true));
-    put(foot, status, keys, esc);
-    put(win, head, body, foot);
-    root.appendChild(win);
-    document.body.appendChild(root);
+    root.style.display = 'none';
+    ui = {
+      root: root, win: el('div', 'ex-win fh-win unity-interactive'), sub: el('div', 'ex-sub'), rot: el('div', 'ex-fig fh-rot'), need: el('div', 'ex-fig fh-need'),
+      tabs: el('div', 'ex-tabs fh-tabs'), body: el('div', 'ex-cols'), status: el('div', 'ex-say'), tendKey: el('b', '', GAME_TEND_KEY), tendSay: el('span'),
+      openKey: el('b'), openSay: el('span'), words: [], seenWords: null, pages: {}, cards: {}
+    };
+    ui.away = put(el('div', 'fh-away'), ui.awaySay = el('div', 'ex-note'));
+    put(ui.rot, ui.rotCount = el('b'), word(el('span'), 'rotSoon'));
+    put(ui.need, ui.needSay = el('span'));
 
-    // Drawn at the player's UI size (Exiled's Toolkit). The full-screen mask always fills the screen, so the window on
-    // it is what must fit.
-    uiSize(root, { fit: win });
+    put(ui.win,
+      put(el('div', 'ex-head'), put(el('div', 'ex-logo'), svg(SPROUT_PATH)), put(el('div'), el('div', 'ex-title', 'Farm Hub'), ui.sub), el('div', 'ex-gap'), ui.rot, ui.need, ui.tabs, act(el('button', 'ex-x', 'X'), 'close')),
+      ui.body,
+      put(el('div', 'ex-foot fh-foot'), ui.status, ui.tendKey, ui.tendSay, ui.openKey, ui.openSay, word(el('span'), 'escClose')));
+    root.appendChild(ui.win);
+    document.body.appendChild(root);
 
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
@@ -615,36 +676,18 @@
     root.addEventListener('keydown', onKey);
     // Clicks inside the window must not reach the game pages underneath; the mask itself closes nothing on purpose.
     root.addEventListener('mousedown', function (e) { e.stopPropagation(); });
-    // A broken icon path swaps to the first-letter placeholder; error events do not bubble, so capture them.
-    root.addEventListener('error', function (e) {
-      var img = e.target;
+    // Error events do not bubble, so they are caught on the way down.
+    root.addEventListener('error', onBrokenPicture, true);
 
-      if (img && img.tagName === 'IMG' && img.parentNode) img.parentNode.textContent = img.getAttribute('data-letter') || '?';
-    }, true);
-
-    ui = { root: root, sum: sum, tabs: tabs, body: body, status: status, keys: keys, esc: esc, live: [], rows: null, side: null };
+    if (etk) dressWindow();
   }
 
-  // Hands a panel to Exiled's Toolkit to be drawn at the player's UI size. Before the Toolkit's script has loaded it
-  // waits in a list the Toolkit reads; without the Toolkit nothing happens.
-  function uiSize(node, options) {
-    options = Object.assign({ mod: 'FarmHub' }, options);
-    var toolkit = window.ExiledUi;
-
-    if (toolkit) {
-      toolkit.size(node, options);
-      return;
-    }
-
-    var waiting = window.__exiledUiWait = window.__exiledUiWait || [];
-    waiting.push([node, options]);
-    if (waiting.length > 32) waiting.shift();
-  }
-
-  // One copy, which outlives a lost window root. A window drawn before the Toolkit's page API is there gets it when
-  // the API arrives.
-  function addStyle() {
-    if (etk) etk.addStyle(document, 'fh-style', CSS);
+  // Drawn at the player's UI size, once per window. The full-screen mask always fills the screen, so the window on it
+  // is what must fit. A window made before the Toolkit's page API is there is dressed when the API arrives.
+  function dressWindow() {
+    look().dress(document);
+    etk.addStyle(document, 'fh-style', CSS);
+    etk.size(ui.root, { mod: UI_SIZE_NAME, fit: ui.win });
   }
 
   function onClick(e) {
@@ -667,6 +710,8 @@
       return;
     }
 
+    var wasArmed = state.armed !== '';
+
     state.armed = '';
 
     if (LOCAL[action]) {
@@ -675,43 +720,31 @@
       return;
     }
 
-    // Opening or shutting the window gets no status line back, so it must not hold the buttons busy.
-    if (action === 'close' || action === 'toggle') {
+    if (wasArmed) render();
+
+    // Shutting the window gets no status line back, so it must not hold the buttons busy.
+    if (action === 'close') {
       send(action);
 
       return;
     }
 
-    if (action === 'savepreset') {
-      savePreset();
-
-      return;
-    }
-
-    if (action === 'settier') {
-      setTier();
-
-      return;
-    }
-
-    sendAction(args != null ? action + '|' + args : action);
+    sendAction(args ? action + '|' + args : action);
   }
 
-  // Text boxes: typing pauses the game's keys, and the window is not redrawn under the cursor.
+  // Text boxes: typing pauses the game's keys.
   function onFocus(e) {
     if (!isTextBox(e.target)) return;
 
-    state.isTyping = true;
+    state.typing = e.target;
     send('focus|1');
   }
 
   function onBlur(e) {
     if (!isTextBox(e.target)) return;
 
-    state.isTyping = false;
+    state.typing = null;
     send('focus|0');
-
-    if (state.isStale) render();
   }
 
   function onKey(e) {
@@ -723,17 +756,16 @@
 
     if (field === 'name' && state.draft) {
       state.draft.name = e.target.value;
-      markDirty();
+      drawDirty();
     } else if (field === 'potsearch') {
       state.potSearch = e.target.value;
-
-      if (ui.potList) fillPotList();
+      showPots(state.show);
     } else if (field === 'addsearch') {
       state.addSearch = e.target.value;
-      fillSeedAdd();
+      drawSeedPicker();
     } else if (field === 'cropsearch') {
       state.cropSearch = e.target.value;
-      fillCropAdd();
+      drawCropPicker();
     }
   }
 
@@ -755,6 +787,9 @@
     ((data && data.seeds) || []).forEach(function (s) { cat.seeds[s.id] = s; cat.seedList.push(s); });
     ((data && data.ferts) || []).forEach(function (f) { cat.ferts[f.id] = f; cat.fertList.push(f); });
     cat.caps.sort(function (a, b) { return a - b; });
+    // In name order once, so no picker has to sort by name again.
+    cat.seedList.sort(byName);
+    cat.cropList.sort(byName);
     catSeq++;
 
     if (state.isOpen) render();
@@ -779,6 +814,10 @@
   function pots() { return state.data.pots || []; }
 
   function potById(id) { return find(pots(), function (p) { return p.id === id; }); }
+
+  function robots() { return state.data.robots || []; }
+
+  function settings() { return state.data.settings || {}; }
 
   function find(list, test) {
     for (var i = 0; i < list.length; i++) {
@@ -812,17 +851,38 @@
     return each ? Math.floor(Math.max(0, owned(step.item) - step.keep) / each) : 0;
   }
 
+  function firstPlantable(steps, cap) {
+    return find(steps, function (s) { return plantings(s, cap) > 0; });
+  }
+
+  function stepsOf(preset, cap) {
+    return preset && preset.seeds && preset.seeds[cap] || [];
+  }
+
+  // A full pot of the crop with this fertilizer and no other bonus.
+  function growHours(crop, speed) {
+    return crop.grow / (1 + (speed || 0));
+  }
+
   function potName(pot) {
     return pot.plant ? cropOf(pot.plant).name : kindOf(pot.kind).name;
   }
 
-  function hasProblem(pot, names) {
-    return (pot.problems || []).some(function (p) { return names.indexOf(p) >= 0; });
+  function roomName(pot) {
+    return pot.room || say('otherRoom');
+  }
+
+  function roomTitle(pot) {
+    return roomName(pot) + ' \u00b7 ' + say('floor', pot.floor);
+  }
+
+  function isDead(pot) {
+    return pot.state === 'withered' || pot.state === 'poor';
   }
 
   // Anything the player must walk over for besides a harvest: a dead crop, pests, weeds, water, a bad spot.
   function needsCare(pot) {
-    return (!!pot.chore && pot.chore !== 'harvest') || (pot.problems || []).length > 0 || pot.state === 'withered' || pot.state === 'poor';
+    return (!!pot.chore && pot.chore !== 'harvest') || (pot.problems || []).length > 0 || isDead(pot);
   }
 
   function needsYou(pot) {
@@ -833,368 +893,12 @@
   // how long they have left.
   function urgency(pot) {
     if (pot.rotSoon) return [0, pot.rotIn || 0];
-    if (pot.state === 'withered' || pot.state === 'poor') return [1, 0];
+    if (isDead(pot)) return [1, 0];
     if (pot.state === 'ripe') return [2, pot.rotIn == null ? 1e6 : pot.rotIn];
     if (needsCare(pot)) return [3, 0];
     if (pot.state === 'growing') return [4, pot.ripeIn == null ? 1e6 : pot.ripeIn];
 
     return [5, 0];
-  }
-
-  function compareKeys(a, b) {
-    return a[0] - b[0] || a[1] - b[1];
-  }
-
-  // ---------- frame ----------
-
-  // The window as data without its clocks: when only the clocks moved, the times are written in place instead of
-  // rebuilding every card, which is what kept the window smooth while the game runs.
-  function shapeOf(data) {
-    return JSON.stringify(data, function (key, value) { return key === 'ripeIn' || key === 'rotIn' || key === 'progress' ? undefined : value; });
-  }
-
-  function render() {
-    if (!ui || !state.isOpen) return;
-
-    // Typing into a box must not lose the cursor to a refresh; the refresh shows when the box loses focus.
-    if (state.isTyping) {
-      state.isStale = true;
-
-      return;
-    }
-
-    state.isStale = false;
-
-    var scrolls = keepScrolls();
-
-    ui.live = [];
-    ui.rows = null;
-    ui.side = null;
-    renderHead();
-    renderTabs();
-    ui.body.textContent = '';
-
-    if (state.tab === 'settings') renderSettings();
-    else if (!state.data.ready) ui.body.appendChild(lockMessage(state.data.note));
-    else if (state.tab === 'presets') renderPresets();
-    else if (state.tab === 'robots') renderRobots();
-    else renderPots();
-
-    restoreScrolls(scrolls);
-    renderKeys();
-  }
-
-  // A node that shows a pot's clock: written now, and again whenever the clocks move.
-  function live(node, potId, update) {
-    ui.live.push({ node: node, id: potId, update: update });
-    update(node, potById(potId));
-
-    return node;
-  }
-
-  function updateLive() {
-    var byId = {};
-
-    pots().forEach(function (p) { byId[p.id] = p; });
-    ui.live = ui.live.filter(function (entry) { return ui.root.contains(entry.node); });
-    ui.live.forEach(function (entry) {
-      if (byId[entry.id]) entry.update(entry.node, byId[entry.id]);
-    });
-  }
-
-  function keepScrolls() {
-    var kept = {};
-
-    ui.body.querySelectorAll('[data-scroll]').forEach(function (node) { kept[node.getAttribute('data-scroll')] = node.scrollTop; });
-
-    return kept;
-  }
-
-  function restoreScrolls(kept) {
-    ui.body.querySelectorAll('[data-scroll]').forEach(function (node) {
-      var top = kept[node.getAttribute('data-scroll')];
-
-      if (top) node.scrollTop = top;
-    });
-  }
-
-  function scroller(key, className) {
-    var node = el('div', 'fh-scroll' + (className ? ' ' + className : ''));
-    node.setAttribute('data-scroll', key);
-
-    return node;
-  }
-
-  function lockMessage(content) {
-    var box = el('div', 'fh-col');
-    box.style.flex = '1';
-    box.appendChild(el('div', 'fh-lockmsg', content || ''));
-
-    return box;
-  }
-
-  function renderHead() {
-    var c = state.data.counts;
-
-    ui.sum.textContent = '';
-
-    if (!state.data.ready || !c) return;
-
-    var need = pots().filter(needsYou).length;
-
-    ui.sum.appendChild(text(sayN('nPots', c.total)));
-
-    if (need) put(ui.sum, text(' \u00b7 '), sayCount('cNeed', need, ''));
-    if (c.empty) put(ui.sum, text(' \u00b7 ' + say('cEmpty', c.empty)));
-  }
-
-  function renderTabs() {
-    ui.tabs.textContent = '';
-
-    TABS.forEach(function (tab) {
-      var node = act(el('button', 'fh-tab' + (state.tab === tab ? ' fh-on' : ''), say(TAB_WORD[tab])), 'tab', tab);
-
-      if (tab === 'pots' && state.badge > 0) node.appendChild(el('span', 'fh-n', String(state.badge)));
-
-      ui.tabs.appendChild(node);
-    });
-  }
-
-  // The footer names the game's Tend Garden key too, unless Farm Hub's own key is that same key.
-  function renderKeys() {
-    ui.keys.textContent = '';
-
-    if (state.key !== GAME_TEND_KEY) put(ui.keys, el('span', 'fh-kbd', GAME_TEND_KEY), text(say('keyTend')), state.key ? text(' \u00b7 ') : null);
-    if (state.key) put(ui.keys, el('span', 'fh-kbd', state.key), text(say('keyThis')));
-
-    ui.esc.textContent = say('escClose');
-  }
-
-  function pickTab(tab) {
-    if (TABS.indexOf(tab) < 0) return;
-
-    state.tab = tab;
-    render();
-  }
-
-  // ---------- Pots tab ----------
-
-  function renderPots() {
-    var main = el('div', 'fh-main');
-    var search = el('input', 'fh-inp');
-
-    search.setAttribute('data-field', 'potsearch');
-    search.setAttribute('placeholder', say('search'));
-    search.value = state.potSearch;
-    ui.potList = scroller('pots', 'fh-grow');
-    ui.side = el('div', 'fh-side');
-    put(main, put(el('div', 'fh-tool'), segment(SHOWS.map(function (s) {
-      return [s[0], say(s[1]), pots().filter(function (p) { return shows(p, s[0]); }).length];
-    }), state.show, 'show'), search), ui.potList);
-    fillPotList();
-    fillSide();
-    put(ui.body, main, ui.side);
-  }
-
-  function shows(pot, show) {
-    switch (show) {
-      case 'needs':
-        return needsYou(pot);
-      case 'empty':
-        return pot.state === 'empty';
-      case 'growing':
-        return pot.state === 'growing';
-      default:
-        return true;
-    }
-  }
-
-  function roomKey(pot) {
-    return pot.floor + '|' + pot.area;
-  }
-
-  function matchesSearch(pot) {
-    var query = state.potSearch.trim().toLowerCase();
-
-    if (!query) return true;
-
-    return [potName(pot), kindOf(pot.kind).name, pot.room || ''].some(function (words) { return String(words).toLowerCase().indexOf(query) >= 0; });
-  }
-
-  // Rooms keep the order the plugin sends (floor, then room), so they read top floor to bottom as the house does;
-  // inside a room the pots that need the player soonest come first.
-  function fillPotList() {
-    var well = ui.potList;
-    var shown = pots().filter(function (p) { return shows(p, state.show) && matchesSearch(p); });
-    var groups = [];
-
-    well.textContent = '';
-    ui.rows = {};
-
-    if (!pots().length) {
-      well.appendChild(el('div', 'fh-none', say('empty')));
-
-      return;
-    }
-
-    if (!shown.length) {
-      well.appendChild(el('div', 'fh-none', say('noMatch')));
-
-      return;
-    }
-
-    shown.forEach(function (pot) {
-      var key = roomKey(pot);
-      var group = find(groups, function (g) { return g.key === key; });
-
-      if (!group) groups.push(group = { key: key, first: pot, pots: [] });
-
-      group.pots.push(pot);
-    });
-
-    groups.forEach(function (group) {
-      var grid = el('div', 'fh-grid2');
-
-      sorted(group.pots).forEach(function (pot) { grid.appendChild(potRow(pot)); });
-      well.appendChild(put(el('div', 'fh-grp'), groupHead(group), grid));
-    });
-
-    // Rows kept for pots that are gone, as after loading another save, are let go.
-    var listed = {};
-
-    pots().forEach(function (p) { listed[p.id] = true; });
-    Object.keys(rowCache).forEach(function (id) {
-      if (!listed[id]) delete rowCache[id];
-    });
-  }
-
-  function groupHead(group) {
-    var pot = group.first;
-    var preset = presetById(pot.preset);
-    var where = say(pot.floor === state.data.floor ? 'floorHere' : 'floor', pot.floor) + ' \u00b7 ' + sayN('nPots', group.pots.length);
-    var presetChip = preset ? chip(preset.name, 'editpreset', preset.id, false) : null;
-
-    if (presetChip) setClass(presetChip, 'fh-r', true);
-
-    return put(el('div', 'fh-grp-h'), el('b', '', pot.room || say('otherRoom')), el('span', '', where), presetChip);
-  }
-
-  function sorted(list) {
-    var keyed = list.map(function (pot, i) { return { pot: pot, i: i }; });
-
-    keyed.sort(function (a, b) { return compareKeys(urgency(a.pot), urgency(b.pot)) || a.i - b.i; });
-
-    return keyed.map(function (k) { return k.pot; });
-  }
-
-  function edgeClass(pot) {
-    if (pot.rotSoon || pot.state === 'withered' || pot.state === 'poor') return ' fh-e-red';
-    if ((pot.chore && pot.chore !== 'harvest') || (pot.problems || []).length) return ' fh-e-or';
-    if (pot.state === 'ripe') return ' fh-e-gold';
-
-    return '';
-  }
-
-  // A pot whose data, catalog and words are as when its row was drawn keeps that row: only its clocks are written and
-  // its picked mark set. A redraw of the list then builds only the rows of pots that changed.
-  function potRow(pot) {
-    var key = shapeOf(pot) + '|' + catSeq + '|' + wordsKey();
-    var kept = rowCache[pot.id];
-
-    if (kept && kept.key === key) {
-      kept.live.forEach(function (entry) {
-        ui.live.push(entry);
-        entry.update(entry.node, pot);
-      });
-
-      if (kept.node.classList.contains('fh-sel-on') !== (pot.id === state.sel)) setClass(kept.node, 'fh-sel-on', pot.id === state.sel);
-
-      ui.rows[pot.id] = kept.node;
-
-      return kept.node;
-    }
-
-    var liveFrom = ui.live.length;
-    var kind = kindOf(pot.kind);
-    var crop = pot.plant ? cropOf(pot.plant) : null;
-    var row = act(el('div', 'fh-row' + edgeClass(pot) + (crop ? '' : ' fh-blank') + (pot.id === state.sel ? ' fh-sel-on' : '')), 'pick', pot.id);
-    var name = put(el('div', 'fh-nm'), text(crop ? crop.name : say('stEmpty')), el('small', '', kind.name));
-    var end = el('div', 'fh-end');
-
-    end.appendChild(pot.state === 'empty' && pot.canPlant ? button(say('plant'), 'plant', pot.id, !pot.pending, 'fh-sm fh-q') : statePill(pot));
-    put(row, icon(crop || kind, 'fh-i40'), put(el('div', 'fh-mid'), name, metaLine(pot)), end);
-    ui.rows[pot.id] = row;
-    rowCache[pot.id] = { key: key, node: row, live: ui.live.slice(liveFrom) };
-
-    return row;
-  }
-
-  function metaLine(pot) {
-    var line = el('div', 'fh-meta');
-
-    if (pot.state === 'growing') put(line, progressBar(pot), live(el('span'), pot.id, growingText));
-    else if (pot.state === 'ripe') line.appendChild(live(el('span'), pot.id, ripeText));
-    else if (pot.state === 'empty') line.appendChild(nextPlantLine(pot));
-
-    if ((pot.problems || []).length) line.appendChild(el('span', 'fh-or', problemText(pot)));
-    if (pot.robot) line.appendChild(badge(say('robot'), 'fh-p-dim'));
-    if (pot.pending) line.appendChild(badge(say('queued'), 'fh-p-good'));
-    if (!pot.powered) line.appendChild(badge(say('unpowered'), 'fh-p-urgent'));
-
-    return line;
-  }
-
-  function statePill(pot) {
-    if (pot.rotSoon) return badge(say('rotSoon'), 'fh-p-urgent');
-    if (pot.state === 'withered' || pot.state === 'poor') return badge(say(STATE_WORD[pot.state]), 'fh-p-urgent');
-    if (pot.chore && pot.chore !== 'harvest') return badge(say(CHORE_WORD[pot.chore]), 'fh-p-warn');
-    if (pot.state === 'ripe') return badge(say('stRipe'), 'fh-p-ready');
-    if (pot.state === 'growing') return badge(say('stGrowing'), 'fh-p-good');
-
-    return badge(say(STATE_WORD[pot.state] || pot.state), 'fh-p-dim');
-  }
-
-  function progressBar(pot, isWide) {
-    var track = el('span', 'fh-bar' + (isWide ? ' fh-wide' : ''));
-    var fill = el('i');
-
-    track.appendChild(fill);
-
-    return live(track, pot.id, function (node, p) { fill.style.width = Math.max(0, Math.min(100, p.progress | 0)) + '%'; });
-  }
-
-  function growingText(node, pot) {
-    node.textContent = pot.ripeIn != null ? say('toRipe', hours(pot.ripeIn)) : pot.progress + '%';
-  }
-
-  function ripeText(node, pot) {
-    node.textContent = pot.rotIn != null ? say('beforeRot', hours(pot.rotIn)) : say('noRot');
-    node.className = pot.rotSoon ? 'fh-red' : 'fh-green';
-  }
-
-  function nextPlantLine(pot) {
-    if (!pot.canPlant) return el('span', 'fh-dim', '');
-    if (!pot.next) return el('span', 'fh-red', say('nextNone'));
-
-    return el('span', 'fh-green', say('nextShort', seedOf(pot.next.seed).name, pot.next.count));
-  }
-
-  function problemText(pot) {
-    return (pot.problems || []).map(function (p) { return say(PROBLEM_WORD[p] || p); }).join(say('listComma'));
-  }
-
-  function roomTitle(pot) {
-    return (pot.room || say('otherRoom')) + ' \u00b7 ' + say('floor', pot.floor);
-  }
-
-  // The right side: a picked pot's detail, else what needs the player.
-  function fillSide() {
-    var pot = potById(state.sel);
-
-    ui.side.textContent = '';
-
-    if (pot) potDetail(ui.side, pot);
-    else needsPanel(ui.side);
   }
 
   // Up to a few distinct names, then how many more.
@@ -1208,231 +912,675 @@
     return seen.slice(0, MAX_NAMES).join(say('listComma')) + (seen.length > MAX_NAMES ? ' +' + (seen.length - MAX_NAMES) : '');
   }
 
-  function todo(count, title, sub, show, countClass) {
-    return put(act(el('div', 'fh-todo'), 'show', show), put(el('div', 'fh-t'), text(title), sub ? el('small', '', sub) : null), el('span', 'fh-cnt' + (countClass ? ' ' + countClass : ''), String(count)));
+  function distinct(items) {
+    var seen = {};
+
+    return items.filter(function (item) { return seen[item.id] ? false : seen[item.id] = true; });
   }
 
-  function needsPanel(side) {
-    var c = state.data.counts || {};
-    var harvest = pots().filter(function (p) { return p.chore === 'harvest'; });
-    var care = pots().filter(function (p) { return p.chore && p.chore !== 'harvest'; });
-    var spot = pots().filter(function (p) { return !p.chore && (p.problems || []).length; });
-    var jobs = harvest.length + care.length + spot.length;
-    var scroll = scroller('side', 'fh-grow');
-    var rotting = harvest.some(function (p) { return p.rotSoon; });
+  // ---------- frame ----------
 
-    scroll.appendChild(section(say('needsYou'), el('span', 'fh-r', sayN('nJobs', jobs))));
+  // Every part writes only what changed, so a refresh never loses the cursor, a scroll position or a half-typed word.
+  function render() {
+    if (!ui || !state.isOpen) return;
 
-    if (harvest.length) scroll.appendChild(todo(harvest.length, say('tHarvest'), names(harvest.map(potName)), 'needs', rotting ? 'fh-red' : ''));
-    if (care.length) scroll.appendChild(todo(care.length, say('todoCare'), names(care.map(function (p) { return say(CHORE_WORD[p.chore]); })), 'needs'));
-    if (spot.length) scroll.appendChild(todo(spot.length, say('todoSpot'), names(spot.map(problemText)), 'needs'));
-    if (c.plant) scroll.appendChild(todo(c.plant, say('todoPlant'), '', 'empty'));
-    if (c.fert) scroll.appendChild(todo(c.fert, say('fertilize'), '', 'growing', 'fh-dim'));
-    if (!jobs && !c.plant && !c.fert) scroll.appendChild(el('div', 'fh-none', say('allFine')));
-
-    scroll.appendChild(section(say('comingUp')));
-    comingRows(scroll);
-    put(side, scroll, put(el('div', 'fh-cta'), button(say('tendAll', jobs + (c.plant || 0) + (c.fert || 0)), 'tendall', null, true, 'fh-gold fh-big'),
-      el('div', 'fh-cap', say('tendNote')),
-      put(el('div', 'fh-subacts'), button(say('plantAll', c.plant || 0), 'plantall', null, true), button(say('fertAll', c.fert || 0), 'fertall', null, true))));
-  }
-
-  // What ripens or rots in the next two days, soonest first; a row opens its pot.
-  function comingRows(well) {
-    var events = [];
-
-    pots().forEach(function (pot) {
-      if (pot.state === 'growing' && pot.ripeIn != null && pot.ripeIn <= FORECAST_HOURS) events.push({ pot: pot, at: pot.ripeIn, isRot: false });
-      if (pot.state === 'ripe' && pot.rotIn != null && pot.rotIn <= FORECAST_HOURS) events.push({ pot: pot, at: pot.rotIn, isRot: true });
-    });
-    events.sort(function (a, b) { return a.at - b.at; });
-
-    if (!events.length) well.appendChild(el('div', 'fh-none', say('nothingSoon')));
-
-    events.slice(0, MAX_COMING).forEach(function (e) {
-      var time = live(el('span', 'fh-tm'), e.pot.id, function (n, p) {
-        var h = e.isRot ? p.rotIn : p.ripeIn;
-
-        n.textContent = h != null ? say('inHours', hours(h)) : '-';
-      });
-
-      well.appendChild(put(act(el('div', 'fh-fc'), 'pickat', e.pot.id), time,
-        put(el('div', 'fh-cut'), text(potName(e.pot) + ' '), el('span', 'fh-wh', roomTitle(e.pot))),
-        e.isRot ? badge(say('rotsPill'), 'fh-p-urgent') : badge(say('readyPill'), 'fh-p-good')));
-    });
-  }
-
-  function potDetail(side, pot) {
-    var kind = kindOf(pot.kind);
-    var crop = pot.plant ? cropOf(pot.plant) : null;
-    var scroll = scroller('detail', 'fh-grow');
-    var subs = el('div', 'fh-subacts');
-
-    put(scroll, button('\u2039 ' + say('backNeeds'), 'back', null, true, 'fh-ghost fh-sm'),
-      put(el('div', 'fh-det-hd'), icon(crop || kind, 'fh-i56'),
-        put(el('div', 'fh-mid'), el('div', 'fh-nm', crop ? crop.name : say('stEmpty')), el('div', 'fh-wh', kind.name + ' \u00b7 ' + roomTitle(pot))), statePill(pot)));
-
-    if (pot.state === 'growing') {
-      scroll.appendChild(put(el('div', 'fh-tl'), progressBar(pot, true), put(el('div', 'fh-tl-lab'),
-        live(el('span'), pot.id, function (n, p) { n.textContent = say('grown') + ' ' + p.progress + '%'; }), live(el('span'), pot.id, growingText))));
+    if (ui.seenWords !== words()) {
+      ui.seenWords = words();
+      drawWords();
     }
 
-    put(scroll, section(say('timing')), timingGrid(pot, kind), section(say('thisPot')), presetPick(pot), section(say('nextPlanting')), nextPlantingList(pot, kind));
+    var name = state.tab === 'settings' ? 'settings' : !state.data.ready ? 'away' : state.tab;
 
-    if (pot.canPlant) subs.appendChild(button(say('plant'), 'plant', pot.id, !pot.pending));
-    if ((pot.nextFert || 0) > 0) subs.appendChild(button(say('fertilize'), 'fert', pot.id, !pot.pending));
+    drawHead();
+    drawTabs();
+    drawKeys();
 
-    put(side, scroll, put(el('div', 'fh-cta'), pot.chore ? button(say(CHORE_WORD[pot.chore]), 'tend', pot.id, !pot.pending, 'fh-gold fh-big') : null,
-      subs.firstChild ? subs : null));
+    if (name === 'away') {
+      write(ui.awaySay, state.data.note);
+      swap(ui.body, ui.away);
+
+      return;
+    }
+
+    if (!ui.pages[name]) {
+      ui.pages[name] = PAGES[name].build();
+      drawWords();
+    }
+
+    swap(ui.body, ui.pages[name]);
+    PAGES[name].draw();
   }
 
-  function kv(grid, key, value) {
-    put(grid, el('span', 'fh-k', key), typeof value === 'string' ? el('b', '', value) : value);
+  function drawHead() {
+    var isReady = !!state.data.ready;
+    var need = 0;
+    var rot = 0;
+
+    if (isReady) {
+      pots().forEach(function (p) {
+        if (needsYou(p)) need++;
+        if (p.rotSoon) rot++;
+      });
+    }
+
+    write(ui.sub, isReady ? sayN('nPots', pots().length) : '');
+    look().show(ui.rot, rot > 0);
+    write(ui.rotCount, rot);
+    look().show(ui.need, need > 0);
+    write(ui.needSay, sayN('cNeed', need));
   }
 
-  function timingGrid(pot, kind) {
-    var grid = el('div', 'fh-kv');
-    var stateLine = put(el('b'), text(say(STATE_WORD[pot.state] || pot.state)));
+  function drawTabs() {
+    look().list(ui.tabs, TABS, function (tab) { return tab; }, function (tab) {
+      var node = act(el('button'), 'tab', tab);
+
+      node.fhSay = node.appendChild(el('span'));
+      node.fhCount = node.appendChild(el('b', 'bad'));
+
+      return node;
+    }, function (node, tab) {
+      look().cls(node, 'ex-tab' + (state.tab === tab ? ' on' : ''));
+      write(node.fhSay, say(TAB_WORD[tab]));
+      write(node.fhCount, tab === 'pots' && state.badge > 0 ? state.badge : '');
+    });
+  }
+
+  // The footer names the game's Tend Garden key, unless Farm Hub's own key is the same one, and the window's key.
+  function drawKeys() {
+    drawKey(ui.tendKey, ui.tendSay, state.key === GAME_TEND_KEY ? '' : GAME_TEND_KEY, 'keyTend');
+    drawKey(ui.openKey, ui.openSay, state.key, 'keyThis');
+  }
+
+  function drawKey(key, label, name, does) {
+    look().show(key, !!name);
+    look().show(label, !!name);
+    write(key, name);
+    write(label, say(does));
+  }
+
+  function pickTab(tab) {
+    if (TABS.indexOf(tab) < 0) return;
+
+    state.tab = tab;
+    render();
+  }
+
+  // ---------- Pots tab ----------
+
+  function buildPots() {
+    var left = el('div', 'ex-side fh-left');
+    var main = el('div', 'ex-main');
+    var right = el('div', 'ex-det fh-right');
+
+    ui.shows = el('div', 'ex-chips');
+    ui.todoHead = heading('needsYou');
+    ui.fine = word(el('div', 'ex-note'), 'allFine');
+    ui.todos = el('div');
+    ui.noneSoon = word(el('div', 'ex-note'), 'nothingSoon');
+    ui.soon = el('div');
+    ui.tendAll = act(el('button', 'ex-go'), 'tendall');
+    ui.plantAll = act(el('button', 'ex-btn'), 'plantall');
+    ui.fertAll = act(el('button', 'ex-btn'), 'fertall');
+    put(left, ui.shows,
+      put(el('div', 'ex-scroll'), ui.todoHead, ui.fine, ui.todos, heading('comingUp'), ui.noneSoon, ui.soon),
+      put(el('div', 'fh-pad'), ui.tendAll, word(el('div', 'ex-soft'), 'tendNote'), put(el('div', 'fh-wrap'), ui.plantAll, ui.fertAll)));
+
+    ui.potSearch = textBox('potsearch', 'findPot');
+    ui.potNote = el('div', 'ex-note');
+    ui.potList = el('div', 'ex-scroll');
+    put(main, put(el('div', 'ex-find'), ui.potSearch), ui.potNote, ui.potList);
+    ui.morePots = look().grow(ui.potList, function () {
+      if (!state.isOpen || state.potRows >= ui.potCount) return;
+
+      state.potRows += POT_STEP;
+      drawPotList();
+    });
+
+    ui.detail = buildDetail(right);
+
+    ui.jobs = left;
+
+    return put(el('div', 'fh-page'), left, main, right);
+  }
+
+  function drawPots() {
+    var all = pots();
+    var counts = {};
+    var buckets = {};
+    var jobs = 0;
+
+    SHOWS.concat(TODOS).forEach(function (s) { buckets[s[0]] = []; });
+    all.forEach(function (pot) {
+      SHOWS.concat(TODOS).forEach(function (s) {
+        if (shows(pot, s[0])) buckets[s[0]].push(pot);
+      });
+    });
+    SHOWS.concat(TODOS).forEach(function (s) { counts[s[0]] = buckets[s[0]].length; });
+    jobs = counts.harvest + counts.care + counts.spot;
+
+    // A job that is done leaves the list, and its filter goes with it.
+    if (state.show !== 'all' && !counts[state.show] && isTodo(state.show)) state.show = counts.needs ? 'needs' : 'all';
+
+    var waiting = TODOS.filter(function (todo) { return counts[todo[0]]; });
+
+    drawChoices(ui.shows, 'show', SHOWS.map(function (s) { return { args: s[0], label: say(s[1]), count: counts[s[0]], isOn: state.show === s[0] }; }));
+    write(ui.todoHead.fhCount, jobs ? sayN('nJobs', jobs) : '');
+    look().show(ui.jobs, all.length > 0);
+    look().show(ui.fine, !waiting.length && all.length > 0);
+    look().list(ui.todos, waiting, function (todo) { return todo[0]; }, makeTodo, function (row, todo) { drawTodo(row, todo, buckets[todo[0]]); });
+    drawSoon(all);
+    write(ui.tendAll, say('tendAll', jobs + counts.plant + counts.fert));
+    write(ui.plantAll, say('plantAll', counts.plant));
+    write(ui.fertAll, say('fertAll', counts.fert));
+    look().off(ui.tendAll, !(jobs + counts.plant + counts.fert));
+    look().off(ui.plantAll, !counts.plant);
+    look().off(ui.fertAll, !counts.fert);
+    drawPotList();
+    drawDetail();
+  }
+
+  function isTodo(show) {
+    return TODOS.some(function (todo) { return todo[0] === show; });
+  }
+
+  function shows(pot, show) {
+    switch (show) {
+      case 'needs':
+        return needsYou(pot);
+      case 'empty':
+        return pot.state === 'empty';
+      case 'growing':
+        return pot.state === 'growing';
+      case 'ripe':
+        return pot.state === 'ripe';
+      case 'harvest':
+        return pot.chore === 'harvest';
+      case 'care':
+        return !!pot.chore && pot.chore !== 'harvest';
+      case 'spot':
+        return !pot.chore && (pot.problems || []).length > 0;
+      case 'plant':
+        return !!(pot.canPlant && pot.next);
+      case 'fert':
+        return pot.nextFert > 0;
+      default:
+        return true;
+    }
+  }
+
+  function makeTodo(todo) {
+    var row = act(el('div'), 'show', todo[0]);
+    var bits = row.fhBits = { count: el('b'), title: el('b'), sub: el('small'), pics: el('span', 'fh-pics') };
+
+    return put(row, bits.count, put(el('div', 'ex-two'), bits.title, bits.sub), bits.pics);
+  }
+
+  // What each job is about: the crops to harvest, the chores to do, what is wrong with the spot, the seeds to plant or
+  // the fertilizers to use.
+  function drawTodo(row, todo, list) {
+    var bits = row.fhBits;
+    var name = todo[0];
+    var items = distinct(name === 'fert' ? list.map(function (p) { return fertOf(p.nextFert); })
+      : name === 'plant' ? list.map(function (p) { return cropOfSeed(p.next.seed); })
+      : list.filter(function (p) { return p.plant; }).map(function (p) { return cropOf(p.plant); }));
+    var says = name === 'care' ? list.map(function (p) { return say(CHORE_WORD[p.chore]); })
+      : name === 'spot' ? list.reduce(function (all, p) { return all.concat(p.problems.map(problemName)); }, [])
+      : items.map(function (item) { return item.name; });
+
+    look().cls(row, 'ex-row act fh-todo' + (state.show === name ? ' on' : ''));
+    write(bits.count, list.length);
+    look().cls(bits.count, name === 'harvest' && list.some(function (p) { return p.rotSoon; }) ? 'ex-bad' : todo[2]);
+    write(bits.title, say(todo[1]));
+    write(bits.sub, names(says));
+    drawPics(bits.pics, items.slice(0, 3), 'p22');
+  }
+
+  function problemName(problem) {
+    return say(PROBLEM_WORD[problem] || problem);
+  }
+
+  // What ripens or rots in the next two days, soonest first. A row picks its pot.
+  function drawSoon(all) {
+    var events = [];
+
+    all.forEach(function (pot) {
+      var isRot = pot.state === 'ripe';
+      var at = isRot ? pot.rotIn : pot.state === 'growing' ? pot.ripeIn : null;
+
+      if (at != null && at <= FORECAST_HOURS) events.push({ id: pot.id, pot: pot, at: at, isRot: isRot });
+    });
+    events.sort(function (a, b) { return a.at - b.at; });
+    look().show(ui.noneSoon, !events.length);
+    look().list(ui.soon, events.slice(0, MAX_COMING), idOf, function () {
+      var row = el('div', 'ex-row act');
+      var bits = row.fhBits = { pic: pic('p32'), name: el('b'), room: el('small'), at: el('b'), does: el('span') };
+
+      return put(row, bits.pic, put(el('div', 'ex-two'), bits.name, bits.room), put(el('div', 'fh-when'), bits.at, bits.does));
+    }, function (row, e) {
+      var bits = row.fhBits;
+
+      act(row, 'pickat', e.id);
+      drawPic(bits.pic, cropOf(e.pot.plant));
+      write(bits.name, potName(e.pot));
+      write(bits.room, roomTitle(e.pot));
+      write(bits.at, say('inHours', hours(e.at)));
+      drawPill(bits.does, say(e.isRot ? 'rotsPill' : 'readyPill'), e.isRot ? 'bad' : 'good');
+    });
+  }
+
+  // A press on a job that is on already turns it off.
+  function toggleShow(show) {
+    showPots(state.show === show ? 'all' : show);
+  }
+
+  function showPots(show) {
+    state.show = show;
+    state.potRows = POT_STEP;
+
+    if (ui.potList) ui.potList.scrollTop = 0;
+
+    render();
+  }
+
+  function matchesSearch(pot, query) {
+    if (!query) return true;
+
+    return [potName(pot), kindOf(pot.kind).name, roomName(pot)].some(function (w) { return String(w).toLowerCase().indexOf(query) >= 0; });
+  }
+
+  // Rooms keep the order the plugin sends (floor, then room), so they read as the house does. Inside a room the pots
+  // that need the player soonest come first.
+  function potGroups() {
+    var query = state.potSearch.trim().toLowerCase();
+    var byKey = {};
+    var groups = [];
+
+    ui.potCount = 0;
+    pots().forEach(function (pot, i) {
+      var key = pot.floor + '|' + pot.area;
+      var group = byKey[key];
+
+      if (!group) groups.push(group = byKey[key] = { key: key, first: pot, pots: [], plant: [], fert: [], preset: '' });
+      // The room's preset is the one its pots fall back to, so a pot with its own pick does not speak for the room.
+      if (!group.preset && pot.from !== 'pot') group.preset = pot.preset;
+      if (pot.canPlant && pot.next && !pot.pending) group.plant.push(pot.id);
+      if (pot.nextFert > 0 && !pot.pending) group.fert.push(pot.id);
+      if (!shows(pot, state.show) || !matchesSearch(pot, query)) return;
+
+      group.pots.push({ id: pot.id, pot: pot, rank: urgency(pot), i: i });
+      ui.potCount++;
+    });
+    groups = groups.filter(function (group) { return group.pots.length; });
+    groups.forEach(function (group) {
+      group.pots.sort(function (a, b) { return a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.i - b.i; });
+    });
+
+    return groups;
+  }
+
+  function drawPotList() {
+    var groups = potGroups();
+    var left = state.potRows;
+    var shown = [];
+
+    groups.forEach(function (group) {
+      if (left <= 0) return;
+
+      shown.push({ key: group.key, first: group.first, preset: group.preset, plant: group.plant, fert: group.fert, count: group.pots.length, pots: group.pots.slice(0, left) });
+      left -= group.pots.length;
+    });
+
+    ui.firstShown = groups.length ? groups[0].pots[0].id : '';
+    ui.picked = pickedId();
+    ui.cards = {};
+    fill(ui.potSearch, state.potSearch);
+    look().show(ui.potNote, !ui.potCount);
+    write(ui.potNote, ui.potCount ? '' : say(!pots().length ? 'empty' : state.show === 'needs' && !state.potSearch.trim() ? 'allFine' : 'noMatch'));
+    look().show(ui.potList, ui.potCount > 0);
+    look().list(ui.potList, shown, function (group) { return group.key; }, makeGroup, drawGroup);
+
+    if (state.potRows < ui.potCount) ui.morePots.again();
+  }
+
+  function makeGroup() {
+    var node = el('div', 'fh-grp');
+    var bits = node.fhBits = {
+      room: el('b'), floor: el('em'), here: el('span', 'ex-pill warn'), plant: el('button', 'ex-btn'), fert: el('button', 'ex-btn'), preset: el('button', 'ex-chip'), grid: el('div', 'fh-grid')
+    };
+
+    return put(node, put(el('div', 'ex-h'), bits.room, bits.floor, bits.here, el('span', 'ex-gap'), bits.plant, bits.fert, bits.preset), bits.grid);
+  }
+
+  function drawGroup(node, group) {
+    var bits = node.fhBits;
+    var isHere = group.first.floor === state.data.floor;
+    var preset = presetById(group.preset);
+
+    write(bits.room, roomName(group.first));
+    write(bits.floor, say('floor', group.first.floor) + ' \u00b7 ' + sayN('nPots', group.count));
+    look().show(bits.here, isHere);
+    write(bits.here, isHere ? say('here') : '');
+    offer(write(bits.plant, say('plantAll', group.plant.length)), group.plant.length > 0, 'plant', group.plant.join(','));
+    offer(write(bits.fert, say('fertAll', group.fert.length)), group.fert.length > 0, 'fert', group.fert.join(','));
+    offer(write(bits.preset, preset ? preset.name : ''), !!preset, 'editpreset', preset && preset.id);
+    look().list(bits.grid, group.pots, idOf, makeCard, function (card, row) { drawCard(card, row.pot); });
+  }
+
+  function makeCard() {
+    var card = el('div');
+    var bits = card.fhBits = {
+      pic: pic('p46'), name: el('b'), kind: el('small'), state: el('span'), bar: put(el('div', 'ex-bar'), el('i')),
+      item: pic('p22'), says: el('span'), fert: pic('p22'), plant: el('button', 'ex-btn'), marks: el('div', 'fh-marks')
+    };
+
+    return put(card, put(el('div', 'fh-top'), bits.pic, put(el('div', 'ex-two'), bits.name, bits.kind), bits.state), bits.bar,
+      put(el('div', 'fh-low'), bits.item, bits.says, bits.fert, bits.plant), bits.marks);
+  }
+
+  // Everything a card shows except its clocks, which move all the time.
+  function cardKey(pot) {
+    return [pot.kind, pot.plant, pot.state, (pot.problems || []).join(), pot.chore, pot.rotSoon, pot.fert, pot.pending, pot.robot, pot.powered, pot.canPlant,
+      pot.next ? pot.next.seed + 'x' + pot.next.count : '', catSeq, wordsKey()].join('|');
+  }
+
+  // Only the clocks are written on a card whose pot looks the same as last time.
+  function drawCard(card, pot) {
+    var key = cardKey(pot);
+    var bits = card.fhBits;
+
+    ui.cards[pot.id] = card;
+    look().cls(card, 'ex-card act fh-pot' + (pot.id === ui.picked ? ' on' : ''));
+    drawClock(bits, pot);
+
+    if (card.fhKey === key) return;
+
+    card.fhKey = key;
+    act(card, 'pick', pot.id);
+
+    var kind = kindOf(pot.kind);
+    var next = pot.canPlant && pot.next ? seedOf(pot.next.seed) : null;
+
+    drawPic(bits.pic, pot.plant ? cropOf(pot.plant) : kind);
+    write(bits.name, pot.plant ? cropOf(pot.plant).name : say('stEmpty'));
+    write(bits.kind, kind.name);
+    drawStatePill(bits.state, pot);
+    look().show(bits.item, !!next);
+
+    if (next) drawPic(bits.item, next);
+
+    look().show(bits.fert, pot.fert > 0);
+
+    if (pot.fert) drawPic(bits.fert, fertOf(pot.fert));
+
+    offer(write(bits.plant, say('plant')), pot.state === 'empty' && !!pot.canPlant, 'plant', pot.id, !pot.pending);
+    drawPills(bits.marks, marksOf(pot));
+  }
+
+  function drawClock(bits, pot) {
+    var isGrowing = pot.state === 'growing';
+
+    look().show(bits.bar, isGrowing);
+    look().bar(bits.bar, isGrowing ? (pot.progress || 0) / 100 : 0);
+    write(bits.says, isGrowing ? growingWords(pot) : pot.state === 'ripe' ? ripeWords(pot) : pot.state === 'empty' ? nextWords(pot) : '');
+    look().cls(bits.says, pot.state === 'ripe' ? (pot.rotSoon ? 'ex-bad' : 'ex-good') : pot.state === 'empty' && pot.canPlant && !pot.next ? 'ex-bad' : '');
+  }
+
+  function growingWords(pot) {
+    return pot.ripeIn != null ? say('toRipe', hours(pot.ripeIn)) : pot.progress + '%';
+  }
+
+  function ripeWords(pot) {
+    return pot.rotIn != null ? say('beforeRot', hours(pot.rotIn)) : say('noRot');
+  }
+
+  function nextWords(pot) {
+    if (!pot.canPlant) return '';
+
+    return pot.next ? say('nextShort', cropOfSeed(pot.next.seed).name, pot.next.count) : say('nextNone');
+  }
+
+  function marksOf(pot) {
+    // A problem the chore beside the pot's name is about, like Water for a dry pot, isn't said twice.
+    var marks = (pot.problems || []).filter(function (p) { return CHORE_FIXES[pot.chore] !== p; }).map(function (p) { return [problemName(p), 'warn']; });
+
+    if (!pot.powered) marks.push([say('unpowered'), 'bad']);
+    if (pot.robot) marks.push([say('robot'), '']);
+    if (pot.pending) marks.push([say('queued'), 'good']);
+
+    return marks;
+  }
+
+  function drawStatePill(node, pot) {
+    if (pot.rotSoon) drawPill(node, say('rotSoon'), 'bad');
+    else if (isDead(pot)) drawPill(node, say(STATE_WORD[pot.state]), 'bad');
+    else if (pot.chore && pot.chore !== 'harvest') drawPill(node, say(CHORE_WORD[pot.chore]), 'warn');
+    else drawPill(node, say(STATE_WORD[pot.state] || pot.state), pot.state === 'ripe' ? 'good' : '');
+  }
+
+  // ----- The picked pot -----
+
+  // The pot the player clicked while it is still there, else the first one in the list.
+  function pickedId() {
+    return potById(state.sel) ? state.sel : ui.firstShown || '';
+  }
+
+  // Picking only touches the two cards involved and the side beside them.
+  function pickPot(id) {
+    state.sel = id;
+
+    var before = ui.cards[ui.picked];
+
+    ui.picked = pickedId();
+
+    if (before) look().cls(before, 'ex-card act fh-pot');
+    if (ui.cards[ui.picked]) look().cls(ui.cards[ui.picked], 'ex-card act fh-pot on');
+
+    drawDetail();
+  }
+
+  // Picks a pot the list may not show yet: a filter that hides it goes, and rows are added until its card is there.
+  function gotoPot(id) {
+    var pot = potById(id);
+
+    if (!pot) return;
+
+    state.sel = id;
+    state.tab = 'pots';
+
+    if (!shows(pot, state.show) || !matchesSearch(pot, state.potSearch.trim().toLowerCase())) {
+      state.show = 'all';
+      state.potSearch = '';
+    }
+
+    render();
+
+    while (!ui.cards[id] && state.potRows < ui.potCount) {
+      state.potRows += POT_STEP;
+      drawPotList();
+    }
+
+    if (ui.cards[id] && ui.cards[id].scrollIntoView) ui.cards[id].scrollIntoView({ block: 'nearest' });
+  }
+
+  function buildDetail(right) {
+    var d = {
+      right: right, scroll: el('div', 'ex-scroll'), icon: pic('p60'), name: el('div', 'ex-name'), kind: el('div', 'ex-soft'), room: el('div', 'ex-soft'),
+      state: el('span'), marks: el('span', 'fh-marks'), bar: put(el('div', 'ex-bar'), el('i')), grown: valueRow('grown'), ripeIn: valueRow('ripeIn'), rotIn: valueRow('rotIn'),
+      fert: valueRow('fertWord'), nextFert: valueRow('fertNext'), growTime: valueRow('colTime'), keeps: valueRow('keepsFor'), size: valueRow('size'), bonus: valueRow('bonus'), power: valueRow('power'),
+      presetName: el('b'), presetFrom: el('span', 'ex-soft'), presets: el('div', 'fh-wrap'), noSave: word(el('div', 'ex-soft'), 'noSaveYet'), toPreset: word(el('button', 'ex-btn'), 'editPreset'),
+      noOrder: el('div', 'ex-soft'), order: el('div', 'fh-order'), orderNote: word(el('div', 'ex-soft'), 'plantNote'),
+      main: el('button', 'ex-go'), plant: word(el('button', 'ex-btn'), 'plant'), feed: word(el('button', 'ex-btn'), 'fertilize')
+    };
+
+    d.grown.insertBefore(d.bar, d.grown.fhPic);
+    d.body = put(el('div', 'fh-body'),
+      put(el('div', 'ex-dtop'), put(el('div', 'ex-plate'), d.icon), put(el('div', 'fh-who'), d.name, d.kind, d.room)),
+      put(el('div', 'fh-wrap'), d.state, d.marks),
+      d.grown, d.ripeIn, d.rotIn, d.fert, d.nextFert, d.growTime, d.keeps, d.size, d.bonus, d.power,
+      heading('thisPot'), put(el('div', 'fh-line'), d.presetName, d.presetFrom, el('span', 'ex-gap'), d.toPreset), d.presets, d.noSave,
+      heading('nextPlanting'), d.noOrder, d.order, d.orderNote);
+    d.scroll.appendChild(d.body);
+    d.others = put(el('div', 'fh-wrap'), d.plant, d.feed);
+    d.foot = put(el('div', 'fh-pad'), d.main, d.others);
+    put(right, d.scroll, d.foot);
+
+    return d;
+  }
+
+  function drawDetail() {
+    var pot = potById(ui.picked);
+    var d = ui.detail;
+
+    look().show(d.right, !!pot);
+
+    if (!pot) return;
+
+    if (d.shownFor !== pot.id) {
+      d.shownFor = pot.id;
+      d.scroll.scrollTop = 0;
+    }
+
+    var kind = kindOf(pot.kind);
+    var crop = pot.plant ? cropOf(pot.plant) : null;
+    var canFeed = pot.nextFert > 0;
     var bonus = [];
-
-    if (pot.rotSoon) stateLine.appendChild(badge(say('rotSoon'), 'fh-p-urgent'));
-
-    (pot.problems || []).forEach(function (p) { stateLine.appendChild(badge(say(PROBLEM_WORD[p] || p), 'fh-p-warn')); });
-    kv(grid, say('state'), stateLine);
-
-    if (pot.state === 'growing') kv(grid, say('ripeIn'), live(el('b'), pot.id, function (n, p) { n.textContent = p.ripeIn != null ? hours(p.ripeIn) : '-'; }));
-    if (pot.state === 'ripe') kv(grid, say('rotIn'), live(el('b'), pot.id, function (n, p) { n.textContent = p.rotIn != null ? hours(p.rotIn) : say('noRot'); n.className = p.rotSoon ? 'fh-red' : ''; }));
-    if (pot.state !== 'empty') kv(grid, say('fertWord'), pot.fert ? fertOf(pot.fert).name : say('noFert'));
-    if ((pot.nextFert || 0) > 0) kv(grid, say('fertNext'), fertOf(pot.nextFert).name);
-    if (pot.pending) kv(grid, '', say('queued'));
 
     if (kind.light) bonus.push(say('light', kind.light));
     if (kind.heat) bonus.push(say('heat', kind.heat));
     if (kind.faster) bonus.push(say('faster', Math.round(kind.faster * 100)));
 
-    kv(grid, say('size'), sizeName(kind.cap));
-    kv(grid, say('bonus'), bonus.length ? bonus.join(say('listComma')) : say('none'));
+    drawPic(d.icon, crop || kind);
+    write(d.name, crop ? crop.name : say('stEmpty'));
+    write(d.kind, kind.name);
+    write(d.room, roomTitle(pot));
+    drawStatePill(d.state, pot);
+    drawPills(d.marks, marksOf(pot));
+    drawValue(d.grown, pot.state === 'growing' ? pot.progress + '%' : '');
+    look().bar(d.bar, (pot.progress || 0) / 100);
+    drawValue(d.ripeIn, pot.state === 'growing' && pot.ripeIn != null ? hours(pot.ripeIn) : '');
+    drawValue(d.rotIn, pot.state === 'ripe' ? (pot.rotIn != null ? hours(pot.rotIn) : say('noRot')) : '', null, pot.rotSoon ? 'ex-bad' : '');
+    drawValue(d.fert, pot.state === 'empty' ? '' : pot.fert ? fertOf(pot.fert).name : say('noFert'), pot.fert ? fertOf(pot.fert) : null);
+    drawValue(d.nextFert, canFeed ? fertOf(pot.nextFert).name : '', canFeed ? fertOf(pot.nextFert) : null);
+    drawValue(d.growTime, crop && crop.grow ? hours(crop.grow) : '');
+    drawValue(d.keeps, crop && crop.harvest && pot.state === 'growing' ? hours(crop.harvest) : '');
+    drawValue(d.size, sizeName(kind.cap));
+    drawValue(d.bonus, bonus.length ? bonus.join(say('listComma')) : say('none'));
+    drawValue(d.power, kind.power ? say(pot.powered ? 'ok' : 'unpowered') : '', null, pot.powered ? '' : 'ex-bad');
+    drawPotPreset(d, pot);
+    drawOrder(d, pot, kind);
 
-    if (kind.power) kv(grid, say('power'), pot.powered ? say('ok') : say('unpowered'));
-    if (pot.robot) kv(grid, say('robot'), say('ok'));
-
-    return grid;
-  }
-
-  // The pot's preset order for its size, with what the player owns and the seed the next planting will use.
-  function nextPlantingList(pot, kind) {
-    var preset = presetById(pot.preset);
-    var steps = preset ? (preset.seeds || {})[kind.cap] || [] : [];
-    var box = el('div');
-    var nextSeed = pot.next ? pot.next.seed : (find(steps, function (s) { return plantings(s, kind.cap) > 0; }) || {}).item;
-
-    if (!steps.length) {
-      box.appendChild(el('div', 'fh-dim', preset ? say('nextNone') : say('noPreset')));
-
-      return box;
-    }
-
-    steps.forEach(function (step, i) {
-      var seed = seedOf(step.item);
-      var isNext = step.item === nextSeed;
-      var isOut = !plantings(step, kind.cap);
-      var fits = perPot(step.item, kind.cap) > 0;
-
-      box.appendChild(put(el('div', 'fh-nrow' + (isNext ? ' fh-next' : isOut ? ' fh-out' : '')), el('span', 'fh-ordn', String(i + 1)), icon(seed, 'fh-i22'),
-        put(el('span', 'fh-grow'), text(cropOfSeed(step.item).name + ' '), step.keep ? el('span', 'fh-dim', say('keepN', step.keep)) : null),
-        isNext ? badge(say('nextBadge'), 'fh-p-good') : null, el('span', isOut ? 'fh-red' : 'fh-dim', fits ? sayN('nSeeds', owned(step.item)) : say('tooBig'))));
-    });
-    box.appendChild(el('div', 'fh-note', say('plantNote')));
-
-    return box;
+    offer(write(d.main, pot.chore ? say(CHORE_WORD[pot.chore]) : ''), !!pot.chore, 'tend', pot.id, !pot.pending);
+    offer(d.plant, !!pot.canPlant, 'plant', pot.id, !pot.pending);
+    offer(d.feed, canFeed, 'fert', pot.id, !pot.pending);
+    look().show(d.others, !!pot.canPlant || canFeed);
+    look().show(d.foot, !!pot.chore || !!pot.canPlant || canFeed);
   }
 
   // The pot's preset, where it comes from, and a pick of its own.
-  function presetPick(pot) {
+  function drawPotPreset(d, pot) {
     var preset = presetById(pot.preset);
-    var source = put(el('div', 'fh-row2'), el('b', '', preset ? preset.name : say('none')), preset ? el('span', 'fh-dim', say(FROM_WORD[pot.from] || 'fromAll')) : null);
-    var pick = el('div', 'fh-chips');
     var isOwn = pot.from === 'pot';
 
-    pick.appendChild(chip(say('useDefault'), 'assign', '|' + pot.id, !isOwn));
-    presets().forEach(function (p) { pick.appendChild(chip(p.name, 'assign', p.id + '|' + pot.id, isOwn && p.id === pot.preset)); });
-
-    if (!state.data.saved) pick.querySelectorAll('[data-act]').forEach(function (node) { node.disabled = true; });
-
-    return put(el('div'), source, pick, state.data.saved ? null : el('div', 'fh-note', say('noSaveYet')));
+    write(d.presetName, preset ? preset.name : say('none'));
+    write(d.presetFrom, preset ? say(FROM_WORD[pot.from] || 'fromAll') : '');
+    offer(d.toPreset, !!preset, 'editpreset', preset && preset.id);
+    drawChoices(d.presets, 'assign', [{ args: '|' + pot.id, label: say('useDefault'), isOn: !isOwn }].concat(presets().map(function (p) {
+      return { args: p.id + '|' + pot.id, label: p.name, isOn: isOwn && p.id === pot.preset };
+    })), !!state.data.saved);
+    look().show(d.noSave, !state.data.saved);
   }
 
-  // Picking only touches the rows involved and the side beside them; the list is not rebuilt.
-  function pickPot(id) {
-    state.sel = state.sel === id ? '' : id;
-    showPicked();
-  }
+  // The seeds the pot's preset plants in a pot this size, in order, with what the player owns and which one is next.
+  function drawOrder(d, pot, kind) {
+    var preset = presetById(pot.preset);
+    var steps = stepsOf(preset, kind.cap);
+    var first = firstPlantable(steps, kind.cap);
+    var nextSeed = pot.next ? pot.next.seed : first && first.item;
 
-  function pickAt(id) {
-    state.sel = id;
-    showPicked();
-  }
+    look().show(d.noOrder, !steps.length);
+    write(d.noOrder, steps.length ? '' : say(preset ? 'nextNone' : 'noPreset'));
+    look().show(d.orderNote, steps.length > 0);
+    look().list(d.order, steps, function (s) { return s.item; }, function () {
+      var row = el('div');
+      var bits = row.fhBits = { n: el('span', 'fh-num'), pic: pic('p22'), name: el('span'), keep: el('small'), next: el('span'), own: el('small') };
 
-  function unpick() {
-    state.sel = '';
-    showPicked();
-  }
+      return put(row, bits.n, bits.pic, bits.name, bits.keep, bits.next, bits.own);
+    }, function (row, step, i) {
+      var bits = row.fhBits;
+      var isNext = step.item === nextSeed;
+      var isOut = !plantings(step, kind.cap);
 
-  function showPicked() {
-    if (state.tab !== 'pots' || !ui.rows || !ui.side) {
-      state.tab = 'pots';
-      render();
-
-      return;
-    }
-
-    Object.keys(ui.rows).forEach(function (key) { setClass(ui.rows[key], 'fh-sel-on', key === state.sel); });
-    fillSide();
+      look().cls(row, 'ex-row' + (isNext ? ' next' : isOut ? ' out' : ''));
+      write(bits.n, i + 1);
+      drawPic(bits.pic, seedOf(step.item));
+      write(bits.name, cropOfSeed(step.item).name);
+      write(bits.keep, step.keep ? say('keepN', step.keep) : '');
+      drawPill(bits.next, isNext ? say('nextBadge') : '', 'good');
+      write(bits.own, perPot(step.item, kind.cap) ? sayN('nSeeds', owned(step.item)) : say('tooBig'));
+      look().cls(bits.own, isOut ? 'ex-bad' : '');
+    });
   }
 
   // ---------- Planting presets tab ----------
 
-  function renderPresets() {
-    syncDraft();
+  function buildPresets() {
+    var list = el('div', 'ex-scroll');
+    var side = el('div', 'fh-body');
+    var main = el('div', 'ex-main');
 
-    var left = el('div', 'fh-c330');
-    var list = scroller('plist');
-    var editor = scroller('editor', 'fh-ed');
-    var right = el('div', 'fh-c330');
-    var plan = scroller('plan');
+    ui.presetCards = el('div');
+    ui.newPreset = act(el('button', 'ex-btn'), 'newpreset');
+    put(list, heading('presetsHead'), ui.presetCards, ui.newPreset, word(el('div', 'ex-soft'), 'usedNote'));
+    ui.editor = buildEditor(main);
 
-    list.appendChild(section(say('presetsHead')));
-    presets().forEach(function (p) { list.appendChild(presetCard(p)); });
-    put(list, button('+ ' + say('newPreset'), 'newpreset', null, true, 'fh-q'), el('div', 'fh-hint', say('usedNote')));
+    ui.planHead = heading('willDo');
+    ui.noUsers = word(el('div', 'ex-soft'), 'noPotsUse');
+    ui.plan = el('div', 'fh-stack');
+    ui.planNote = word(el('div', 'ex-soft'), 'planNote');
+    ui.outs = el('div', 'fh-stack');
+    ui.stockTop = el('div', 'fh-stock ex-soft');
+    ui.stock = el('div');
+    put(side, ui.planHead, ui.noUsers, ui.plan, ui.planNote, ui.outs, heading('stockHead'), ui.stockTop, ui.stock, word(el('div', 'ex-soft'), 'stockNote'));
 
-    if (state.draft) {
-      fillEditor(editor);
-      fillPlan(plan);
-    }
-
-    fillStock(plan);
-    left.appendChild(list);
-    right.appendChild(plan);
-    put(ui.body, left, editor, right);
+    return put(el('div', 'fh-page'), put(el('div', 'ex-side fh-presets'), list), main, put(el('div', 'ex-det fh-right'), put(el('div', 'ex-scroll'), side)));
   }
 
-  function presetCard(p) {
-    var icons = el('div', 'fh-ics');
-    var seen = [];
+  function drawPresets() {
+    var used = {};
 
-    Object.keys(p.seeds || {}).forEach(function (cap) {
-      p.seeds[cap].forEach(function (s) {
-        var crop = cropOfSeed(s.item);
+    syncDraft();
+    pots().forEach(function (p) { used[p.preset] = (used[p.preset] || 0) + 1; });
+    write(ui.newPreset, '+ ' + say('newPreset'));
+    look().list(ui.presetCards, presets(), idOf, function () {
+      var card = el('div');
 
-        if (seen.length < 6 && seen.indexOf(crop.id) < 0) {
-          seen.push(crop.id);
-          icons.appendChild(icon(crop, 'fh-i22'));
-        }
-      });
+      card.fhBits = { name: el('b'), uses: el('div', 'ex-soft'), count: el('div', 'ex-soft'), pics: el('div', 'fh-pics') };
+
+      return put(card, card.fhBits.name, card.fhBits.uses, card.fhBits.count, card.fhBits.pics);
+    }, function (card, p) {
+      var bits = card.fhBits;
+
+      look().cls(card, 'ex-card act' + (p.id === state.presetId ? ' on' : ''));
+      act(card, 'preset', p.id);
+      write(bits.name, p.name);
+      write(bits.uses, (p.uses || []).length ? p.uses.map(useName).join(say('listComma')) : say('usedNowhere'));
+      write(bits.count, sayN('nPots', used[p.id] || 0));
+      drawPics(bits.pics, cropsOf(p).slice(0, 6), 'p22');
+    });
+    drawEditor();
+    drawPlan();
+    drawStock();
+  }
+
+  // The crops a preset plants, each once.
+  function cropsOf(preset) {
+    var crops = [];
+
+    Object.keys(preset.seeds || {}).forEach(function (cap) {
+      preset.seeds[cap].forEach(function (s) { crops.push(cropOfSeed(s.item)); });
     });
 
-    return put(act(el('div', 'fh-pcard' + (p.id === state.presetId ? ' fh-on' : '')), 'preset', p.id),
-      el('div', 'fh-nm', p.name), el('div', 'fh-wh', (p.uses || []).length ? p.uses.map(useName).join(say('listComma')) : say('usedNowhere')), icons);
+    return distinct(crops);
   }
 
   function useName(use) {
@@ -1499,37 +1647,137 @@
     return !saved || comparable(copyPreset(saved)) !== comparable(state.draft);
   }
 
-  function fillEditor(editor) {
+  function buildEditor(main) {
+    var e = {
+      scroll: el('div', 'ex-scroll'), name: textBox('name', 'name'), save: word(act(el('button', 'ex-btn on'), 'savepreset'), 'save'), remove: el('button'), dirty: word(el('span', 'ex-pill warn'), 'unsaved'),
+      uses: el('div', 'fh-wrap'), caps: el('div', 'fh-caps'), skip: act(el('button'), 'skip'), noFerts: word(el('div', 'ex-soft'), 'noFerts'), ferts: el('div', 'fh-stack'),
+      fertAdds: el('div', 'fh-wrap'), addFert: word(el('div', 'ex-soft'), 'addFert'), crops: el('div', 'fh-stack'), addCrop: act(el('button'), 'cropopen'),
+      cropPicker: makePicker('cropsearch'), fertilize: act(el('button'), 'fertilizeon'), replant: act(el('button'), 'autoreplant')
+    };
+
+    look().cls(e.name, 'ex-in');
+    e.body = put(el('div', 'fh-edit'),
+      heading('usedFor'), e.uses,
+      heading('seedsBySize'), word(el('div', 'ex-soft'), 'seedNote'), e.caps, settingRow('skipUnsuitable', 'skipNote', e.skip),
+      heading('ferts'), word(el('div', 'ex-soft'), 'fertNote'), e.noFerts, e.ferts, e.addFert, e.fertAdds,
+      heading('perCrop'), word(el('div', 'ex-soft'), 'perCropNote'), e.crops, put(el('div', 'fh-wrap'), e.addCrop), e.cropPicker, settingRow('fertilizeOn', 'fertilizeNote', e.fertilize),
+      heading('afterHarvest'), settingRow('autoReplant', 'autoNote', e.replant));
+    e.scroll.appendChild(e.body);
+    e.head = put(el('div', 'fh-named'), e.name, e.dirty, e.save, e.remove);
+    put(main, e.head, e.scroll);
+
+    return e;
+  }
+
+  // A search box with the matches under it.
+  function makePicker(field) {
+    var node = el('div', 'fh-stack');
+    var input = el('input');
+
+    input.setAttribute('data-field', field);
+    node.fhInput = input;
+    node.fhList = el('div', 'fh-stack fh-picker');
+    node.fhNote = el('div', 'ex-soft');
+
+    return put(node, put(el('div', 'ex-find fh-find'), input), node.fhList, node.fhNote);
+  }
+
+  function drawPicker(node, search, action, found) {
+    var more = found.length - MAX_ADD;
+
+    look().attr(node.fhInput, 'placeholder', say('search'));
+    fill(node.fhInput, search);
+    look().list(node.fhList, found.slice(0, MAX_ADD), function (f) { return f.args; }, function () {
+      var row = el('div', 'ex-row act');
+
+      row.fhBits = { pic: pic('p22'), name: el('span'), note: el('small') };
+
+      return put(row, row.fhBits.pic, row.fhBits.name, row.fhBits.note);
+    }, function (row, f) {
+      act(row, action, f.args);
+      drawPic(row.fhBits.pic, f.item);
+      write(row.fhBits.name, f.name);
+      write(row.fhBits.note, f.note());
+    });
+    look().show(node.fhNote, !found.length || more > 0);
+    write(node.fhNote, !found.length ? say('nothingToAdd') : more > 0 ? say('more', more) : '');
+  }
+
+  function drawEditor() {
+    var e = ui.editor;
     var d = state.draft;
-    var name = el('input', 'fh-inp fh-name');
-    var isArmed = state.armed === 'deletepreset|' + d.id;
 
-    name.setAttribute('data-field', 'name');
-    name.setAttribute('placeholder', say('name'));
-    name.value = d.name;
+    look().show(e.head, !!d);
+    look().show(e.body, !!d);
 
-    put(editor,
-      put(el('div', 'fh-edhd'), name, button(say('save'), 'savepreset', null, true, 'fh-gold'),
-        d.id ? button(isArmed ? say('confirm') : say('delete'), 'deletepreset', d.id, true, 'fh-danger' + (isArmed ? ' fh-armed' : '')) : null,
-        el('span', 'fh-grow'), el('span', 'fh-pill fh-p-warn fh-dirty', say('unsaved'))));
-    markDirty(editor);
-    put(editor, section(say('usedFor')), useChips(d));
-    seedSection(editor);
-    editor.appendChild(setRow(say('skipUnsuitable'), say('skipNote'), switchButton(d.skipUnsuitable, 'skip')));
-    fertSection(editor);
-    cropSection(editor);
-    put(editor, setRow(say('fertilizeOn'), say('fertilizeNote'), switchButton(d.fertilize, 'fertilizeon')),
-      section(say('afterHarvest')), setRow(say('autoReplant'), say('autoNote'), switchButton(d.autoReplant, 'autoreplant')));
+    if (!d) return;
+
+    if (e.shownFor !== d) {
+      e.shownFor = d;
+      e.scroll.scrollTop = 0;
+      e.name.value = d.name;
+    }
+
+    var isSure = state.armed === 'deletepreset|' + d.id;
+    var unused = cat.fertList.filter(function (f) { return d.ferts.indexOf(f.id) < 0; });
+
+    fill(e.name, d.name);
+    drawDirty();
+    look().cls(e.remove, 'ex-btn danger' + (isSure ? ' on' : ''));
+    offer(write(e.remove, say(isSure ? 'confirm' : 'delete')), !!d.id, 'deletepreset', d.id);
+    drawChoices(e.uses, 'use', useChoices(d));
+    look().list(e.caps, cat.caps, String, makeCap, drawCap);
+    drawSwitch(e.skip, d.skipUnsuitable);
+    look().show(e.noFerts, !d.ferts.length);
+    look().list(e.ferts, d.ferts, String, makeFert, function (row, id, i) { drawFert(row, id, i, d.ferts.length); });
+    look().show(e.addFert, unused.length > 0);
+    drawChoices(e.fertAdds, 'fertadd', unused.map(function (f) { return { args: String(f.id), label: f.name, item: f }; }));
+    look().list(e.crops, d.perCrop, function (c) { return c.plant; }, makeCrop, drawCrop);
+    write(e.addCrop, say('addCrop'));
+    look().cls(e.addCrop, 'ex-btn' + (state.isCropPicking ? ' on' : ''));
+    look().show(e.cropPicker, state.isCropPicking);
+    drawCropPicker();
+    drawSwitch(e.fertilize, d.fertilize);
+    drawSwitch(e.replant, d.autoReplant);
+  }
+
+  function drawDirty() {
+    look().show(ui.editor.dirty, isDirty());
+  }
+
+  function useChoices(d) {
+    var uses = [['all', say('useAll')]];
+
+    (state.data.floors || []).forEach(function (f) { uses.push(['f' + f, say('floor', f)]); });
+    (state.data.rooms || []).forEach(function (r) { uses.push(['a' + r.area, (r.name || say('otherRoom')) + ' \u00b7 ' + say('floor', r.floor)]); });
+
+    return uses.map(function (use) { return { args: use[0], label: use[1], isOn: d.uses.indexOf(use[0]) >= 0 }; });
   }
 
   // One column per pot size, each with its own seed order and its own add button.
-  function seedSection(editor) {
-    var cols = el('div', 'fh-cols3');
+  function makeCap(cap) {
+    var col = el('div', 'fh-cap');
+    var bits = col.fhBits = { name: el('b'), steps: el('div', 'fh-stack'), add: act(el('button'), 'addopen', String(cap)), picker: makePicker('addsearch') };
 
-    cols.style.gridTemplateColumns = 'repeat(' + Math.max(1, cat.caps.length) + ',minmax(0,1fr))';
-    cat.caps.forEach(function (cap) { cols.appendChild(capColumn(cap)); });
-    put(editor, section(say('seedsBySize'), el('span', 'fh-r', say('seedNote'))), cols);
-    fillSeedAdd();
+    return put(col, bits.name, bits.steps, bits.add, bits.picker);
+  }
+
+  function drawCap(col, cap) {
+    var bits = col.fhBits;
+    var steps = stepsFor(cap);
+    var next = firstPlantable(steps, cap);
+    var isAdding = state.addCap === cap;
+
+    write(bits.name, sizeName(cap));
+    look().list(bits.steps, steps, function (s) { return s.item; }, makeStep, function (row, step, i) { drawStep(row, step, i, cap, steps.length, step === next); });
+    write(bits.add, say('addSeed'));
+    look().cls(bits.add, 'ex-btn' + (isAdding ? ' on' : ''));
+    look().show(bits.picker, isAdding);
+
+    if (!isAdding) return;
+
+    ui.seedPicker = bits.picker;
+    drawSeedPicker();
   }
 
   function stepsFor(cap) {
@@ -1540,247 +1788,250 @@
     return d.seeds[cap];
   }
 
-  function capColumn(cap) {
-    var steps = stepsFor(cap);
-    var nextAt = firstPlantable(steps, cap);
-    var col = put(el('div', 'fh-fb'), put(el('div', 'fh-colh'), el('span', 'fh-grow', sizeName(cap)), el('span', 'fh-dim', say('keep'))));
+  function makeStep() {
+    var row = el('div');
+    var b = row.fhBits = {
+      n: el('span', 'fh-num'), pic: pic('p32'), name: el('b'), info: el('small'), grow: el('small'), label: el('span', 'ex-soft'),
+      less: el('button', 'ex-btn fh-move', '-'), keep: el('b'), more: el('button', 'ex-btn fh-move', '+'),
+      up: el('button', 'ex-btn fh-move', '\u2191'), down: el('button', 'ex-btn fh-move', '\u2193'), del: el('button', 'ex-btn danger fh-move', '\u00d7')
+    };
 
-    steps.forEach(function (step, i) { col.appendChild(seedStep(step, i, cap, steps.length, i === nextAt)); });
-
-    var isAdding = state.addCap === cap;
-
-    col.appendChild(act(el('button', 'fh-chip fh-add' + (isAdding ? ' fh-on' : ''), say('addSeed')), 'addopen', cap));
-
-    if (isAdding) col.appendChild(picker('addsearch', state.addSearch, 'addlist'));
-
-    return col;
+    return put(row, put(el('div', 'fh-line'), b.n, b.pic, put(el('div', 'ex-two'), b.name, b.info, b.grow)),
+      put(el('div', 'fh-line fh-tools'), b.label, put(el('span', 'ex-step'), b.less, b.keep, b.more), el('span', 'ex-gap'), b.up, b.down, b.del));
   }
 
-  function firstPlantable(steps, cap) {
-    for (var i = 0; i < steps.length; i++) {
-      if (plantings(steps[i], cap) > 0) return i;
-    }
-
-    return -1;
-  }
-
-  function seedStep(step, i, cap, count, isNext) {
-    var seed = seedOf(step.item);
+  function drawStep(row, step, i, cap, count, isNext) {
+    var b = row.fhBits;
     var crop = cropOfSeed(step.item);
-    var each = perPot(step.item, cap);
-    var have = owned(step.item);
-    var row = el('div', 'fh-it' + (!each ? ' fh-out' : !plantings(step, cap) ? ' fh-short' : isNext ? ' fh-go' : ''));
-    var detail = each ? sayN('nSeeds', have) + ' \u00b7 ' + hours(crop.grow) : say('tooBig');
+    var isShort = !plantings(step, cap);
     var args = cap + '|' + i;
-    var info = put(el('div', 'fh-sinfo'), put(el('b'), el('span', 'fh-cut', crop.name)),
-      el('small', !each || have - step.keep < each ? 'fh-red' : isNext ? 'fh-green' : '', detail));
-    var stepper = put(el('div', 'fh-stepper'), plainButton('fh-stp', '-', 'keepless', args, step.keep > 0), el('b', '', String(step.keep)),
-      plainButton('fh-stp', '+', 'keepmore', args, step.keep < MAX_KEEP));
-    var moves = put(el('div', 'fh-moves'), plainButton('fh-ib', '\u2191', 'seedup', args, i > 0), plainButton('fh-ib', '\u2193', 'seeddown', args, i < count - 1),
-      plainButton('fh-ib fh-del', '\u00d7', 'seeddel', args, true));
 
-    put(row, el('span', 'fh-o', String(i + 1)), icon(seed, 'fh-i30'), info, put(el('div', 'fh-sctl'), moves, stepper));
-
-    return row;
+    look().cls(row, 'fh-seed' + (isNext ? ' next' : isShort ? ' no' : ''));
+    write(b.n, i + 1);
+    drawPic(b.pic, seedOf(step.item));
+    write(b.name, crop.name);
+    write(b.info, perPot(step.item, cap) ? sayN('nSeeds', owned(step.item)) : say('tooBig'));
+    look().cls(b.info, isShort ? 'ex-bad' : isNext ? 'ex-good' : '');
+    write(b.grow, say('toRipe', hours(crop.grow)));
+    write(b.label, say('keep'));
+    write(b.keep, step.keep);
+    press(b.less, 'keepless', args, step.keep > 0);
+    press(b.more, 'keepmore', args, step.keep < MAX_KEEP);
+    press(b.up, 'seedup', args, i > 0);
+    press(b.down, 'seeddown', args, i < count - 1);
+    press(b.del, 'seeddel', args, true);
   }
 
-  function picker(field, value, listId) {
-    var box = el('div', 'fh-picker');
-    var search = el('input', 'fh-inp fh-small');
-    var list = el('div', 'fh-plist');
-
-    list.style.gap = '2px';
-    search.setAttribute('data-field', field);
-    search.setAttribute('placeholder', say('search'));
-    search.value = value;
-    put(box, search, list);
-    ui[listId] = list;
-
-    return box;
+  function press(node, action, args, isEnabled) {
+    look().off(node, !isEnabled);
+    act(node, action, String(args));
   }
 
-  // Every seed that fits the pot size; with no search, only the ones the player owns.
-  function fillSeedAdd() {
-    var list = ui.addlist;
+  // Every seed that fits the pot size. Without a search, only the ones the player owns.
+  function drawSeedPicker() {
     var cap = state.addCap;
 
-    if (!list || !state.draft || !cap || !list.parentNode) return;
+    if (!cap || !state.draft || !ui.seedPicker) return;
 
-    var used = stepsFor(cap).map(function (s) { return s.item; });
+    var used = {};
     var query = state.addSearch.trim().toLowerCase();
+
+    stepsFor(cap).forEach(function (s) { used[s.item] = true; });
+
     var found = cat.seedList.filter(function (s) {
-      return used.indexOf(s.id) < 0 && perPot(s.id, cap) > 0 && (query ? s.name.toLowerCase().indexOf(query) >= 0 || cropOfSeed(s.id).name.toLowerCase().indexOf(query) >= 0 : owned(s.id) > 0);
-    }).sort(function (a, b) { return owned(b.id) - owned(a.id) || byName(a, b); });
-
-    list.textContent = '';
-    found.slice(0, MAX_ADD).forEach(function (s) {
-      list.appendChild(put(act(el('div', 'fh-prow'), 'seedadd', cap + '|' + s.id), icon(s, 'fh-i22'), el('span', 'fh-grow', cropOfSeed(s.id).name),
-        el('span', 'fh-dim', sayN('nSeeds', owned(s.id)))));
+      return !used[s.id] && perPot(s.id, cap) > 0 && (query ? s.name.toLowerCase().indexOf(query) >= 0 || cropOfSeed(s.id).name.toLowerCase().indexOf(query) >= 0 : owned(s.id) > 0);
     });
 
-    if (!found.length) list.appendChild(el('div', 'fh-dim', say('nothingToAdd')));
-    if (found.length > MAX_ADD) list.appendChild(el('div', 'fh-dim', say('more', found.length - MAX_ADD)));
+    drawPicker(ui.seedPicker, state.addSearch, 'seedadd', mostOwnedFirst(found).map(function (s) {
+      return { args: cap + '|' + s.id, item: s, name: cropOfSeed(s.id).name, note: function () { return sayN('nSeeds', owned(s.id)); } };
+    }));
   }
 
-  function fertSection(editor) {
-    var d = state.draft;
-    var chain = el('div', 'fh-chain');
-    var adds = el('div', 'fh-chain');
-
-    d.ferts.forEach(function (id, i) {
-      var fert = fertOf(id);
-      var link = put(el('span', 'fh-link' + (owned(id) ? '' : ' fh-out')), icon(fert, 'fh-i22'), el('span', 'fh-lname', fert.name), el('span', 'fh-dim', say('owned', owned(id))),
-        plainButton('fh-ib', '\u2190', 'fertup', i, i > 0), plainButton('fh-ib', '\u2192', 'fertdown', i, i < d.ferts.length - 1), plainButton('fh-ib fh-del', '\u00d7', 'fertdel', i, true));
-
-      if (i) chain.appendChild(el('span', 'fh-arrow', '\u2192'));
-
-      chain.appendChild(link);
-    });
-
-    if (!d.ferts.length) chain.appendChild(el('span', 'fh-dim', say('noFerts')));
-
-    adds.appendChild(el('span', 'fh-dim', say('addFert')));
-    cat.fertList.filter(function (f) { return d.ferts.indexOf(f.id) < 0; }).forEach(function (f) {
-      adds.appendChild(chip(f.name, 'fertadd', f.id, false, null, f));
-    });
-
-    put(editor, section(say('ferts'), el('span', 'fh-r', say('fertNote'))), chain, adds.children.length > 1 ? adds : null);
+  function mostOwnedFirst(items) {
+    return items.sort(function (a, b) { return owned(b.id) - owned(a.id) || byName(a, b); });
   }
 
-  // A crop with its own fertilizer order: a toggle per fertilizer (numbered in order), what to do when none are left,
+  function makeFert() {
+    var row = el('div', 'ex-row');
+    var b = row.fhBits = {
+      n: el('span', 'fh-num'), pic: pic('p22'), name: el('span', 'ex-gap'), own: el('small'),
+      up: el('button', 'ex-btn fh-move', '\u2191'), down: el('button', 'ex-btn fh-move', '\u2193'), del: el('button', 'ex-btn danger fh-move', '\u00d7')
+    };
+
+    return put(row, b.n, b.pic, b.name, b.own, b.up, b.down, b.del);
+  }
+
+  function drawFert(row, id, i, count) {
+    var b = row.fhBits;
+
+    write(b.n, i + 1);
+    drawPic(b.pic, fertOf(id));
+    write(b.name, fertOf(id).name);
+    write(b.own, say('owned', owned(id)));
+    look().cls(b.own, owned(id) ? '' : 'ex-bad');
+    press(b.up, 'fertup', i, i > 0);
+    press(b.down, 'fertdown', i, i < count - 1);
+    press(b.del, 'fertdel', i, true);
+  }
+
+  // A crop with its own fertilizer order: a button per fertilizer, numbered in order, what to do when none are left,
   // and the grow time with no fertilizer against the first one picked.
-  function cropSection(editor) {
-    var d = state.draft;
-    var table = el('div', 'fh-ctable');
+  function makeCrop() {
+    var row = el('div', 'fh-crop');
+    var b = row.fhBits = {
+      pic: pic('p22'), name: el('b'), time: el('span', 'ex-soft'), faster: el('span', 'ex-good'), del: el('button', 'ex-btn danger fh-move', '\u00d7'),
+      order: el('div', 'fh-wrap'), never: el('span'), outSay: el('span', 'ex-soft'), out: el('div', 'fh-wrap')
+    };
 
-    if (d.perCrop.length) {
-      table.appendChild(put(el('div', 'fh-crow fh-chead'), el('span', '', say('colCrop')), el('span', '', say('colOrder')), el('span', '', say('colOut')),
-        el('span', '', say('colTime')), el('span')));
-    }
-
-    d.perCrop.forEach(function (entry) { table.appendChild(cropRow(entry)); });
-    table.appendChild(act(el('button', 'fh-chip fh-add' + (state.isCropPicking ? ' fh-on' : ''), say('addCrop')), 'cropopen'));
-
-    if (state.isCropPicking) table.appendChild(picker('cropsearch', state.cropSearch, 'croplist'));
-
-    put(editor, section(say('perCrop'), el('span', 'fh-r', say('perCropNote'))), table);
-    fillCropAdd();
+    return put(row, put(el('div', 'fh-line'), b.pic, b.name, b.never, b.time, b.faster, b.del), b.order, put(el('div', 'fh-line'), b.outSay, b.out));
   }
 
-  function cropRow(entry) {
+  function drawCrop(row, entry) {
+    var b = row.fhBits;
     var crop = cropOf(entry.plant);
-    var order = el('div', 'fh-chips');
-    var first = entry.order.length ? fertOf(entry.order[0]) : null;
-    var time = put(el('span'), text(hours(crop.grow)), first ? text(' \u2192 ') : null, first ? el('b', 'fh-green', hours(growHours(crop, first.speed))) : null);
+    var isNone = entry.whenOut === 'none';
 
-    cat.fertList.forEach(function (f) {
+    drawPic(b.pic, crop);
+    write(b.name, crop.name);
+    drawPill(b.never, !entry.order.length && isNone ? say('never') : '', 'warn');
+    write(b.time, hours(crop.grow));
+    write(b.faster, entry.order.length ? '\u2192 ' + hours(growHours(crop, fertOf(entry.order[0]).speed)) : '');
+    press(b.del, 'cropdel', entry.plant, true);
+    drawChoices(b.order, 'cropfert', cat.fertList.map(function (f) {
       var at = entry.order.indexOf(f.id);
 
-      order.appendChild(chip((at >= 0 ? (at + 1) + '. ' : '') + f.name, 'cropfert', entry.plant + '|' + f.id, at >= 0, null, f));
-    });
-
-    if (!entry.order.length && entry.whenOut === 'none') order.appendChild(badge(say('never'), 'fh-p-warn'));
-
-    var del = plainButton('fh-ib fh-del', '\u00d7', 'cropdel', entry.plant, true);
-
-    return put(el('div', 'fh-crow'), put(el('div', 'fh-cname'), icon(crop, 'fh-i22'), el('b', '', crop.name)), order,
-      segment([['preset', say('woPreset')], ['none', say('woNone')]].map(function (c) { return [entry.plant + '|' + c[0], c[1]]; }),
-        entry.plant + '|' + (entry.whenOut === 'none' ? 'none' : 'preset'), 'cropout'),
-      time, del);
+      return { args: entry.plant + '|' + f.id, label: (at >= 0 ? (at + 1) + '. ' : '') + f.name, isOn: at >= 0, item: f };
+    }));
+    write(b.outSay, say('colOut'));
+    drawChoices(b.out, 'cropout', [['preset', 'woPreset'], ['none', 'woNone']].map(function (o) {
+      return { args: entry.plant + '|' + o[0], label: say(o[1]), isOn: isNone === (o[0] === 'none') };
+    }));
   }
 
-  // A full pot of the crop with this fertilizer and no other bonus.
-  function growHours(crop, speed) {
-    return crop.grow / (1 + (speed || 0));
-  }
+  // The crops the preset plants. A search reaches every crop.
+  function drawCropPicker() {
+    if (!state.draft || !state.isCropPicking) return;
 
-  // Crops the preset plants come first; a search reaches every crop.
-  function fillCropAdd() {
-    var list = ui.croplist;
-
-    if (!list || !state.draft || !state.isCropPicking || !list.parentNode) return;
-
-    var d = state.draft;
-    var planted = [];
+    var used = {};
     var query = state.cropSearch.trim().toLowerCase();
 
-    Object.keys(d.seeds).forEach(function (cap) {
-      d.seeds[cap].forEach(function (s) { planted.push(seedOf(s.item).plant); });
-    });
+    state.draft.perCrop.forEach(function (c) { used[c.plant] = true; });
 
-    var used = d.perCrop.map(function (c) { return c.plant; });
-    var found = cat.cropList.filter(function (c) {
-      return used.indexOf(c.id) < 0 && (query ? c.name.toLowerCase().indexOf(query) >= 0 : planted.indexOf(c.id) >= 0);
-    }).sort(byName);
+    var found = (query ? cat.cropList.filter(function (c) { return c.name.toLowerCase().indexOf(query) >= 0; }) : cropsOf(state.draft).sort(byName))
+      .filter(function (c) { return !used[c.id]; });
 
-    list.textContent = '';
-    found.slice(0, MAX_ADD).forEach(function (c) {
-      list.appendChild(put(act(el('div', 'fh-prow'), 'cropadd', c.id), icon(c, 'fh-i22'), el('span', 'fh-grow', c.name), el('span', 'fh-dim', hours(c.grow))));
-    });
-
-    if (!found.length) list.appendChild(el('div', 'fh-dim', say('nothingToAdd')));
-    if (found.length > MAX_ADD) list.appendChild(el('div', 'fh-dim', say('more', found.length - MAX_ADD)));
+    drawPicker(ui.editor.cropPicker, state.cropSearch, 'cropadd', found.map(function (c) {
+      return { args: String(c.id), item: c, name: c.name, note: function () { return hours(c.grow); } };
+    }));
   }
 
-  function useChips(d) {
-    var box = el('div', 'fh-chips');
-    var uses = [['all', say('useAll')]];
-
-    (state.data.floors || []).forEach(function (f) { uses.push(['f' + f, say('floor', f)]); });
-    (state.data.rooms || []).forEach(function (r) { uses.push(['a' + r.area, (r.name || say('otherRoom')) + ' \u00b7 ' + say('floor', r.floor)]); });
-    uses.forEach(function (use) { box.appendChild(chip(use[1], 'use', use[0], d.uses.indexOf(use[0]) >= 0)); });
-    box.style.padding = '0 4px 6px';
-
-    return box;
-  }
-
-  // The preset in numbers: for each size, the pots using it and how many plantings the seeds above the keep counts
-  // still give, and the crop each size gets next.
-  function fillPlan(plan) {
+  // The preset in numbers. For each size: the pots using it, how many plantings the seeds above the Keep numbers still
+  // give, and the crop that goes in next.
+  function drawPlan() {
     var d = state.draft;
-    var users = d.id ? pots().filter(function (p) { return p.preset === d.id; }) : [];
+    var counts = {};
+    var users = 0;
     var outs = [];
+    var rows = [];
 
-    plan.appendChild(section(say('willDo')));
+    look().show(ui.planHead, !!d);
+    look().show(ui.planNote, !!d);
 
-    if (!users.length) plan.appendChild(el('div', 'fh-note', say('noPotsUse')));
+    if (d) {
+      pots().forEach(function (p) {
+        if (!d.id || p.preset !== d.id) return;
 
-    cat.caps.forEach(function (cap) {
-      var steps = d.seeds[cap] || [];
-      var count = users.filter(function (p) { return kindOf(p.kind).cap === cap; }).length;
-      var left = steps.reduce(function (sum, s) { return sum + plantings(s, cap); }, 0);
-      var verdict = !count ? null : left >= 2 * count ? badge(say('ok'), 'fh-p-good') : left ? badge(say('low'), 'fh-p-warn') : badge(say('out'), 'fh-p-urgent');
+        var cap = kindOf(p.kind).cap;
 
-      steps.forEach(function (s) {
-        if (perPot(s.item, cap) && !plantings(s, cap) && outs.indexOf(s.item) < 0) outs.push(s.item);
+        counts[cap] = (counts[cap] || 0) + 1;
+        users++;
       });
+      cat.caps.forEach(function (cap) {
+        var steps = stepsOf(d, cap);
+        var count = counts[cap] || 0;
+        var next = firstPlantable(steps, cap);
 
-      if (!steps.length && !count) return;
+        if (!steps.length && !count) return;
 
-      plan.appendChild(put(el('div', 'fh-prow2'), el('b', '', sizeName(cap)), el('span', 'fh-dim', sayN('nPots', count)),
-        el('span', 'fh-grow fh-dim', sayN('plantingsLeft', left)), verdict));
+        steps.forEach(function (s) {
+          if (perPot(s.item, cap) && !plantings(s, cap)) outs.push(seedOf(s.item));
+        });
+        rows.push({ cap: cap, count: count, left: steps.reduce(function (sum, s) { return sum + plantings(s, cap); }, 0), next: next && cropOfSeed(next.item) });
+      });
+    }
+
+    look().show(ui.noUsers, !!d && !users);
+    look().list(ui.plan, rows, function (r) { return r.cap; }, function () {
+      var row = el('div', 'ex-row fh-plan');
+      var bits = row.fhBits = { pic: pic('p32'), size: el('b'), pots: el('small'), left: el('small'), next: el('b'), grow: el('small'), verdict: el('span') };
+
+      return put(row, bits.pic, put(el('span'), put(el('div', 'fh-planhead'), bits.size, bits.verdict), put(el('div'), bits.pots, bits.left), put(el('div', 'fh-then'), bits.next, bits.grow)));
+    }, function (row, r) {
+      var bits = row.fhBits;
+
+      look().show(bits.pic, !!r.next);
+
+      if (r.next) drawPic(bits.pic, r.next);
+
+      write(bits.size, sizeName(r.cap));
+      write(bits.pots, sayN('nPots', r.count));
+      write(bits.left, sayN('plantingsLeft', r.left));
+      write(bits.next, r.next ? r.next.name : say('nothingLeft'));
+      look().cls(bits.next, r.next ? '' : 'ex-bad');
+      write(bits.grow, r.next ? say('toRipe', hours(r.next.grow)) : '');
+      drawPill(bits.verdict, !r.count ? '' : say(r.left >= 2 * r.count ? 'ok' : r.left ? 'low' : 'out'), r.left >= 2 * r.count ? 'good' : r.left ? 'warn' : 'bad');
     });
-    plan.appendChild(el('div', 'fh-note', say('planNote')));
-    plan.appendChild(section(say('nextBySize')));
+    look().list(ui.outs, distinct(outs), idOf, function () { return el('div', 'ex-warn'); }, function (node, seed) { write(node, say('seedOut', cropOfSeed(seed.id).name)); });
+  }
 
-    cat.caps.forEach(function (cap) {
-      var steps = d.seeds[cap] || [];
-      var at = firstPlantable(steps, cap);
+  // Every seed the presets plant, fewest first, with how many pots of each size what the player owns would fill, then
+  // the fertilizers the presets use.
+  function drawStock() {
+    var bySeed = {};
+    var seeds = [];
+    var ferts = [];
+    var columns = '22px minmax(0,1fr) 44px' + cat.caps.map(function () { return ' 34px'; }).join('');
 
-      if (!steps.length) return;
+    presets().forEach(function (p) {
+      Object.keys(p.seeds || {}).forEach(function (cap) {
+        p.seeds[cap].forEach(function (s) {
+          var row = bySeed[s.item];
 
-      if (at < 0) {
-        plan.appendChild(put(el('div', 'fh-prow2'), el('b', 'fh-grow', sizeName(cap)), el('span', 'fh-red', say('nothingLeft'))));
-
-        return;
-      }
-
-      var crop = cropOfSeed(steps[at].item);
-
-      plan.appendChild(put(el('div', 'fh-prow2'), icon(crop, 'fh-i22'), el('span', 'fh-grow', sizeName(cap) + ': ' + crop.name), el('span', 'fh-dim', say('toRipe', hours(crop.grow)))));
+          if (!row) seeds.push(row = bySeed[s.item] = { id: 's' + s.item, item: seedOf(s.item), name: cropOfSeed(s.item).name, have: owned(s.item), caps: {} });
+          if (perPot(s.item, +cap)) row.caps[cap] = Math.max(row.caps[cap] || 0, plantings(s, +cap));
+        });
+      });
+      [p.ferts || []].concat((p.perCrop || []).map(function (c) { return c.order; })).forEach(function (order) {
+        order.forEach(function (id) {
+          if (ferts.indexOf(id) < 0) ferts.push(id);
+        });
+      });
     });
+    seeds.sort(function (a, b) { return a.have - b.have; });
 
-    outs.forEach(function (item) { plan.appendChild(el('div', 'fh-banner', say('seedOut', cropOfSeed(item).name))); });
+    drawStockLine(ui.stockTop, columns, [say('colItem'), say('colHave')].concat(cat.caps.map(function (cap) { return SIZE_SHORT[cap] ? say(SIZE_SHORT[cap]) : String(cap); })));
+    look().list(ui.stock, seeds.concat(ferts.map(function (id) { return { id: 'f' + id, item: fertOf(id), name: fertOf(id).name, have: owned(id) }; })), idOf, function () {
+      var row = el('div', 'fh-stock');
+
+      row.fhPic = row.appendChild(pic('p22'));
+
+      return row;
+    }, function (row, r) {
+      drawPic(row.fhPic, r.item);
+      drawStockLine(row, columns, [r.name, r.have].concat(r.caps ? cat.caps.map(function (cap) { return r.caps[cap] == null ? '-' : r.caps[cap]; }) : []));
+    });
+  }
+
+  function drawStockLine(row, columns, cells) {
+    if (!row.fhPic) row.fhPic = row.appendChild(el('i'));
+    if (!row.fhCells) row.fhCells = row.appendChild(el('span', 'fh-cells'));
+    if (row.fhColumns !== columns) row.style.gridTemplateColumns = row.fhColumns = columns;
+
+    look().list(row.fhCells, cells.map(function (c, i) { return { i: i, says: c }; }), function (c) { return c.i; }, function (c) { return el(c.i ? 'b' : 'span'); }, function (node, c) {
+      write(node, c.says);
+
+      if (c.i) look().cls(node, c.says === 0 ? 'ex-bad' : c.says === '-' ? 'nil' : '');
+    });
   }
 
   function editDraft(change) {
@@ -1788,12 +2039,6 @@
 
     change(state.draft);
     render();
-  }
-
-  function markDirty(scope) {
-    var mark = (scope || ui.body).querySelector('.fh-dirty');
-
-    if (mark) mark.style.display = isDirty() ? '' : 'none';
   }
 
   function moveIn(list, i, by) {
@@ -1944,99 +2189,123 @@
 
   // ---------- Robots tab ----------
 
-  function renderRobots() {
-    var well = scroller('robots', 'fh-grow');
-    var robots = state.data.robots || [];
-    var isOn = !!(state.data.settings && state.data.settings.robots);
-    var grid = el('div', 'fh-rgrid');
+  function buildRobots() {
+    var well = el('div', 'ex-scroll');
 
-    well.appendChild(setRow(say('keepStocked'), say('keepNote'), switchButton(isOn, 'robots', isOn ? '0' : '1')));
+    ui.keep = el('button');
+    ui.noRobots = word(el('div', 'ex-note'), 'noRobots');
+    ui.bots = el('div', 'fh-bots');
+    put(well, ui.noRobots, ui.bots);
 
-    if (!robots.length) well.appendChild(el('div', 'fh-none', say('noRobots')));
-
-    robots.forEach(function (robot) { grid.appendChild(robotCard(robot)); });
-    well.appendChild(grid);
-    ui.body.appendChild(well);
+    return put(el('div', 'ex-main fh-robots'), settingRow('keepStocked', 'keepNote', ui.keep), well);
   }
 
-  function robotCard(robot) {
-    var box = el('div', 'fh-rcard');
-    var battery = Math.max(0, Math.min(100, robot.battery | 0));
-    var track = el('span', 'fh-bar' + (battery < 20 ? ' fh-red' : battery < 50 ? ' fh-gold' : ''));
-    var fill = el('i');
-    var head = put(el('div', 'fh-hd'),
-      put(el('div', 'fh-mid'), el('div', 'fh-nm', robot.name), put(el('div', 'fh-meta'), text(say('floor', robot.floor)), track, text(say('battery', battery)))),
-      robot.on ? badge(say('working'), 'fh-p-good') : badge(say('robotOff'), 'fh-p-urgent'));
+  function drawRobots() {
+    drawSwitch(ui.keep, settings().robots);
+    act(ui.keep, 'robots', settings().robots ? '0' : '1');
+    look().show(ui.noRobots, !robots().length);
+    look().list(ui.bots, robots(), idOf, function () {
+      var card = el('div', 'ex-card fh-bot');
+      var bits = card.fhBits = { name: el('b'), floor: el('small'), bar: put(el('div'), el('i')), battery: el('span', 'ex-soft'), on: el('span'), tiers: el('div', 'fh-stack') };
 
-    fill.style.width = battery + '%';
-    track.appendChild(fill);
-    put(box, head, put(el('div', 'fh-tier fh-thead'), el('span', '', say('colSize')), el('span', '', say('colSeed')), el('span', '', say('fertWord')), el('span'), el('span')));
-    robot.tiers.forEach(function (tier, i) {
-      var isEditing = state.tierEdit && state.tierEdit.robot === robot.id && state.tierEdit.tier === i;
+      return put(card, put(el('div', 'fh-top'), put(el('div', 'ex-two'), bits.name, bits.floor), bits.bar, bits.battery, bits.on), bits.tiers);
+    }, function (card, robot) {
+      var bits = card.fhBits;
+      var battery = Math.max(0, Math.min(100, robot.battery | 0));
 
-      box.appendChild(tierRow(robot, tier, i));
-
-      put(box, tier.follow ? followNote(robot, tier) : pickedNote(robot, tier));
-
-      if (isEditing) box.appendChild(tierEditor(robot, tier));
+      write(bits.name, robot.name);
+      write(bits.floor, say('floor', robot.floor));
+      look().cls(bits.bar, 'ex-bar' + (battery < 20 ? ' bad' : battery < 50 ? ' warn' : ''));
+      look().bar(bits.bar, battery / 100);
+      write(bits.battery, say('battery', battery));
+      drawPill(bits.on, say(robot.on ? 'working' : 'robotOff'), robot.on ? 'good' : 'bad');
+      look().list(bits.tiers, robot.tiers, function (tier) { return tier.cap; }, makeTier, function (row, tier, i) { drawTier(row, robot, tier, i); });
     });
-
-    return box;
   }
 
-  function tierRow(robot, tier, i) {
-    var seed = tier.seed ? seedOf(tier.seed) : null;
-    var fert = tier.fert ? fertOf(tier.fert) : null;
-    var isShort = seed && owned(tier.seed) < perPot(tier.seed, tier.cap);
-    var verdict = !seed ? badge(say('noSeed'), 'fh-p-urgent') : isShort ? badge(say('out'), 'fh-p-urgent') : badge(say('ok'), 'fh-p-good');
+  function makeTier() {
+    var row = el('div', 'fh-tier');
+    var b = row.fhBits = {
+      size: el('b'), pic: pic('p32'), seed: el('b'), have: el('small'), fertPic: pic('p22'), fert: el('span', 'fh-say'), verdict: el('span'), change: el('button'), note: el('div', 'ex-soft'),
+      edit: el('div', 'fh-stack'), seedSay: el('div', 'ex-soft'), seeds: el('div', 'fh-wrap'), sizeNote: el('div', 'ex-soft'), fertSay: el('div', 'ex-soft'), ferts: el('div', 'fh-wrap'),
+      save: act(el('button', 'ex-btn on'), 'settier'), cancel: act(el('button', 'ex-btn'), 'tierdone')
+    };
 
-    return put(el('div', 'fh-tier'), el('b', '', sizeName(tier.cap)),
-      put(el('span', 'fh-tcell'), seed ? icon(seed, 'fh-i22') : null, el('span', seed ? '' : 'fh-dim', seed ? cropOfSeed(tier.seed).name : say('noSeed')),
-        seed ? el('span', isShort ? 'fh-red' : 'fh-dim', sayN('nSeeds', owned(tier.seed))) : null),
-      put(el('span', 'fh-tcell'), fert ? icon(fert, 'fh-i22') : null, el('span', fert ? '' : 'fh-dim', fert ? fert.name : say('noFert'))),
-      verdict, button(say('change'), 'tieredit', robot.id + '|' + i, true, 'fh-sm'));
+    put(b.edit, b.seedSay, b.seeds, b.sizeNote, b.fertSay, b.ferts, put(el('div', 'fh-wrap'), b.save, b.cancel));
+
+    return put(row, put(el('div', 'fh-line'), b.size, b.pic, put(el('div', 'ex-two'), b.seed, b.have), b.fertPic, b.fert, b.verdict, b.change), b.note, b.edit);
+  }
+
+  function drawTier(row, robot, tier, i) {
+    var b = row.fhBits;
+    var isShort = tier.seed && owned(tier.seed) < perPot(tier.seed, tier.cap);
+    var isEditing = !!state.tierEdit && state.tierEdit.robot === robot.id && state.tierEdit.tier === i;
+
+    write(b.size, sizeName(tier.cap));
+    look().show(b.pic, !!tier.seed);
+
+    if (tier.seed) drawPic(b.pic, seedOf(tier.seed));
+
+    write(b.seed, tier.seed ? cropOfSeed(tier.seed).name : say('noSeed'));
+    write(b.have, tier.seed ? sayN('nSeeds', owned(tier.seed)) : '');
+    look().cls(b.have, isShort ? 'ex-bad' : '');
+    look().show(b.fertPic, !!tier.fert);
+
+    if (tier.fert) drawPic(b.fertPic, fertOf(tier.fert));
+
+    write(b.fert, tier.fert ? fertOf(tier.fert).name : say('noFert'));
+    drawPill(b.verdict, !tier.seed ? '' : say(isShort ? 'out' : 'ok'), isShort ? 'bad' : 'good');
+    write(b.change, say('change'));
+    look().cls(b.change, 'ex-btn' + (isEditing ? ' on' : ''));
+    act(b.change, isEditing ? 'tierdone' : 'tieredit', robot.id + '|' + i);
+
+    var note = tierNote(robot, tier);
+
+    look().show(b.note, !!note);
+    write(b.note, note);
+    look().show(b.edit, isEditing);
+
+    if (isEditing) drawTierEditor(b, robot, tier);
   }
 
   // Under a tier with no seed of its own: the preset it sows from and that preset's seeds for the pot size, in order.
-  function followNote(robot, tier) {
-    var preset = presetById(robot.preset);
-    var steps = preset ? (preset.seeds || {})[tier.cap] || [] : [];
-    var names = steps.map(function (s) { return cropOfSeed(s.item).name; }).join(say('listComma'));
-
-    if (!preset) return null;
-
-    var isOut = !steps.some(function (s) { return plantings(s, tier.cap) > 0; });
-
-    if (!steps.length) return el('div', 'fh-tnote', say('followNone', preset.name));
-
-    return el('div', 'fh-tnote', say(isOut ? 'followOut' : 'followSeeds', preset.name, names));
-  }
-
   // Under a seed the player picked on a floor with a preset: how to hand the tier back to it.
-  function pickedNote(robot, tier) {
-    return tier.seed && presetById(robot.preset) ? el('div', 'fh-tnote', say('pickedNote')) : null;
+  function tierNote(robot, tier) {
+    var preset = presetById(robot.preset);
+
+    if (!preset) return '';
+    if (!tier.follow) return tier.seed ? say('pickedNote') : '';
+
+    var steps = stepsOf(preset, tier.cap);
+
+    if (!steps.length) return say('followNone', preset.name);
+
+    return say(firstPlantable(steps, tier.cap) ? 'followSeeds' : 'followOut', preset.name, steps.map(function (s) { return cropOfSeed(s.item).name; }).join(say('listComma')));
   }
 
   // The seeds that fit the pot size, owned first, and the fertilizer, both chosen here and sent with one press. The
   // first choice hands the tier back to the pot-size seeds of the floor's preset, which bring their own fertilizer, so
   // it hides the fertilizers. On a floor with no preset it means no seed at all.
-  function tierEditor(robot, tier) {
+  function drawTierEditor(b, robot, tier) {
     var edit = state.tierEdit;
     var hasPreset = !!presetById(robot.preset);
     var isSizeSeeds = edit.seed === 0;
-    var seeds = el('div', 'fh-chips');
-    var ferts = el('div', 'fh-chips');
-    var fits = cat.seedList.filter(function (s) { return perPot(s.id, tier.cap) > 0 && (owned(s.id) > 0 || s.id === edit.seed); })
-      .sort(function (a, b) { return owned(b.id) - owned(a.id) || byName(a, b); });
+    var fits = mostOwnedFirst(cat.seedList.filter(function (s) { return perPot(s.id, tier.cap) > 0 && (owned(s.id) > 0 || s.id === edit.seed); }));
 
-    seeds.appendChild(chip(say(hasPreset ? 'sizeSeeds' : 'noSeed'), 'tierseed', 0, isSizeSeeds));
-    fits.slice(0, MAX_ADD).forEach(function (s) { seeds.appendChild(chip(cropOfSeed(s.id).name, 'tierseed', s.id, edit.seed === s.id, owned(s.id), s)); });
-    ferts.appendChild(chip(say('noFert'), 'tierfert', 0, edit.fert === 0));
-    cat.fertList.forEach(function (f) { ferts.appendChild(chip(f.name, 'tierfert', f.id, edit.fert === f.id, owned(f.id), f)); });
-
-    return put(el('div', 'fh-tedit'), el('span', 'fh-dim', say('seed')), seeds,
-      isSizeSeeds ? (hasPreset ? el('span', 'fh-dim', say('sizeSeedsNote')) : null) : put(el('div', 'fh-tedit-fert'), el('span', 'fh-dim', say('fertWord')), ferts),
-      put(el('div', 'fh-row2'), button(say('save'), 'settier', null, true, 'fh-gold'), button(say('cancel'), 'tierdone', null, true)));
+    write(b.seedSay, say('seed'));
+    drawChoices(b.seeds, 'tierseed', [{ args: '0', label: say(hasPreset ? 'sizeSeeds' : 'noSeed'), isOn: isSizeSeeds }].concat(fits.slice(0, MAX_ADD).map(function (s) {
+      return { args: String(s.id), label: cropOfSeed(s.id).name, count: owned(s.id), isOn: edit.seed === s.id, item: s };
+    })));
+    look().show(b.sizeNote, isSizeSeeds && hasPreset);
+    write(b.sizeNote, isSizeSeeds && hasPreset ? say('sizeSeedsNote') : '');
+    look().show(b.fertSay, !isSizeSeeds);
+    write(b.fertSay, say('fertWord'));
+    look().show(b.ferts, !isSizeSeeds);
+    drawChoices(b.ferts, 'tierfert', [{ args: '0', label: say('noFert'), isOn: edit.fert === 0 }].concat(cat.fertList.map(function (f) {
+      return { args: String(f.id), label: f.name, count: owned(f.id), isOn: edit.fert === f.id, item: f };
+    })));
+    write(b.save, say('save'));
+    write(b.cancel, say('cancel'));
   }
 
   function editTier(args) {
@@ -2066,100 +2335,45 @@
     sendAction('robottier|' + edit.robot + '|' + edit.tier + '|' + edit.seed + '|' + (edit.seed === 0 ? 0 : edit.fert));
   }
 
-  // ---------- stock, on the presets tab ----------
-
-  // Each seed the presets plant, with how many pots of each size what the player owns would fill, then the
-  // fertilizers the presets use.
-  function fillStock(well) {
-    var rows = {};
-    var ferts = [];
-    var columns = 'minmax(0,1fr) 40px' + cat.caps.map(function () { return ' 30px'; }).join('');
-    var head = put(el('div', 'fh-trow fh-thead'), el('span', '', say('colItem')), el('span', 'fh-tc', say('colHave')));
-
-    presets().forEach(function (p) {
-      Object.keys(p.seeds || {}).forEach(function (cap) {
-        p.seeds[cap].forEach(function (s) {
-          var row = rows[s.item] || (rows[s.item] = { item: s.item, caps: {} });
-
-          if (perPot(s.item, +cap)) row.caps[cap] = Math.max(row.caps[cap] || 0, plantings(s, +cap));
-        });
-      });
-      [p.ferts || []].concat((p.perCrop || []).map(function (c) { return c.order; })).forEach(function (order) {
-        order.forEach(function (id) {
-          if (ferts.indexOf(id) < 0) ferts.push(id);
-        });
-      });
-    });
-
-    head.style.gridTemplateColumns = columns;
-    cat.caps.forEach(function (cap) { head.appendChild(el('span', 'fh-tc', SIZE_SHORT[cap] ? say(SIZE_SHORT[cap]) : String(cap))); });
-    put(well, section(say('stockHead')), head);
-
-    Object.keys(rows).map(function (k) { return rows[k]; }).sort(function (a, b) { return owned(a.item) - owned(b.item); }).forEach(function (row) {
-      var line = put(el('div', 'fh-trow'), put(el('span', 'fh-cname'), icon(seedOf(row.item), 'fh-i22'), el('span', 'fh-cut', cropOfSeed(row.item).name)),
-        el('span', 'fh-tc' + (owned(row.item) ? '' : ' fh-red'), String(owned(row.item))));
-
-      line.style.gridTemplateColumns = columns;
-      cat.caps.forEach(function (cap) {
-        var fills = row.caps[cap];
-
-        line.appendChild(el('span', 'fh-tc' + (fills === 0 ? ' fh-red' : fills == null ? ' fh-dim' : ''), fills == null ? '-' : String(fills)));
-      });
-      well.appendChild(line);
-    });
-
-    ferts.forEach(function (id) {
-      var line = put(el('div', 'fh-trow'), put(el('span', 'fh-cname'), icon(fertOf(id), 'fh-i22'), el('span', 'fh-cut', fertOf(id).name)),
-        el('span', 'fh-tc' + (owned(id) ? '' : ' fh-red'), String(owned(id))));
-
-      line.style.gridTemplateColumns = columns;
-      well.appendChild(line);
-    });
-    well.appendChild(el('div', 'fh-note', say('stockNote')));
-  }
-
   // ---------- Settings tab ----------
 
-  function renderSettings() {
-    var well = scroller('settings', 'fh-grow');
-    var settings = state.data.settings || {};
+  function buildSettings() {
+    var set = el('div', 'fh-set');
 
-    put(well,
-      section(say('keysHead')),
-      state.key === GAME_TEND_KEY ? el('div', 'fh-warnbox', say('gTwice')) : null,
-      setRow(say('hotkey'), state.key ? say('keyOpen', state.key) : say('keyNone'), state.key ? el('span', 'fh-kbd', state.key) : null),
-      section(say('warnHead')),
-      setRow(say('rotWarn'), say('rotWarnNote'), segment(ROT_WARNS.map(function (h) { return [String(h), say('hours', h)]; }), String(settings.rotWarn), 'rotwarn')),
-      section(say('otherHead')),
-      el('div', 'fh-note', say('presetFile')));
-    ui.body.appendChild(well);
+    ui.gTwice = word(el('div', 'ex-warn'), 'gTwice');
+    ui.setKey = el('span', 'fh-key');
+    ui.setKeyNote = el('small');
+    ui.rotWarn = el('div', 'ex-chips');
+    put(set, heading('keysHead'), ui.gTwice, put(el('div', 'fh-setrow'), put(el('div', 'fh-lbl'), word(el('b'), 'hotkey'), ui.setKeyNote), ui.setKey),
+      heading('warnHead'), settingRow('rotWarn', 'rotWarnNote', ui.rotWarn),
+      heading('otherHead'), word(el('div', 'ex-soft'), 'presetFile'));
+
+    return put(el('div', 'ex-main'), put(el('div', 'ex-scroll'), set));
   }
 
-  // ---------- shared ----------
-
-  function icon(item, sizeClass) {
-    var box = el('div', 'fh-icon ' + sizeClass);
-    var letter = String(item.name || '?').charAt(0).toUpperCase();
-
-    if (item.icon) {
-      var img = el('img');
-      img.setAttribute('data-letter', letter);
-      img.src = item.icon;
-      box.appendChild(img);
-    } else {
-      box.textContent = letter;
-    }
-
-    return box;
+  function drawSettings() {
+    look().show(ui.gTwice, state.key === GAME_TEND_KEY);
+    look().show(ui.setKey, !!state.key);
+    write(ui.setKey, state.key);
+    write(ui.setKeyNote, state.key ? say('keyOpen', state.key) : say('keyNone'));
+    drawChoices(ui.rotWarn, 'rotwarn', ROT_WARNS.map(function (h) { return { args: String(h), label: say('hours', h), isOn: settings().rotWarn === h }; }));
   }
+
+  var PAGES = {
+    pots: { build: buildPots, draw: drawPots },
+    presets: { build: buildPresets, draw: drawPresets },
+    robots: { build: buildRobots, draw: drawRobots },
+    settings: { build: buildSettings, draw: drawSettings }
+  };
+
+  // ---------- driven by the plugin ----------
 
   function open(data) {
     build();
     state.data = data || state.data;
     state.isOpen = true;
-    state.isTyping = false;
-    shownShape = shapeOf(state.data);
-    ui.status.textContent = '';
+    state.typing = null;
+    write(ui.status, '');
     ui.root.style.display = 'flex';
     render();
   }
@@ -2167,16 +2381,6 @@
   // Called about once a second while the window is open. Most calls only move the clocks.
   function setData(data) {
     state.data = data || state.data;
-
-    var shape = shapeOf(state.data);
-
-    if (ui && shape === shownShape) {
-      updateLive();
-
-      return;
-    }
-
-    shownShape = shape;
     render();
   }
 
@@ -2185,9 +2389,9 @@
     state.armed = '';
     state.tierEdit = null;
 
-    if (state.isTyping) send('focus|0');
+    if (state.typing) send('focus|0');
 
-    state.isTyping = false;
+    state.typing = null;
 
     if (ui) ui.root.style.display = 'none';
   }
@@ -2197,7 +2401,7 @@
     clearBusy();
 
     // With the window closed the plugin shows the line as an Exiled's Toolkit toast instead.
-    if (state.isOpen) ui.status.textContent = message;
+    if (state.isOpen) write(ui.status, message);
   }
 
   // Whether a game with a home is loaded, and the key that opens the window ('' when none): the HUD button is only
@@ -2206,7 +2410,7 @@
     state.isLive = !!isLive;
     state.key = key || '';
 
-    if (ui && state.isOpen) renderKeys();
+    if (ui && state.isOpen) drawKeys();
 
     refreshHud();
   }
@@ -2215,7 +2419,7 @@
   function setBadge(count) {
     state.badge = Math.max(0, count | 0);
 
-    if (ui && state.isOpen) renderTabs();
+    if (ui && state.isOpen) drawTabs();
 
     refreshHud();
   }
@@ -2241,7 +2445,7 @@
     etk = api;
 
     // A window drawn before the Toolkit arrived gets its style now.
-    if (ui) addStyle();
+    if (ui) dressWindow();
 
     hudButton = etk.addHudButton({
       id: HUD_CLASS, order: DOCK_ORDER, icon: SPROUT_PATH, title: 'Farm Hub', badgeClass: 'fh-hud-badge', shown: false,

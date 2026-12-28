@@ -195,45 +195,45 @@ public class PageCostTests
     }
 
     [Fact]
-    public void In_the_window_a_refresh_draws_only_the_rows_of_pots_that_changed()
+    public void In_the_window_a_refresh_writes_only_the_cards_of_pots_that_changed()
     {
         var game = Home();
         var page = new PageScript();
 
         page.Catalog(CatalogView.Write(game.World.Catalog));
         page.Open(FarmView.Ready(game.World, WheatEverywhere(), Settings));
-        page.Run("var one = panelButton('pick','1'), four = panelButton('pick','4')");
+        page.Run("var one = panelButton('pick','1'), four = panelButton('pick','4'), was = four.textContent; one.fhBits.name.textContent = 'untouched'");
 
         game.Pots[2] = P(4, area: Cellar, state: PotState.Growing, plant: Wheat);
         page.SetData(FarmView.Ready(game.World, WheatEverywhere(), Settings));
 
-        Assert.True(page.Is("one === panelButton('pick','1')"));
-        Assert.True(page.Is("panelButton('pick','4') && four !== panelButton('pick','4')"));
-        Assert.NotEqual(page.Text("four.textContent"), page.Text("panelButton('pick','4').textContent"));
+        Assert.Equal("untouched", page.Text("one.fhBits.name.textContent"));
+        Assert.True(page.Is("one === panelButton('pick','1') && four === panelButton('pick','4')"));
+        Assert.NotEqual(page.Text("was"), page.Text("four.textContent"));
     }
 
     [Fact]
-    public void In_the_window_a_new_catalog_or_language_draws_every_row_again()
+    public void In_the_window_a_new_catalog_or_language_writes_every_card_again()
     {
         var game = Home();
         var page = new PageScript();
         var view = FarmView.Ready(game.World, WheatEverywhere(), Settings);
 
-        page.Catalog(CatalogView.Write(game.World.Catalog));
+        page.Catalog(CatalogView.Write(game.World.Catalog).Replace("Wheat", "Old name"));
         page.Open(view);
-        page.Run("var one = panelButton('pick','1')");
-        page.Open(view);
+        page.Run("var texts = function () { return potIds().map(function (id) { return panelButton('pick', id).textContent; }).join('|'); }");
 
-        Assert.True(page.Is("one === panelButton('pick','1')"));
+        Assert.Contains("Old name", page.Text("texts()"));
 
         page.Catalog(CatalogView.Write(game.World.Catalog));
 
-        Assert.False(page.Is("one === panelButton('pick','1')"));
+        Assert.Contains("Wheat", page.Text("texts()"));
+        Assert.DoesNotContain("Old name", page.Text("texts()"));
 
-        page.Run("one = panelButton('pick','1')");
         page.Run(Texts.Words.Script(isChinese: true));
         page.Open(view);
 
-        Assert.False(page.Is("one === panelButton('pick','1')"));
+        Assert.DoesNotContain("Empty", page.Text("texts()"));
+        Assert.Contains(Texts.Page.Single(w => w.Key == "stEmpty").Phrase.Zh, page.Text("texts()"));
     }
 }

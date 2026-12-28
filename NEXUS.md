@@ -8,8 +8,8 @@ Every pot at home in one window: what grows in it, when it is ripe, when it rots
 
 [size=5]Main features[/size]
 [list]
-[*][b]All pots at a glance[/b]: every pot at home, grouped by room with your floor marked, with its crop, time left, time until a ripe crop rots, problems and preset. Show only the pots that need you, the empty ones or the growing ones, or search by crop or room.[/*]
-[*][b]What needs you[/b]: the harvests, care, bad spots, empty pots and fertilizer waiting, and what ripens or rots in the next 48 hours.[/*]
+[*][b]All pots at a glance[/b]: every pot at home, grouped by room with your floor marked, with its crop, time left, time until a ripe crop rots, problems and preset. Show only the pots that need you, the ripe ones, the empty ones or the growing ones, or search by crop or room. Each room has buttons to plant its empty pots and fertilize its growing ones.[/*]
+[*][b]What needs you[/b]: the harvests, care, bad spots, empty pots and fertilizer waiting. Press a line to see only those pots. Below it is what ripens or rots in the next 48 hours.[/*]
 [*][b]Tend all[/b]: sends the game's Tend Garden (harvest, clear, weed, water), then plants every empty pot from its preset and fertilizes every growing pot that has none. Plant and Fertilize do just their part, and each pot can be handled on its own.[/*]
 [*][b]More in the game's plant list[/b]: the plant list in the HUD shows each pot's room and what it needs, the empty pots with the seed they would get (click one to plant it), and a Needs you / All switch. The Tend Garden tip lists the chores the next Tend Garden will do and the stamina they take.[/*]
 [*][b]Tend Garden from your presets[/b]: Tend Garden plants the empty pots and fertilizes the growing ones from your presets. With the game's Replant box on, it also replants a harvested pot from its preset instead of opening the plant screen. Turn it off with the "from presets" box next to Replant.[/*]
@@ -27,7 +27,7 @@ Presets are kept in [font=Courier New]BepInEx\config\farm-hub.json[/font], share
 
 Farm Hub does what Greenline does, so install one or the other.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 None known.
@@ -39,7 +39,7 @@ None known.
 [list]
 [*]Survival Log 1.2.25264. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 or newer. Farm Hub does not load without it. It stops Farm Hub's key from firing while you type, shows Farm Hub's messages as toasts while the window is closed, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the window.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 or newer. Farm Hub does not load without it. It stops Farm Hub's key from firing while you type, shows Farm Hub's messages as toasts while the window is closed, applies settings changed on the Mod Manager's Mods screen without a restart, and its UI size setting sizes the window.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.[/*]
 [/list]
 
@@ -72,8 +72,8 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-FarmHub]g
 
 [size=5]主要功能[/size]
 [list]
-[*][b]种植盆一览[/b]：家中所有种植盆按房间分组，并标出你所在的楼层，显示作物、剩余时间、成熟作物距腐烂的时间、问题和所用预设。可只看需要你处理、空着或生长中的种植盆，也可按作物或房间搜索。[/*]
-[*][b]需要你处理[/b]：待收获、待照料、位置不佳、空着和待追肥的种植盆，以及未来 48 小时内会成熟或腐烂的作物。[/*]
+[*][b]种植盆一览[/b]：家中所有种植盆按房间分组，并标出你所在的楼层，显示作物、剩余时间、成熟作物距腐烂的时间、问题和所用预设。可只看需要你处理、成熟、空着或生长中的种植盆，也可按作物或房间搜索。每个房间都有按钮，可为该房间的空种植盆种植，或为生长中的种植盆追肥。[/*]
+[*][b]需要你处理[/b]：列出待收获、待照料、位置不佳、空着和待追肥的种植盆，点一下就只看对应的种植盆。下方是未来 48 小时内会成熟或腐烂的作物。[/*]
 [*][b]全部照料[/b]：先触发游戏的「巡园」（收获、清理、除草、浇水），再按预设为所有空种植盆种植，为所有未追肥的生长中种植盆追肥。「种植」和「追肥」只做各自的部分，也可以单独处理一个种植盆。[/*]
 [*][b]游戏植物列表中的更多信息[/b]：HUD 中的植物列表会显示每个种植盆所在的房间和需要什么，列出空种植盆及将要种下的种子（点击即可种植），并可在「需要你处理」和「全部」之间切换。「巡园」的提示会列出下次巡园要做的事和所需体力。[/*]
 [*][b]按预设巡园[/b]：「巡园」会按预设为空种植盆种植、为生长中的种植盆追肥。勾选游戏的「补种」后，它还会按预设直接补种收获后的种植盆，而不是打开种植界面。可用「补种」旁的「按预设」关闭。[/*]
@@ -91,7 +91,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-FarmHub]g
 
 Farm Hub 包含 Greenline 的功能，两者请只装一个。安装前如已装有 Greenline，请从 [font=Courier New]BepInEx\plugins[/font] 文件夹中删除 [font=Courier New]Greenline.dll[/font]。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]已知问题[/size]
 暂无。
@@ -102,7 +102,7 @@ Farm Hub 包含 Greenline 的功能，两者请只装一个。安装前如已装
 [list]
 [*]Survival Log 1.2.25264。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 或更新版本。没有它本模组不会加载。打字时它让 Farm Hub 的按键不起作用。窗口关闭时，它把 Farm Hub 的消息显示为弹出通知。它让在 Mod Manager 的模组界面修改的设置无需重启即可生效，它的界面大小设置还能调整窗口的大小。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 或更新版本。没有它本模组不会加载。打字时它让 Farm Hub 的按键不起作用。窗口关闭时，它把 Farm Hub 的消息显示为弹出通知。它让在 Mod Manager 的模组界面修改的设置无需重启即可生效，它的界面大小设置还能调整窗口的大小。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改每项设置，并看到每项的说明，不用打开配置文件。[/*]
 [/list]
 

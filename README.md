@@ -6,8 +6,8 @@ Press the plant button in the tool column on the left of the screen to open it, 
 
 ## Features
 
-- **All pots at a glance**: every pot at home, grouped by room with your floor marked, with its crop, growth and time left, time until a ripe crop rots, problems (pests, weeds, dry, light, cold) and the preset it follows. Show only the pots that need you, the empty ones or the growing ones, or search by crop or room.
-- **What needs you**: with no pot picked, the right side counts the harvests, care, bad spots, empty pots and fertilizer waiting, and lists what ripens or rots in the next 48 hours.
+- **All pots at a glance**: every pot at home, grouped by room with your floor marked, with its crop, growth and time left, time until a ripe crop rots, problems (pests, weeds, dry, light, cold) and the preset it follows. Show only the pots that need you, the ripe ones, the empty ones or the growing ones, or search by crop or room. Each room has buttons to plant its empty pots and fertilize its growing ones.
+- **What needs you**: the left side lists the harvests, care, bad spots, empty pots and fertilizer waiting. Press a line to see only those pots. Below it is what ripens or rots in the next 48 hours.
 - **Tend all, Plant and Fertilize**: Tend all sends the game's Tend Garden (harvest, clear, weed, water), then plants every empty pot from its preset and fertilizes every growing pot that has none. Plant and Fertilize do just their part. Each pot can also be handled on its own.
 - **More in the game's plant list**: the plant list in the HUD shows each pot's room and what it needs, the empty pots with the seed they would get (click one to plant it), and a Needs you / All switch. The Tend Garden tip lists the chores the next Tend Garden will do and the stamina they take.
 - **Tend Garden from your presets**: Tend Garden plants the empty pots and fertilizes the growing ones from your presets. With the game's Replant box on, it also replants a harvested pot from its preset instead of opening the plant screen. Turn it off with the "from presets" box next to Replant.
@@ -29,7 +29,7 @@ Farm Hub does what Greenline does, so install one or the other.
 
 - Survival Log 1.2.25264. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.38.0 or newer. Farm Hub does not load without it. It stops Farm Hub's key from firing while you type, shows Farm Hub's messages as toasts while the window is closed, applies settings changed on the Mod Manager's Mods screen without a restart, lays the HUD's tool buttons out four high, in columns, when there are more than four, and its UI size setting sizes the window.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.51.0 or newer. Farm Hub does not load without it. It stops Farm Hub's key from firing while you type, shows Farm Hub's messages as toasts while the window is closed, applies settings changed on the Mod Manager's Mods screen without a restart, lays the HUD's tool buttons out four high, in columns, when there are more than four, and its UI size setting sizes the window.
 - Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73). With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.
 
 ## Install
@@ -53,9 +53,9 @@ Settings live in `BepInEx\config\com.dev.survivallog.farmhub.cfg`, created the f
 
 Built against BepInEx `6.0.0-be.788`.
 
-Check `BepInEx\LogOutput.log` for `===== Farm Hub 0.5.20 started`, followed by `the panel key waits while you type in the game's text boxes`, `Shift with the panel key opens the window without also sending Tend Garden`, `Farm Hub sees when Tend Garden replants`, `Tend Garden replants from the presets` and `Tend Garden also plants and fertilizes from the presets`. A line starting with `could not hook` means part of the mod does not work on this game version.
+Check `BepInEx\LogOutput.log` for `===== Farm Hub 0.6.0 started`, followed by `the panel key waits while you type in the game's text boxes`, `Shift with the panel key opens the window without also sending Tend Garden`, `Farm Hub sees when Tend Garden replants`, `Tend Garden replants from the presets` and `Tend Garden also plants and fertilizes from the presets`. A line starting with `could not hook` means part of the mod does not work on this game version.
 
-The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Known issues
 

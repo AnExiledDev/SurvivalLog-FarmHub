@@ -8,7 +8,7 @@
 - Each room has its own Plant empty and Fertilize buttons.
 - A pot you pick also shows how long its crop takes to grow, how long it keeps once ripe, and an Edit preset button.
 - Needs Exiled's Toolkit 0.51.0 or newer.
-- Made for Survival Log 1.2.25264.
+- Made for Survival Log 1.3.25706.
 
 ## 0.5.20
 
